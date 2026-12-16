@@ -36,9 +36,9 @@
   <link rel="preload" as="image" href="assets/h2o-3d.webp">
   <link rel="preload" as="image" href="assets/h2o.jpg">
   <script defer src="assets/depth.js"></script>
-  <script defer src="page.js?v=17a"></script>
-  <script defer src="assets/motion-data.js?v=2"></script>
-  <script defer src="viewer.js?v=17a"></script>
+  <script defer src="page.js?v=17b"></script>
+  <script defer fetchpriority="high" src="assets/motion-data.js?v=2"></script>
+  <script defer fetchpriority="high" src="viewer.js?v=17a"></script>
 </head>
 <body id="top">
 <a class="skip" href="#demo">Skip to the interactive demo</a>
@@ -218,7 +218,7 @@
         </div>
         <div class="hands">
           <img src="assets/crop-visible.webp?v=17a" width="1480" height="532" loading="lazy" alt="Visible-part box. The blue MetHoR prediction nearly matches the outline. The red EgoHand prediction is much farther away.">
-          <img src="assets/crop-full.webp?v=17a" width="1480" height="532" alt="Full-joint box. The blue MetHoR hand stays close to the outline. The yellow EgoHand prediction moves closer." hidden>
+          <img loading="lazy" fetchpriority="low" src="assets/crop-full.webp?v=17a" width="1480" height="532" alt="Full-joint box. The blue MetHoR hand stays close to the outline. The yellow EgoHand prediction moves closer." hidden>
         </div>
         <div class="bars" aria-live="polite" aria-atomic="true">
           <div class="metric-label">3D wrist error <span>Lower is better ↓</span></div>
@@ -432,7 +432,7 @@
       <p>See a grasp from the wearer’s viewpoint and in 3D. Then follow the wrist as it leaves the frame and comes back into view.</p>
     </div>
     <div class="film-grid">
-      <video id="research-film" preload="none" width="1920" height="1080" playsinline controls poster="assets/film-cover.jpg" aria-label="MetHoR in motion, a one-minute research film with music and on-screen text">
+      <video id="research-film" loading="lazy" preload="none" width="1920" height="1080" playsinline controls poster="assets/film-cover.jpg" aria-label="MetHoR in motion, a one-minute research film with music and on-screen text">
         <source src="assets/MetHoR-60s.mp4" type="video/mp4">
         <track src="assets/MetHoR.en.vtt" kind="subtitles" srclang="en" label="English">
         <track src="assets/MetHoR.zh.vtt" kind="subtitles" srclang="zh-Hans" label="简体中文">
@@ -447,6 +447,7 @@
         <button type="button" data-seek="43.34"><span>0:43</span>Benchmark results</button>
       </div>
     </div>
+    <p class="caption" id="film-error" role="status" hidden>The film couldn’t load. Check your connection, then select Film or a chapter to retry.</p>
     <div class="film-links">
       <a href="assets/MetHoR-60s.mp4" download>Download film · 1080p</a>
       <a href="assets/MetHoR-15s.mp4">Watch the 15-second vertical cut <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>

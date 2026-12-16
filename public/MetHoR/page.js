@@ -66,6 +66,16 @@
       update(b.dataset[key]);
     };
   }
+  // Load the second crop before the comparison scrolls into view, after the demo has started.
+  const secondCrop=$('#box .hands img[hidden]');
+  if(secondCrop && 'IntersectionObserver' in window){
+    const warmup=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      secondCrop.loading='eager';
+      warmup.disconnect();
+    },{rootMargin:'420px'});
+    warmup.observe($('#box'));
+  }
   choices('crop',value=>{
     const rect=$('#box .rect'),from=rect.getBoundingClientRect();
     $('#box').dataset.active=value;
@@ -298,7 +308,16 @@
     }
   }
   const chapters=[...document.querySelectorAll('.chapters [data-seek]')];
-  const play=()=>film.play().catch(()=>{film.controls=true});
+  const failure=document.getElementById('film-error');
+  // A failed <source> can leave video.error null even when no playable source remains.
+  film.addEventListener('error',event=>{
+    if(event.target===film || event.target.tagName==='SOURCE')failure.hidden=false;
+  },true);
+  film.addEventListener('playing',()=>{failure.hidden=true});
+  const play=()=>{
+    if(film.error || film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)film.load();
+    film.play().catch(()=>{film.controls=true});
+  };
   function frameFilm(){
     const box=film.getBoundingClientRect();
     if(box.top<58 || box.bottom>innerHeight-3)
