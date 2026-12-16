@@ -487,7 +487,10 @@
   });
   for(const chapter of chapters)chapter.addEventListener('click',()=>{
     frameFilm();
-    play(Number(chapter.dataset.seek));
+    const start=Number(chapter.dataset.seek);
+    // Stay inside the first 30 fps frame. At an exact cue boundary Chromium
+    // can keep the previous subtitle on screen alongside the new one.
+    play(start>0 && Number.isInteger(start) ? start+.01 : start);
   });
   for(const event of ['timeupdate','seeking','seeked'])film.addEventListener(event,update);
   for(const event of ['play','pause','waiting','canplay','playing','ended'])film.addEventListener(event,feedback);
@@ -558,6 +561,14 @@
       if(e.target!==dialog)return;
       const box=dialog.getBoundingClientRect();
       if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
+    };
+    dialog.oncancel=event=>{
+      // Some players pass Escape to the dialog while the video is fullscreen.
+      if(document.fullscreenElement!==movie)return;
+      event.preventDefault();
+      document.exitFullscreen().then(()=>{
+        if(dialog.open)movie.focus({preventScroll:true});
+      }).catch(()=>dialog.close());
     };
     dialog.onclose=()=>{
       if(dialog.open)return;
