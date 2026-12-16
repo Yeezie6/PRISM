@@ -1,0 +1,68 @@
+WEBVTT
+
+STYLE
+::cue { font-size: 80%; }
+
+1
+00:00:00.000 --> 00:00:02.067 line:0%
+One camera. Two hands.
+
+2
+00:00:02.067 --> 00:00:07.333 line:0%
+Both hands move in one shared 3D space at metric scale.
+
+3
+00:00:07.333 --> 00:00:12.000 line:0%
+If all you can see are fingertips, where is the wrist?
+
+4
+00:00:12.000 --> 00:00:16.000 line:0%
+Keep the hand and camera fixed. Frame all 21 projected joints.
+
+5
+00:00:16.000 --> 00:00:20.000 line:0%
+Now tighten the box around the visible fingers.
+
+6
+00:00:20.000 --> 00:00:24.000 line:0%
+Wrist error changes by 210.4 mm for EgoHand and 1.4 mm for MetHoR.
+
+7
+00:00:24.000 --> 00:00:28.000 line:0%
+TwinBox pairs two crops with one 3D hand. At test time, use one crop.
+
+8
+00:00:28.000 --> 00:00:32.000 line:0%
+When a hand leaves the frame, a straight line can miss its path.
+
+9
+00:00:32.000 --> 00:00:36.000 line:0%
+CaliFlow refines the motion and fills gaps in world space.
+
+10
+00:00:36.000 --> 00:00:38.833 line:0%
+The right hand releases the bottle.
+
+11
+00:00:38.833 --> 00:00:43.333 line:0%
+A new view of this instant reveals the gap between the hands.
+
+12
+00:00:43.333 --> 00:00:47.000 line:0%
+Both methods use ground-truth right-hand tracks on 46 H2O clips.
+
+13
+00:00:47.000 --> 00:00:50.000 line:0%
+World-space joint error drops from 37.4 mm to 15.7 mm.
+
+14
+00:00:50.000 --> 00:00:53.000 line:0%
+Lowest wrist error on five benchmarks with GT boxes.
+
+15
+00:00:53.000 --> 00:00:56.000 line:0%
+HOT3D hand-presence accuracy reaches 95.2% end to end.
+
+16
+00:00:56.000 --> 00:01:00.000 line:0%
+Read the paper and explore the 3D results on our project page.

@@ -1,10 +1,25 @@
-// The two selected sequences use the same evaluation protocol as Figure 7.
+// The two selected examples share the paper's two-hand alignment protocol.
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const canvas = $('#scene'), ctx = canvas.getContext('2d');
-  const video = $('video'), timeline = $('#timeline'), play = $('#toggle');
+  const player = $('#player'), canvas = $('#scene'), ctx = canvas.getContext('2d');
+  const video = player.querySelector('video'), timeline = $('#timeline'), play = $('#toggle');
   const plotInput = $('#errorPlot input'), cursor = $('#cursor');
+  const sampleFrame = $('#sampleFrame'), samples = document.querySelectorAll('#frameErrors td');
+  const methods = ['MetHoR','HaWoR','MINT'];
+  // A failed 3D download should leave the source video playable.
+  const motionData=window.motionData;
+  if(!motionData || !ctx) {
+    player.removeAttribute('inert');
+    player.setAttribute('aria-busy','false');
+    player.querySelector('.stage').hidden=true;
+    player.querySelector('.screens').style.display='block';
+    player.querySelector('.controls').hidden=true;
+    video.controls=true;
+    $('#demo .protocol').hidden=true;
+    $('#demo figcaption').textContent='H2O with predicted wrist paths. Reload the page to retry the interactive 3D view.';
+    return;
+  }
   const length = 100, fps = 30, n = motionData.count, nil = -32768;
   function decode(str) {
     const raw = atob(str), data = new Int16Array(raw.length/2);
@@ -194,12 +209,19 @@
     // Camera motion never advances the video or rewrites its frame controls.
     if(cached===t)return;
     cached=t;
+    const label='Frame '+(t+1)+' of '+length;
     timeline.value=t; timeline.style.setProperty('--value',t*100/99+'%');
-    timeline.setAttribute('aria-valuetext','Frame '+(t+1)+' of 100');
-    $('#counter').value=String(t+1).padStart(3,'0')+' / 100';
+    timeline.setAttribute('aria-valuetext',label);
+    $('#counter').value=String(t+1).padStart(3,'0')+' / '+length;
     cursor.setAttribute('transform','translate('+(t*8)+',0)');
     plotInput.value=t;
-    plotInput.setAttribute('aria-valuetext','Frame '+(t+1)+' of 100');
+    if(sampleFrame)sampleFrame.textContent='Frame '+(t+1);
+    const errors=motionData[clip].errors.map((series,i)=>{
+      const value=series[t].toFixed(1)+' mm';
+      if(samples[i])samples[i].textContent=value;
+      return methods[i]+' '+value;
+    });
+    plotInput.setAttribute('aria-valuetext',[label,...errors].join(', '));
   }
   function resize(){
     const r=canvas.getBoundingClientRect();
@@ -243,7 +265,7 @@
   function reset(){
     moveView(home[clip][0],home[clip][1],22);
   }
-  let wantsPlay=!motion.matches, visible=true, callback=null;
+  let wantsPlay=!motion.matches, visible=!window.IntersectionObserver, callback=null;
   function choose(key) {
     if(clip===key)return;
     stopView();
@@ -253,17 +275,17 @@
       video.poster='assets/'+key+'.jpg';
       video.src='assets/'+key+'.mp4';
     }
-    clip=key;frame=0;vertices=decodeMesh(motionData[key].mesh);paths=decode(motionData[key].wrists);
+    clip=key;frame=0;cached=-1;vertices=decodeMesh(motionData[key].mesh);paths=decode(motionData[key].wrists);
     if (vertices.length!==n*3*length*2 || vertices.includes(nil) || paths.includes(nil)) throw new Error('Incomplete hand sequence');
     video.setAttribute('aria-label',key==='h2o'?'H2O, putting down and grasping a bottle with wrist paths overlaid':'OakInk2, separating a toy pear with wrist paths overlaid');
     $('#clipName').textContent=key==='h2o'?'H2O':'OakInk2';
     const maximum=key==='h2o'?180:45;
-    document.querySelectorAll('.ticks span').forEach((el,i)=>el.textContent=maximum*(3-i)/3);
+    document.querySelectorAll('#errorPlot .ticks span').forEach((el,i)=>el.textContent=maximum*(3-i)/3);
     const moment=key==='h2o'?53:66;
-    $('#figureTime').textContent=key==='h2o'?'Release · 1.8 s':'Split · 2.2 s';
+    $('#figureTime').textContent=key==='h2o'?'Released · 1.8 s':'Split · 2.2 s';
     $('#figureTime').style.left=moment/99*100+'%';
     $('#figureTime').dataset.frame=String(moment);
-    const labels=document.querySelectorAll('.chart-key b');
+    const labels=document.querySelectorAll('#demo .chart-key b');
     ['methor','hawor','mint'].forEach((name,i)=>{
       const points=motionData[key].errors[i].map((mm,t)=>[t*8,(158-mm*150/maximum).toFixed(2)].join(','));
       $('#errorPlot .'+name).setAttribute('d','M'+points.join('L'));
@@ -299,7 +321,11 @@
     else video.pause();
     control();
   }
-  function toggle(){wantsPlay=video.paused; syncPlayback();}
+  function toggle(){
+    wantsPlay=video.paused;
+    if(video.error)video.load();
+    syncPlayback();
+  }
   play.onclick=video.onclick=toggle;
   video.onplay=video.onpause=control;
   video.onseeked=()=>{ if(video.paused) draw(Math.min(99,Math.floor(video.currentTime*fps+.0001))); };
@@ -315,7 +341,9 @@
     video.currentTime=(t+.3)/fps;
     draw(t);
   }
-  plotInput.onpointerdown=timeline.onpointerdown=pauseForSeek;
+  plotInput.onpointerdown=timeline.onpointerdown=e=>{
+    if(e.isPrimary && e.button===0 && e.pointerType!=='touch')pauseForSeek();
+  };
   plotInput.oninput=timeline.oninput=e=>seek(Number(e.currentTarget.value));
   $('#figureTime').onclick=()=>{
     seek(Number($('#figureTime').dataset.frame));
@@ -356,8 +384,12 @@
     if(e.pointerId===drag?.id)drag=null;
   };
   canvas.onkeydown=e=>{
+    if(e.altKey || e.ctrlKey || e.metaKey)return;
     if(e.key==='Home')reset();
-    else if(e.key===' ')toggle();
+    else if(e.key===' '){if(!e.repeat)toggle();}
+    else if(e.shiftKey && (e.key==='ArrowLeft'||e.key==='ArrowRight')){
+      seek(Math.min(length-1,Math.max(0,frame+(e.key==='ArrowLeft'?-1:1))));
+    }
     else if(e.key.startsWith('Arrow')){
       stopView();
       yaw+=e.key==='ArrowLeft'?-.14:e.key==='ArrowRight'?.14:0;
@@ -372,20 +404,44 @@
     wantsPlay=false;
     syncPlayback();
   });
-  const full=$('#full'),player=$('#player');
+  const full=$('#full');
+  // Decoding the MP4 and loading the 3D arrays are independent. Keep
+  // scrubbing available if the browser cannot play the source video.
+  const notice=document.createElement('span');
+  notice.className='video-notice';
+  notice.setAttribute('role','status');
+  notice.hidden=true;
+  video.parentElement.append(notice);
+  function videoError(){
+    if(!video.error)return;
+    notice.textContent='Video unavailable. Select Play to retry or scrub the 3D view.';
+    notice.hidden=false;
+    wantsPlay=false;
+    video.pause();control();
+  }
+  video.addEventListener('error',videoError);
+  video.addEventListener('loadstart',()=>{notice.hidden=true;});
+  if(video.error)videoError();
   video.addEventListener('waiting',()=>player.classList.toggle('buffering',!video.paused));
   for(const event of ['playing','canplay','pause','error'])
     video.addEventListener(event,()=>player.classList.remove('buffering'));
   if(!document.fullscreenEnabled)full.hidden=true;
-  full.onclick=()=>document.fullscreenElement?document.exitFullscreen():player.requestFullscreen();
+  full.onclick=async()=>{
+    try {
+      if(document.fullscreenElement===player)await document.exitFullscreen();
+      else await player.requestFullscreen();
+    } catch {
+      full.title='Full screen unavailable in this browser';
+    }
+  };
   document.addEventListener('fullscreenchange',()=>{
-    full.title=document.fullscreenElement?'Exit full screen':'Full screen';
+    full.title=document.fullscreenElement===player?'Exit full screen':'Full screen';
     full.setAttribute('aria-label', full.title);resize();
   });
   choose('h2o');resize();
   player.removeAttribute('inert');
   player.setAttribute('aria-busy','false');
   new ResizeObserver(resize).observe(canvas);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncPlayback();}).observe(player);
+  if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncPlayback();}).observe(player);
   document.addEventListener('visibilitychange',syncPlayback);
 })();

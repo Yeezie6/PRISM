@@ -51,7 +51,7 @@
     buttons.forEach(b=>resize.observe(b));
     group.addEventListener('keydown',e=>{
       const i=buttons.indexOf(e.target);
-      if(i<0 || !['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      if(i<0 || e.altKey || e.ctrlKey || e.metaKey || !['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
       e.preventDefault();
       const n=buttons.length;
       const j=e.key==='Home'?0:e.key==='End'?n-1:(i+(e.key==='ArrowRight'?1:-1)+n)%n;
@@ -67,7 +67,7 @@
     };
   }
   choices('crop',value=>{
-    const rect=$('.rect'),from=rect.getBoundingClientRect();
+    const rect=$('#box .rect'),from=rect.getBoundingClientRect();
     $('#box').dataset.active=value;
     rect.getAnimations().forEach(a=>a.cancel());
     const to=rect.getBoundingClientRect();
@@ -77,9 +77,9 @@
         {duration:320,easing:'cubic-bezier(.2,.9,.25,1)'});
     }
     const visible=value==='visible';
-    all('.hands img').forEach((img,i)=>img.hidden=i!==(visible?0:1));
+    all('#box .hands img').forEach((img,i)=>img.hidden=i!==(visible?0:1));
     const scores=visible?[14.4,326.3]:[15.8,115.9];
-    all('.meter').forEach((row,i)=>{
+    all('#box .meter').forEach((row,i)=>{
       row.querySelector('strong').textContent=scores[i]+' mm';
       row.querySelector('i').style.setProperty('--pct',scores[i]/326.3*100+'%');
     });
@@ -93,8 +93,8 @@
     };
     input.oninput();
   });
-  const dialog=$('dialog'),large=$('.large img');
-  const changeSurface=$('.change-surface');
+  const large=$('dialog .large img'),dialog=large.closest('dialog');
+  const changeSurface=dialog.querySelector('.change-surface');
   const galleryPhotos=all('#fig-a10 .diagram img');
   function setSurface(photo,style){
     photo.src=photo.dataset[style];
@@ -107,10 +107,11 @@
   choices('surface',style=>galleryPhotos.forEach(photo=>setSurface(photo,style)));
   function showPhoto(photo){
     large.src=photo.src;large.alt=photo.alt;
-    $('.dialog-head a').href=photo.src;
+    large.setAttribute('aria-label','Zoom image. '+photo.alt);
+    dialog.querySelector('.dialog-head a').href=photo.src;
     changeSurface.hidden=!photo.dataset.outline;
     if(changeSurface.hidden)return;
-    const next=photo.getAttribute('src')===photo.dataset.outline?'mesh':'outline';
+    const next=photo.src===photo.dataset.mesh?'outline':'mesh';
     changeSurface.textContent=next==='mesh'?'Show meshes':'Show outlines';
     changeSurface.onclick=()=>{
       $('[data-surface="'+next+'"]').click();
@@ -147,13 +148,28 @@
   large.onclick=e=>{
     const box=large.getBoundingClientRect();
     const x=e.detail?(e.clientX-box.left)/box.width:.5,y=e.detail?(e.clientY-box.top)/box.height:.5;
+    const width=large.offsetWidth;
     const zoom=large.classList.toggle('zoom');
     large.setAttribute('aria-pressed',zoom);
     const pane=large.parentElement;
-    if(zoom)pane.scrollTo(x*large.offsetWidth-pane.clientWidth/2,y*large.offsetHeight-pane.clientHeight/2);
+    if(zoom){
+      large.style.width=Math.max(width*2,large.naturalWidth)+'px';
+      pane.scrollTo(x*large.offsetWidth-pane.clientWidth/2,y*large.offsetHeight-pane.clientHeight/2);
+    }else large.style.width='';
   };
-  large.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();large.click()}};
-  $('dialog [aria-label="Close"]').onclick=closePhoto;
+  large.onkeydown=e=>{
+    if(e.altKey || e.ctrlKey || e.metaKey)return;
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      if(!e.repeat)large.click();
+    }else if(large.classList.contains('zoom') && e.key.startsWith('Arrow')){
+      e.preventDefault();
+      large.parentElement.scrollBy(e.key==='ArrowLeft'?-80:e.key==='ArrowRight'?80:0,
+                                   e.key==='ArrowUp'?-80:e.key==='ArrowDown'?80:0);
+    }
+  };
+  dialog.querySelector('[aria-label="Close"]').onclick=closePhoto;
+  dialog.addEventListener('close',()=>{large.style.width='';});
   dialog.oncancel=e=>{e.preventDefault();closePhoto()};
   dialog.onclick=e=>{
     if(e.target!==dialog)return;
@@ -182,7 +198,10 @@
         return row.querySelector('strong').textContent+' '+reading.textContent;
       };
     });
+    let previous=-1;
     function inspect(i){
+      if(previous===i && range.valueAsNumber===i)return;
+      previous=i;
       const time=(i/30).toFixed(2)+' s';
       range.value=i;
       card.querySelector('output').value=time;
@@ -193,22 +212,22 @@
       inspect(Math.max(0,Math.min(299,Math.round(300*(e.clientX-box.left)/box.width))));
     }
     range.oninput=()=>inspect(range.valueAsNumber);
-    range.onpointermove=e=>{if(e.pointerType==='mouse')point(e)};
-    range.onpointerleave=e=>{if(e.pointerType==='mouse'&&!range.matches(':focus-visible'))inspect(moment)};
+    range.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)point(e)};
+    range.onpointerleave=e=>{if(e.pointerType==='mouse'&&!e.buttons&&!range.matches(':focus-visible'))inspect(moment)};
     range.onkeydown=e=>{if(e.key==='Escape')inspect(moment)};
     card.querySelector('.frame-return').onclick=()=>inspect(moment);
     inspect(moment);
   });
   let timer;
   $('#copy').onclick=async()=>{
-    const code=$('code'),label=$('#copy span');
+    const code=$('#citation code'),label=$('#copy span');
     try {
       await navigator.clipboard.writeText(code.textContent);
       label.textContent='Copied!';
     } catch {
       const selection=window.getSelection(),r=document.createRange();
       r.selectNodeContents(code);selection.removeAllRanges();selection.addRange(r);
-      if(document.execCommand('copy')){label.textContent='Copied!';selection.removeAllRanges();}
+      if(document.execCommand?.('copy')){label.textContent='Copied!';selection.removeAllRanges();}
       else label.textContent='Select and copy';
     }
     clearTimeout(timer);
@@ -227,14 +246,110 @@
   bar.addEventListener('focusout',e=>{if(!bar.contains(e.relatedTarget))nav(false)});
   document.addEventListener('click',e=>{if(!menu.contains(e.target))nav(false);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){nav(false);menu.focus()}});
-  const anchors=all('nav a'),targets=anchors.map(a=>$(a.hash));
+  const anchors=all('.bar nav a[href^="#"]').filter(a=>document.getElementById(a.hash.slice(1)));
+  anchors.splice(anchors.findIndex(a=>a.hash==='#citation'),0,$('.film-jump'));
+  const targets=anchors.map(a=>document.getElementById(a.hash.slice(1)));
   const highlight=()=>{
-    let i=targets.findLastIndex(section=>section.getBoundingClientRect().top<innerHeight*.34);
+    let i=targets.length-1;
+    while(i>=0 && targets[i].getBoundingClientRect().top>=innerHeight*.34)i--;
     if(innerHeight+scrollY>=document.documentElement.scrollHeight-3)i=anchors.length-1;
     anchors.forEach((a,n)=>{
       if(a.classList.toggle('current',n===i))a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     });
   };
-  window.addEventListener('scroll',highlight,{passive:true});highlight();
+  window.addEventListener('scroll',highlight,{passive:true});
+  window.addEventListener('resize',highlight);highlight();
+})();
+
+// page.js supplies keyboard navigation and highlighting for each .switch.
+(() => {
+  const grid = document.getElementById('border-grid');
+  if (!grid) return;
+  const buttons = document.querySelectorAll('#fig-1 [data-border]');
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      grid.dataset.view = button.dataset.border;
+      for (const choice of buttons) choice.setAttribute('aria-pressed', String(button === choice));
+    });
+  }
+})();
+
+// Film chapters do not control the interactive demonstration.
+(() => {
+  const film=document.getElementById('research-film');
+  // Some browsers treat file: URLs as distinct origins and block local subtitle files.
+  if(location.protocol==='file:' && 'VTTCue' in window){
+    const vtt={"en": "WEBVTT\n\nSTYLE\n::cue { font-size: 80%; }\n\n1\n00:00:00.000 --> 00:00:02.067 line:0%\nOne camera. Two hands.\n\n2\n00:00:02.067 --> 00:00:07.333 line:0%\nBoth hands move in one shared 3D space at metric scale.\n\n3\n00:00:07.333 --> 00:00:12.000 line:0%\nIf all you can see are fingertips, where is the wrist?\n\n4\n00:00:12.000 --> 00:00:16.000 line:0%\nKeep the hand and camera fixed. Frame all 21 projected joints.\n\n5\n00:00:16.000 --> 00:00:20.000 line:0%\nNow tighten the box around the visible fingers.\n\n6\n00:00:20.000 --> 00:00:24.000 line:0%\nWrist error changes by 210.4 mm for EgoHand and 1.4 mm for MetHoR.\n\n7\n00:00:24.000 --> 00:00:28.000 line:0%\nTwinBox pairs two crops with one 3D hand. At test time, use one crop.\n\n8\n00:00:28.000 --> 00:00:32.000 line:0%\nWhen a hand leaves the frame, a straight line can miss its path.\n\n9\n00:00:32.000 --> 00:00:36.000 line:0%\nCaliFlow refines the motion and fills gaps in world space.\n\n10\n00:00:36.000 --> 00:00:38.833 line:0%\nThe right hand releases the bottle.\n\n11\n00:00:38.833 --> 00:00:43.333 line:0%\nA new view of this instant reveals the gap between the hands.\n\n12\n00:00:43.333 --> 00:00:47.000 line:0%\nBoth methods use ground-truth right-hand tracks on 46 H2O clips.\n\n13\n00:00:47.000 --> 00:00:50.000 line:0%\nWorld-space joint error drops from 37.4 mm to 15.7 mm.\n\n14\n00:00:50.000 --> 00:00:53.000 line:0%\nLowest wrist error on five benchmarks with GT boxes.\n\n15\n00:00:53.000 --> 00:00:56.000 line:0%\nHOT3D hand-presence accuracy reaches 95.2% end to end.\n\n16\n00:00:56.000 --> 00:01:00.000 line:0%\nRead the paper and explore the 3D results on our project page.\n\n", "zh": "WEBVTT\n\nSTYLE\n::cue { font-size: 80%; }\n\n1\n00:00:00.000 --> 00:00:02.067 line:0%\n一台相机，重建双手运动。\n\n2\n00:00:02.067 --> 00:00:07.333 line:0%\n双手在同一个三维空间中运动，保留真实尺度。\n\n3\n00:00:07.333 --> 00:00:12.000 line:0%\n只看到指尖时，手腕在哪里？\n\n4\n00:00:12.000 --> 00:00:16.000 line:0%\n固定手和相机，先框住全部 21 个关节的投影。\n\n5\n00:00:16.000 --> 00:00:20.000 line:0%\n再收紧裁剪框，只框住看得见的手指。\n\n6\n00:00:20.000 --> 00:00:24.000 line:0%\nEgoHand 腕误差变化 210.4 毫米，MetHoR 仅变化 1.4 毫米。\n\n7\n00:00:24.000 --> 00:00:28.000 line:0%\nTwinBox 用同一个三维目标监督两种裁剪。推理时只需一个框。\n\n8\n00:00:28.000 --> 00:00:32.000 line:0%\n当手移出画面，直线插值可能错过弯曲的轨迹。\n\n9\n00:00:32.000 --> 00:00:36.000 line:0%\nCaliFlow 在世界坐标系中修正动作，补全轨迹。\n\n10\n00:00:36.000 --> 00:00:38.833 line:0%\n右手松开瓶子。\n\n11\n00:00:38.833 --> 00:00:43.333 line:0%\n换个视角看同一瞬间，就能看清双手之间的距离。\n\n12\n00:00:43.333 --> 00:00:47.000 line:0%\n在 46 段 H2O 视频中，两种方法使用相同的右手真值轨迹。\n\n13\n00:00:47.000 --> 00:00:50.000 line:0%\n世界坐标下的关节误差从 37.4 毫米降至 15.7 毫米。\n\n14\n00:00:50.000 --> 00:00:53.000 line:0%\n使用真值框时，五个基准上的腕部误差均为最低。\n\n15\n00:00:53.000 --> 00:00:56.000 line:0%\nHOT3D 端到端评测中，手是否入镜的判断准确率为 95.2%。\n\n16\n00:00:56.000 --> 00:01:00.000 line:0%\n前往项目主页阅读论文，交互查看三维重建结果。\n\n"};
+    const seconds=stamp=>stamp.split(':').reduce((v,n)=>60*v+Number(n),0);
+    for(const source of [...film.querySelectorAll('track')]){
+      const data=vtt[source.srclang.split('-')[0]];
+      if(!data)continue;
+      const track=film.addTextTrack('subtitles',source.label,source.srclang);
+      source.remove();
+      for(const block of data.trim().split(/\r?\n\r?\n/)){
+        const match=/([\d:.]+) --> ([\d:.]+)[^\n]*\n([\s\S]+)/.exec(block);
+        if(!match)continue;
+        const cue=new VTTCue(seconds(match[1]),seconds(match[2]),match[3]);
+        cue.snapToLines=false;cue.line=0;
+        track.addCue(cue);
+      }
+      track.mode='disabled';
+    }
+  }
+  const chapters=[...document.querySelectorAll('.chapters [data-seek]')];
+  const play=()=>film.play().catch(()=>{film.controls=true});
+  function frameFilm(){
+    const box=film.getBoundingClientRect();
+    if(box.top<58 || box.bottom>innerHeight-3)
+      film.scrollIntoView({behavior:'instant',block:'start'});
+  }
+  function update(){
+    let active=chapters[0];
+    for(const chapter of chapters)if(+chapter.dataset.seek<=film.currentTime+.015)active=chapter;
+    for(const chapter of chapters){
+      if(chapter===active)chapter.setAttribute('aria-current','true');
+      else chapter.removeAttribute('aria-current');
+    }
+  }
+  let pending=null;
+  film.addEventListener('loadedmetadata',()=>{
+    if(pending!==null)film.currentTime=pending;
+    pending=null;
+  });
+  for(const chapter of chapters)chapter.addEventListener('click',()=>{
+    const t=Number(chapter.dataset.seek);
+    if(film.readyState===0)pending=t;
+    else film.currentTime=t;
+    frameFilm();play();update();
+  });
+  film.addEventListener('timeupdate',update);
+  document.querySelector('.film-jump').addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+    e.preventDefault();
+    if(location.hash!=='#film')location.hash='film';
+    document.getElementById('film').scrollIntoView({behavior:'instant',block:'start'});
+    frameFilm();
+    film.focus({preventScroll:true});
+    play();
+  });
+  document.querySelectorAll('a[href="#credits"]').forEach(a=>a.addEventListener('click',()=>{
+    document.querySelector('.source-list').open=true;
+  }));
+  if(location.hash==='#credits')document.querySelector('.source-list').open=true;
+  // The browser may restore a stale scroll offset after an expanded summary closes on reload.
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted)return;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(location.hash==='#credits'){
+        document.getElementById('credits').scrollIntoView({behavior:'instant',block:'start'});
+      }else if(location.hash==='#film'){
+        frameFilm();
+      }
+    }));
+  });
+  const demo=document.querySelector('#player video');
+  demo.addEventListener('play',()=>film.pause());
+  film.addEventListener('play',()=>demo.pause());
+  update();
 })();
