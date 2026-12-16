@@ -12,10 +12,10 @@
     $('#box').dataset.active=value;
     const visible=value==='visible';
     all('.hands img').forEach((img,i)=>img.hidden=i!==(visible?0:1));
-    const scores=visible?[14,326]:[16,116];
+    const scores=visible?[14.4,326.3]:[15.8,115.9];
     all('.meter').forEach((row,i)=>{
       row.querySelector('strong').textContent=scores[i]+' mm';
-      row.querySelector('i').style.setProperty('--pct',scores[i]/326*100+'%');
+      row.querySelector('i').style.setProperty('--pct',scores[i]/326.3*100+'%');
     });
   });
   choices('method',name=>all('[data-method-view]').forEach(el=>el.hidden=el.dataset.methodView!==name));
