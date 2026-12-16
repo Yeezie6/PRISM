@@ -65,6 +65,15 @@ canvas:focus-visible{outline-offset:-4px;border-radius:16px}
 .reset svg{width:16px;height:16px}
 .rotate,.key{bottom:15px;color:#555e6d;font-size:12px;font-weight:530;gap:6px}
 .rotate{right:18px}
+.rotate.loading{display:none}
+#player[aria-busy=true] canvas{background:center/cover url(assets/h2o-3d.webp)}
+#player[aria-busy=true] .rotate{display:none}
+#player[aria-busy=true] .rotate.loading{display:flex}
+#player[aria-busy=true] .reset{visibility:hidden}
+#player[aria-busy=true] #toggle svg,.buffering #toggle svg{display:none}
+#player[aria-busy=true] #toggle::before,.buffering #toggle::before{content:"";width:14px;height:14px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;animation:spin .85s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#player[aria-busy=true] #toggle::before,.buffering #toggle::before{animation:none}}
 .key{left:20px;gap:14px}
 .key span::before{display:inline-block;content:"";width:9px;height:9px;border-radius:50%;margin-right:6px;background:#f17296}
 .key span+span::before{background:#3778ed}

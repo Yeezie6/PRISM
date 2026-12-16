@@ -11,6 +11,38 @@
     for (let i=0;i<data.length;i++) data[i]=raw.charCodeAt(2*i) | (raw.charCodeAt(2*i+1)<<8);
     return data;
   }
+  // Reverse a lossless packing of the displayed 0.05 mm coordinates. A block
+  // has a 4-bit width followed by twelve signed, zigzag-encoded differences.
+  function decodeMesh(str) {
+    if(!motionData.encoding)return decode(str);
+    const raw=atob(str), stride=n*3, data=new Int16Array(2*length*stride);
+    let position=0, bits=0, buffer=0;
+    function read(width) {
+      while(bits<width) {
+        if(position>=raw.length)throw new Error('Truncated 3D data');
+        buffer|=raw.charCodeAt(position++)<<bits;
+        bits+=8;
+      }
+      const value=buffer&((1<<width)-1);
+      buffer>>>=width;
+      bits-=width;
+      return value;
+    }
+    for(let i=0;i<data.length;){
+      const width=read(4);
+      for(let j=0;j<12;j++){
+        const value=read(width);
+        data[i++]=(value>>>1)^-(value&1);
+      }
+    }
+    // Restore neighboring vertex differences, then integrate twice in time.
+    for(let base=0;base<data.length;base+=stride)
+      for(let i=base+3;i<base+stride;i++)data[i]+=data[i-3];
+    for(let side=0;side<2;side++)
+      for(let pass=0;pass<2;pass++)
+        for(let i=(side*length+1)*stride;i<(side+1)*length*stride;i++)data[i]+=data[i-stride];
+    return data;
+  }
   const faces = decode(motionData.triangles);
   const meshLayer = document.createElement('canvas');
   const paint = meshLayer.getContext('2d');
@@ -188,7 +220,7 @@
       video.poster='assets/'+key+'.jpg';
       video.src='assets/'+key+'.mp4';
     }
-    clip=key;frame=0;vertices=decode(motionData[key].mesh);paths=decode(motionData[key].wrists);
+    clip=key;frame=0;vertices=decodeMesh(motionData[key].mesh);paths=decode(motionData[key].wrists);
     if (vertices.length!==n*3*length*2 || vertices.includes(nil) || paths.includes(nil)) throw new Error('Incomplete hand sequence');
     video.setAttribute('aria-label',key==='h2o'?'H2O, putting down and grasping a bottle with wrist paths overlaid':'OakInk2, separating a toy pear with wrist paths overlaid');
     $('#clipName').textContent=key==='h2o'?'H2O':'OakInk2';
@@ -268,6 +300,9 @@
     e.preventDefault();
   };
   const full=$('#full'),player=$('#player');
+  video.addEventListener('waiting',()=>player.classList.toggle('buffering',!video.paused));
+  for(const event of ['playing','canplay','pause','error'])
+    video.addEventListener(event,()=>player.classList.remove('buffering'));
   if(!document.fullscreenEnabled)full.hidden=true;
   full.onclick=()=>document.fullscreenElement?document.exitFullscreen():player.requestFullscreen();
   document.addEventListener('fullscreenchange',()=>{
@@ -275,6 +310,8 @@
     full.setAttribute('aria-label', full.title);resize();
   });
   choose('h2o');resize();
+  player.removeAttribute('inert');
+  player.setAttribute('aria-busy','false');
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncPlayback();}).observe(player);
   document.addEventListener('visibilitychange',syncPlayback);

@@ -27,10 +27,12 @@
   <meta property="og:description" content="One egocentric video. Two hands moving in a shared 3D world. Explore interactive reconstructions from H2O and OakInk2.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="assets/motion-data.js"></script>
-  <script defer src="viewer.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="preload" as="image" href="assets/h2o-3d.webp">
+  <link rel="preload" as="image" href="assets/h2o.jpg">
   <script defer src="page.js"></script>
+  <script defer src="assets/motion-data.js?v=2"></script>
+  <script defer src="viewer.js?v=2"></script>
 </head>
 <body id="top">
 <a class="skip" href="#demo">Skip to the interactive demo</a>
@@ -84,7 +86,7 @@
     </div>
   </section>
   <figure id="demo" class="wrap">
-    <div id="player">
+    <div id="player" aria-busy="true" inert>
       <div class="screens">
         <div class="screen video">
           <video muted loop playsinline preload="auto" aria-label="H2O with predicted wrist paths" poster="assets/h2o.jpg" src="assets/h2o.mp4"></video>
@@ -95,6 +97,7 @@
           <span class="chip"><svg><use href="#cube"/></svg>3D reconstruction</span>
           <button class="reset" aria-label="Reset 3D view" title="Reset 3D view"><svg><use href="#reset"/></svg></button>
           <span class="rotate"><svg><use href="#spin"/></svg>Drag to rotate</span>
+          <span class="rotate loading" role="status">Loading 3D…</span>
           <div class="key"><span>Left</span><span>Right</span></div>
         </div>
       </div>
