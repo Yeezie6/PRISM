@@ -82,7 +82,7 @@
     </div>
     <p class="institutions"><span><sup>1</sup>Shanghai Jiao Tong University</span> <span><sup>2</sup>Sharpa Robotics</span></p>
     <div class="links">
-      <a class="btn solid" href="assets/MetHoR.pdf?v=5" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Paper <span>PDF</span><svg class="arrow"><use href="#arrow"/></svg></a>
+      <a class="btn solid" href="assets/MetHoR.pdf?v=6" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Paper <span>PDF</span><svg class="arrow"><use href="#arrow"/></svg></a>
       <a class="btn" href="#citation"><svg><use href="#quote"/></svg>BibTeX</a>
     </div>
   </section>
@@ -133,7 +133,7 @@
           <span>MetHoR <b></b></span><span>HaWoR <b></b></span><span>MINT <b></b></span>
         </div>
         <p>Drag the plot to inspect a frame. The lines show the average joint error across tracked hands at each instant. The legend reports the mean for this clip only. <a href="#results">See full benchmark results ↓</a></p>
-        <p>We selected these two clips for clear interaction, low reconstruction error and continuous two-hand tracking. Both hands are present in all 100 frames. The paper’s <a href="assets/MetHoR.pdf?v=5#page=10" target="_blank" rel="noopener">Figure 7</a> shows separate examples selected by median improvement.</p>
+        <p>We selected these two clips for clear interaction, low reconstruction error and continuous two-hand tracking. Both hands are present in all 100 frames. The paper’s <a href="assets/MetHoR.pdf?v=6#page=10" target="_blank" rel="noopener">Figure 7</a> shows separate examples selected by median improvement.</p>
         <p>We align both hands together using the first two frames. MetHoR and HaWoR use ground-truth tracks. MINT runs box-free. The display meshes use one hand shape per track and a temporal constraint on fitting residuals. Wrist paths and errors use the original predicted joints.</p>
       </div>
     </details>
@@ -142,7 +142,7 @@
       <div>
         <p>Learning dexterous manipulation from first-person video requires knowing where both hands move in 3D. When a hand crosses the frame boundary, a model can match the visible fingers in the image and still place the wrist tens of centimeters too far away. We call this sensitivity to crop framing the <b>Box Illusion</b>.</p>
         <p>MetHoR addresses this problem in two stages. <b>TwinBox</b> trains the hand network to recover the same complete 3D hand from two different crops of a real, partially visible hand. We then estimate camera motion and lift both hands into a shared world frame. <b>CaliFlow</b>, a rectified-flow motion prior trained with errors that increase as hands leave the frame, refines the visible motion and fills gaps.</p>
-        <p>With identical boxes and camera intrinsics, MetHoR achieves the lowest camera-frame wrist error on all five benchmarks. On unseen H2O, it reduces world-space joint error from 37.4 mm with HaWoR to 15.7 mm. On HOT3D, the full pipeline achieves 95.2% hand-presence accuracy using its own detections. <a class="ref" href="assets/MetHoR.pdf?v=5" target="_blank" rel="noopener">Read the paper ↗</a></p>
+        <p>With identical boxes and camera intrinsics, MetHoR achieves the lowest camera-frame wrist error on all five benchmarks. On unseen H2O, it reduces world-space joint error from 37.4 mm with HaWoR to 15.7 mm. On HOT3D, the full pipeline achieves 95.2% hand-presence accuracy using its own detections. <a class="ref" href="assets/MetHoR.pdf?v=6" target="_blank" rel="noopener">Read the paper ↗</a></p>
       </div>
     </details>
     </div>
@@ -175,10 +175,10 @@
         </div>
       </div>
     </div>
-    <p class="caption">Switch between the two boxes around the same OakInk2 hand. The outline marks ground truth. Tightening the crop changes MetHoR’s 3D wrist error by <b>1.4 mm</b> and EgoHand’s by <b>210.4 mm</b>. <a class="ref" href="assets/MetHoR.pdf?v=5#page=2" target="_blank" rel="noopener">Fig. 1</a></p>
+    <p class="caption">Switch between the two boxes around the same OakInk2 hand. The outline marks ground truth. Tightening the crop changes MetHoR’s 3D wrist error by <b>1.4 mm</b> and EgoHand’s by <b>210.4 mm</b>. <a class="ref" href="assets/MetHoR.pdf?v=6#page=2" target="_blank" rel="noopener">Fig. 1</a></p>
     <div class="finding">
       <span>27<span>%</span></span>
-      <p>of annotated hands are partly or entirely outside the image, averaged across seven egocentric benchmark splits. On OakInk2 and HO-Cap, the share approaches half. <a class="ref" href="assets/MetHoR.pdf?v=5#page=2" target="_blank" rel="noopener">Fig. 2</a></p>
+      <p>of annotated hands are partly or entirely outside the image, averaged across seven egocentric benchmark splits. On OakInk2 and HO-Cap, the share approaches half. <a class="ref" href="assets/MetHoR.pdf?v=6#page=2" target="_blank" rel="noopener">Fig. 2</a></p>
     </div>
   </section>
   <section id="method" class="wrap story">
@@ -191,12 +191,12 @@
       <article>
         <h3>Two crops, one 3D target</h3>
         <p>During training, <b>TwinBox</b> pairs both crops of a partially visible hand with the same complete 3D hand, including the joints outside the image. The network learns to use anatomy and camera rays to infer depth. At test time it needs just one crop.</p>
-        <p class="note">On unseen SHOW3D hands, switching the box shifts mean range bias by <b>4.0 percentage points</b> for MetHoR, compared with 53.5 for WiLoR. <a class="ref" href="assets/MetHoR.pdf?v=5#page=11" target="_blank" rel="noopener">Table 4</a></p>
+        <p class="note">On unseen SHOW3D hands, switching the box shifts mean range bias by <b>4.0 percentage points</b> for MetHoR, compared with 53.5 for WiLoR. <a class="ref" href="assets/MetHoR.pdf?v=6#page=11" target="_blank" rel="noopener">Table 4</a></p>
       </article>
       <article>
         <h3>Motion beyond the frame</h3>
         <p>After estimating camera motion from the background, we place both hands in a common world frame. <b>CaliFlow</b> learns from trajectories with simulated dropouts and growing errors near the frame edge. It corrects the observations on either side of a gap and infers the motion between them.</p>
-        <p class="note">On 30 curved gaps in HOT3D, CaliFlow reduces camera-frame joint error by <b>28.0 mm</b> over straight-line interpolation. <a class="ref" href="assets/MetHoR.pdf?v=5#page=20" target="_blank" rel="noopener">Table A10</a></p>
+        <p class="note">On 30 curved gaps in HOT3D, CaliFlow reduces camera-frame joint error by <b>28.0 mm</b> over straight-line interpolation. <a class="ref" href="assets/MetHoR.pdf?v=6#page=20" target="_blank" rel="noopener">Table A10</a></p>
       </article>
     </div>
     <div class="fig-tabs switch" role="group" aria-label="Method figures">
@@ -205,11 +205,11 @@
     </div>
     <figure data-method-view="architecture">
       <button data-figure="architecture" class="diagram" aria-label="Enlarge system overview"><img src="assets/architecture.webp" width="2440" height="1622" loading="lazy" alt="The complete pipeline with bimanual tracking, hand reconstruction, metric lifting and CaliFlow. Training diagrams below show the hand network and the motion prior."><span><svg><use href="#expand"/></svg></span></button>
-      <figcaption>WiLoR and SAM 3.1 track the hands. MegaSaM estimates camera motion with the hands masked out, and MoGe-2 supplies metric scale. CaliFlow refines the resulting world-space tracks. <a class="ref" href="assets/MetHoR.pdf?v=5#page=5" target="_blank" rel="noopener">Fig. 3</a></figcaption>
+      <figcaption>WiLoR and SAM 3.1 track the hands. MegaSaM estimates camera motion with the hands masked out, and MoGe-2 supplies metric scale. CaliFlow refines the resulting world-space tracks. <a class="ref" href="assets/MetHoR.pdf?v=6#page=5" target="_blank" rel="noopener">Fig. 3</a></figcaption>
     </figure>
     <figure data-method-view="califlow" hidden>
       <button data-figure="califlow" class="diagram" aria-label="Enlarge CaliFlow examples"><img src="assets/califlow.webp" width="1850" height="1154" loading="lazy" alt="Three HOT3D sequences showing a partially visible hand, a curved excursion out of view, and a hand entering the frame. Blue traces show lower joint errors with CaliFlow."><span><svg><use href="#expand"/></svg></span></button>
-      <figcaption>Each comparison starts with identical per-frame predictions and camera estimates. The middle example shows a curved path that linear interpolation misses while the hand is out of view. <a class="ref" href="assets/MetHoR.pdf?v=5#page=19" target="_blank" rel="noopener">Fig. A1</a></figcaption>
+      <figcaption>Each comparison starts with identical per-frame predictions and camera estimates. The middle example shows a curved path that linear interpolation misses while the hand is out of view. <a class="ref" href="assets/MetHoR.pdf?v=6#page=19" target="_blank" rel="noopener">Fig. A1</a></figcaption>
     </figure>
   </section>
   <section id="results" class="wrap story">
@@ -230,7 +230,7 @@
           <tr><th scope="row">MetHoR</th><td>15.7</td><td>25.0</td></tr>
         </tbody>
       </table></div>
-      <p class="caption">Right-hand mean joint error in millimeters on identical ground-truth tracks. Each 100-frame window is aligned using its first two frames. H2O has 46 clips and OakInk2 has 179. <a class="ref" href="assets/MetHoR.pdf?v=5#page=9" target="_blank" rel="noopener">Table 3a</a></p>
+      <p class="caption">Right-hand mean joint error in millimeters on identical ground-truth tracks. Each 100-frame window is aligned using its first two frames. H2O has 46 clips and OakInk2 has 179. <a class="ref" href="assets/MetHoR.pdf?v=6#page=9" target="_blank" rel="noopener">Table 3a</a></p>
     </article>
     <article data-result="camera" hidden>
       <h3>Where is the wrist relative to the camera?</h3>
@@ -246,7 +246,7 @@
           <tr><th scope="row">MetHoR</th><td>9.09</td><td>21.48</td><td>13.08</td><td>41.74</td><td>14.67</td></tr>
         </tbody>
       </table></div>
-      <p class="caption">Absolute wrist translation error (RTE) in millimeters with rectified crops and no temporal post-processing. The hand network did not train on ARCTIC, H2O, OakInk2 or SHOW3D. <a class="ref" href="assets/MetHoR.pdf?v=5#page=7" target="_blank" rel="noopener">Table 1</a></p>
+      <p class="caption">Absolute wrist translation error (RTE) in millimeters with rectified crops and no temporal post-processing. The hand network did not train on ARCTIC, H2O, OakInk2 or SHOW3D. <a class="ref" href="assets/MetHoR.pdf?v=6#page=7" target="_blank" rel="noopener">Table 1</a></p>
     </article>
     <article data-result="detection" hidden>
       <h3>What happens when the system has to find the hands?</h3>
@@ -259,11 +259,11 @@
           <tr><th scope="row">MetHoR</th><td>95.2%</td><td>11.58 mm</td><td>19.7 mm</td></tr>
         </tbody>
       </table></div>
-      <p class="caption">Presence measures frame-level accuracy for both hands. MPJPE-p penalizes missed hands. Action MPJPE measures reconstructed trajectories in the camera frame at the start of each one-second segment. <a class="ref" href="assets/MetHoR.pdf?v=5#page=9" target="_blank" rel="noopener">Table 3b</a></p>
+      <p class="caption">Presence measures frame-level accuracy for both hands. MPJPE-p penalizes missed hands. Action MPJPE measures reconstructed trajectories in the camera frame at the start of each one-second segment. <a class="ref" href="assets/MetHoR.pdf?v=6#page=9" target="_blank" rel="noopener">Table 3b</a></p>
     </article>
     <div class="qual">
       <h3>From pixels to hand meshes</h3>
-      <p>Drag the divider to compare the input with MetHoR’s projection on each frame. All three examples use ground-truth boxes. <a class="ref" href="assets/MetHoR.pdf?v=5#page=8" target="_blank" rel="noopener">Fig. 5</a></p>
+      <p>Drag the divider to compare the input with MetHoR’s projection on each frame. All three examples use ground-truth boxes. <a class="ref" href="assets/MetHoR.pdf?v=6#page=8" target="_blank" rel="noopener">Fig. 5</a></p>
       <div class="image-grid">
         <figure>
           <div class="wipe" style="--split:31%">
@@ -293,7 +293,7 @@
     </div>
     <div class="qual" id="fig-a10">
       <h3>On the factory floor</h3>
-      <p>Look at the fingertips around the red component and the left hand entering the frame below the yellow lid. We selected these six frames from unseen Egocentric-10K clips for close visual alignment. MetHoR detected both hands in all 17 frames centered on each example. <a class="ref" href="assets/MetHoR.pdf?v=5#page=30" target="_blank" rel="noopener">Fig. A10</a></p>
+      <p>Look at the fingertips around the red component and the left hand entering the frame below the yellow lid. We selected these six frames from unseen Egocentric-10K clips for close visual alignment. MetHoR detected both hands in all 17 frames centered on each example. <a class="ref" href="assets/MetHoR.pdf?v=6#page=30" target="_blank" rel="noopener">Fig. A10</a></p>
       <div class="gallery-tools">
         <div class="switch" role="group" aria-label="Hand projection style">
           <button type="button" data-surface="mesh" aria-pressed="true">Meshes</button>
@@ -313,7 +313,7 @@
     </div>
     <div class="qual" id="fig-a11">
       <h3>How steady is the wrist in depth?</h3>
-      <p>In the first clip, all four methods capture the reach for a part at 7.6 seconds. Compare how much their estimates fluctuate before the reach. We selected these three 10-second clips for continuous tracking and a clear stability advantage for MetHoR. <a class="ref" href="assets/MetHoR.pdf?v=5#page=30" target="_blank" rel="noopener">Fig. A11</a></p>
+      <p>In the first clip, all four methods capture the reach for a part at 7.6 seconds. Compare how much their estimates fluctuate before the reach. We selected these three 10-second clips for continuous tracking and a clear stability advantage for MetHoR. <a class="ref" href="assets/MetHoR.pdf?v=6#page=30" target="_blank" rel="noopener">Fig. A11</a></p>
       <div class="depth-explain">Move across a plot to compare wrist distances at the same instant. Each plot spans 30 cm vertically. The value in mm is the median frame-to-frame step along the viewing ray. Select the blue timestamp to return to the pictured frame.</div>
       <div class="depth-grid">
         <figure class="depth-case" data-moment="228">
