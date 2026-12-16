@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos</title>
+  <meta name="description" content="Explore how MetHoR reconstructs the 3D motion of both hands from a single egocentric video, even when fingers cross the frame boundary or hands leave the image.">
+  <meta name="citation_title" content="MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos">
+  <meta name="citation_author" content="Yiqing Wang">
+  <meta name="citation_author" content="Congsheng Xu">
+  <meta name="citation_author" content="Dongping Chen">
+  <meta name="citation_author" content="Yi Yang">
+  <meta name="citation_author" content="Xiangcheng Liu">
+  <meta name="citation_author" content="Qi Zhang">
+  <meta name="citation_author" content="Ziheng Xi">
+  <meta name="citation_author" content="Wei Xiao">
+  <meta name="citation_author" content="Zhisheng Zheng">
+  <meta name="citation_author" content="Haonan Wang">
+  <meta name="citation_author" content="Xiaokang Yang">
+  <meta name="citation_author" content="Zhijie Deng">
+  <meta name="citation_author" content="Yao Mu">
+  <meta name="citation_publication_date" content="2026">
+  <link rel="canonical" href="https://yeezie6.github.io/MetHoR/">
+  <meta name="citation_pdf_url" content="https://yeezie6.github.io/MetHoR/assets/MetHoR.pdf">
+  <meta property="og:url" content="https://yeezie6.github.io/MetHoR/">
+  <meta property="og:title" content="MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos">
+  <meta property="og:description" content="One egocentric video. Two hands moving in a shared 3D world. Explore interactive reconstructions from H2O and OakInk2.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/motion-data.js"></script>
+  <script defer src="viewer.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#demo">Skip to the interactive demo</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="paper" viewBox="0 0 24 24"><path d="M6 2h8l5 5v14H5V2zM14 2v6h5M9 12h6M9 16h6"/></symbol>
+  <symbol id="quote" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 5h7v6c0 5-2 7.5-6.4 8.8l-.8-2.2c2.4-1 3.6-2.4 3.7-5H3zm11 0h7v6c0 5-2 7.5-6.4 8.8l-.8-2.2c2.4-1 3.6-2.4 3.7-5H14z"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4Z"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.7 8M3 4v6h6"/></symbol>
+  <symbol id="spin" viewBox="0 0 24 24"><path d="M9 20C-1 14 2 5 12 5s13 9 3 15M5 20h4v-4m10 4h-4v-4M12 2v9"/></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" stroke-width="1.8" fill="currentColor"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.4"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+  <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.5 11.5 0 0 0 8.36 23.1c.58.1.79-.25.79-.56v-2.15c-3.21.7-3.89-1.37-3.89-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.05-.73.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.37.96.1-.75.4-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.48.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.76.11 3.06a4.45 4.45 0 0 1 1.19 3.1c0 4.43-2.7 5.4-5.27 5.7.41.35.78 1.06.78 2.14v3.19c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7"/></symbol>
+</svg>
+<header class="site-head">
+  <div class="wrap bar">
+    <a href="#top" class="brand"><img src="assets/mark.svg" alt="" width="36" height="36">MetHoR</a>
+    <nav aria-label="Main">
+      <a href="#demo">Demo</a><a href="#illusion">Box Illusion</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a>
+    </nav>
+    <a class="profile" href="https://github.com/Yeezie6" target="_blank" rel="noopener" title="Yiqing Wang on GitHub" aria-label="Yiqing Wang on GitHub"><svg><use href="#git"/></svg></a>
+    <button id="menu" aria-label="Navigation menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></svg></button>
+  </div>
+</header>
+<main>
+  <section class="intro wrap" aria-labelledby="title">
+    <h1 id="title"><span>MetHoR</span>: Metric Hand Motion<br class="wide-break"> Reconstruction from Egocentric Videos</h1>
+    <div class="authors">
+      <span><a href="https://yeezie6.github.io/" target="_blank" rel="noopener">Yiqing Wang</a><sup>1,2</sup></span>
+      <span>Congsheng Xu<sup>1,2</sup></span>
+      <span>Dongping Chen<sup>2</sup></span>
+      <span>Yi Yang<sup>1,2</sup></span>
+      <span>Xiangcheng Liu<sup>2</sup></span>
+      <span>Qi Zhang<sup>2</sup></span>
+      <span>Ziheng Xi<sup>2</sup></span>
+      <br class="author-break"><span>Wei Xiao<sup>2</sup></span>
+      <span>Zhisheng Zheng<sup>2</sup></span>
+      <span>Haonan Wang<sup>2</sup></span>
+      <span>Xiaokang Yang<sup>1</sup></span>
+      <span>Zhijie Deng<sup>1</sup></span>
+      <span>Yao Mu<sup>1</sup></span>
+    </div>
+    <p class="institutions"><span><sup>1</sup>Shanghai Jiao Tong University</span> <span><sup>2</sup>Sharpa Robotics</span></p>
+    <div class="links">
+      <a class="btn solid" href="assets/MetHoR.pdf" target="_blank" rel="noopener"><svg><use href="#paper"/></svg>Paper <span>PDF</span><svg class="arrow"><use href="#arrow"/></svg></a>
+      <a class="btn" href="#citation"><svg><use href="#quote"/></svg>BibTeX</a>
+    </div>
+  </section>
+  <figure id="demo" class="wrap">
+    <div id="player">
+      <div class="screens">
+        <div class="screen video">
+          <video muted loop playsinline preload="auto" aria-label="H2O with predicted wrist paths" poster="assets/h2o.jpg" src="assets/h2o.mp4"></video>
+          <span class="chip"><svg><use href="#camera"/></svg>Egocentric view</span>
+        </div>
+        <div class="screen stage">
+          <canvas id="scene" tabindex="0" aria-label="MetHoR 3D hands. Drag or use the arrow keys to rotate. Press Home to reset.">A 3D reconstruction of the hand motion shown in the adjacent video.</canvas>
+          <span class="chip"><svg><use href="#cube"/></svg>3D reconstruction</span>
+          <button class="reset" aria-label="Reset 3D view" title="Reset 3D view"><svg><use href="#reset"/></svg></button>
+          <span class="rotate"><svg><use href="#spin"/></svg>Drag to rotate</span>
+          <div class="key"><span>Left</span><span>Right</span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="toggle" aria-label="Play" title="Play"><svg><use href="#playIcon"/></svg></button>
+        <input type="range" id="timeline" min="0" max="99" value="0" aria-label="Video frame">
+        <output for="timeline" id="counter" aria-live="off">001 / 100</output>
+        <div class="switch" role="group" aria-label="Choose a sequence">
+          <button data-clip="h2o" aria-pressed="true">H2O</button>
+          <button data-clip="oakink2" aria-pressed="false">OakInk2</button>
+        </div>
+        <button id="full" aria-label="Full screen" title="Full screen"><svg><use href="#expand"/></svg></button>
+      </div>
+    </div>
+    <figcaption><strong>One camera, two hands.</strong> Follow the colored wrist markers in the video, then rotate the reconstruction to see how both hands move in a shared 3D world.</figcaption>
+    <div class="demo-notes">
+    <details class="protocol" name="overview">
+      <summary>Compare 3D errors over time</summary>
+      <div class="chart">
+        <div class="chart-head"><h3><span id="clipName">H2O</span> · 100 frames</h3><span>World-space joint error (mm) ↓</span></div>
+        <div id="errorPlot" role="group" aria-label="Per-frame world-space joint error in millimeters">
+          <svg viewBox="0 0 792 166" preserveAspectRatio="none" aria-hidden="true">
+            <path class="guides" d="M0 8H792M0 58H792M0 108H792M0 158H792"/>
+            <path class="line mint"/><path class="line hawor"/><path class="line methor"/>
+            <path id="cursor" d="M0 1V165"/>
+          </svg>
+          <div class="ticks"><span>180</span><span>120</span><span>60</span><span>0</span></div>
+          <input type="range" min="0" max="99" step="1" value="0" aria-label="Seek by error plot">
+        </div>
+        <div class="times"><span>0 s</span><span>1 s</span><button id="figureTime" title="Inspect this moment in 3D">Release · 1.8 s</button><span>3.3 s</span></div>
+        <div class="chart-key" aria-label="Mean error over the clip">
+          <span>MetHoR <b></b></span><span>HaWoR <b></b></span><span>MINT <b></b></span>
+        </div>
+        <p>Drag the plot to inspect a frame. The lines show the average joint error across tracked hands at each instant. The legend reports the mean for this clip only. <a href="#results">See full benchmark results ↓</a></p>
+        <p>We selected these two clips for clear interaction, low reconstruction error and continuous two-hand tracking. Both hands are present in all 100 frames. The paper’s <a href="assets/MetHoR.pdf#page=10" target="_blank" rel="noopener">Figure 7</a> shows separate examples selected by median improvement.</p>
+        <p>We align both hands together using the first two frames. MetHoR and HaWoR use ground-truth tracks. MINT runs box-free. The display meshes use one hand shape per track and a temporal constraint on fitting residuals. Wrist paths and errors use the original predicted joints.</p>
+      </div>
+    </details>
+    <details class="abstract" name="overview">
+      <summary>Read abstract</summary>
+      <div>
+        <p>Learning dexterous manipulation from first-person video requires knowing where both hands move in 3D. When a hand crosses the frame boundary, a model can match the visible fingers in the image and still place the wrist tens of centimeters too far away. We call this sensitivity to crop framing the <b>Box Illusion</b>.</p>
+        <p>MetHoR addresses this problem in two stages. <b>TwinBox</b> trains the hand network to recover the same complete 3D hand from two different crops of a real, partially visible hand. We then estimate camera motion and lift both hands into a shared world frame. <b>CaliFlow</b>, a rectified-flow motion prior trained with errors that increase as hands leave the frame, refines the visible motion and fills gaps.</p>
+        <p>With identical boxes and camera intrinsics, MetHoR achieves the lowest camera-frame wrist error on all five benchmarks. On unseen H2O, it reduces world-space joint error from 37.4 mm with HaWoR to 15.7 mm. On HOT3D, the full pipeline achieves 95.2% hand-presence accuracy using its own detections. <a class="ref" href="assets/MetHoR.pdf" target="_blank" rel="noopener">Read the paper ↗</a></p>
+      </div>
+    </details>
+    </div>
+  </figure>
+
+  <section id="illusion" class="wrap story">
+    <div class="section-title">
+      <p class="eyebrow">The Box Illusion</p>
+      <h2>Same hand, different depth?</h2>
+      <p>A few fingers at the edge of the image may be all a camera sees. A tighter crop makes those fingers look larger. Change just the box and a model can place the same hand much farther away.</p>
+    </div>
+    <div id="box" data-active="visible">
+      <div class="source">
+        <img src="assets/crop-source.webp" width="768" height="1248" alt="OakInk2 frame with a hand holding a tray. Gray indicates the ground-truth mesh outside the image.">
+        <span class="rect"></span><span class="outside">Outside the frame</span>
+      </div>
+      <div class="compare">
+        <div class="switch" role="group" aria-label="Change the crop of the OakInk2 hand">
+          <button data-crop="visible" aria-pressed="true">Visible-part box</button>
+          <button data-crop="full" aria-pressed="false">Full-joint box</button>
+        </div>
+        <div class="hands">
+          <img src="assets/crop-visible.webp" width="1560" height="628" alt="Visible-part crop. The blue prediction matches the outlined hand closely. The red prediction is farther away.">
+          <img src="assets/crop-full.webp" width="1560" height="628" alt="Full-joint crop. The blue prediction stays close to the outline as the yellow prediction moves closer." hidden>
+        </div>
+        <div class="bars" aria-live="polite">
+          <div class="metric-label">3D wrist error <span>Lower is better ↓</span></div>
+          <div class="meter"><b>MetHoR</b><i style="--pct:4.29%"></i><strong>14 mm</strong></div>
+          <div class="meter"><b>EgoHand</b><i style="--pct:100%"></i><strong>326 mm</strong></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Switch between a crop around the visible fingers and one covering all 21 joints. The outline marks ground truth. In this OakInk2 frame, tightening the crop raises EgoHand’s wrist error from <b>116 to 326 mm</b>. MetHoR stays within <b>16 mm</b> either way. <a class="ref" href="assets/MetHoR.pdf#page=2" target="_blank" rel="noopener">Fig. 1</a></p>
+    <div class="finding">
+      <span>27<span>%</span></span>
+      <p>of annotated hands are partly or entirely outside the image, averaged across seven egocentric benchmark splits. On OakInk2 and HO-Cap, the share approaches half. <a class="ref" href="assets/MetHoR.pdf#page=2" target="_blank" rel="noopener">Fig. 2</a></p>
+    </div>
+  </section>
+  <section id="method" class="wrap story">
+    <div class="section-title">
+      <p class="eyebrow">Method</p>
+      <h2>When hands leave the frame</h2>
+      <p>As a hand crosses the image border, MetHoR must estimate depth from fewer visible joints. Once the hand disappears, its motion before and after the gap becomes the main clue.</p>
+    </div>
+    <div class="steps">
+      <article>
+        <h3>Two crops, one 3D target</h3>
+        <p>During training, <b>TwinBox</b> pairs both crops of a partially visible hand with the same complete 3D hand, including the joints outside the image. The network learns to use anatomy and camera rays to infer depth. At test time it needs just one crop.</p>
+        <p class="note">On unseen SHOW3D hands, switching the box shifts mean range bias by <b>4.0 percentage points</b> for MetHoR, compared with 53.5 for WiLoR. <a class="ref" href="assets/MetHoR.pdf#page=11" target="_blank" rel="noopener">Table 4</a></p>
+      </article>
+      <article>
+        <h3>Motion beyond the frame</h3>
+        <p>After estimating camera motion from the background, we place both hands in a common world frame. <b>CaliFlow</b> learns from trajectories with simulated dropouts and growing errors near the frame edge. It corrects the observations on either side of a gap and infers the motion between them.</p>
+        <p class="note">On 30 curved gaps in HOT3D, CaliFlow reduces camera-frame joint error by <b>28.0 mm</b> over straight-line interpolation. <a class="ref" href="assets/MetHoR.pdf#page=20" target="_blank" rel="noopener">Table A10</a></p>
+      </article>
+    </div>
+    <div class="fig-tabs switch" role="group" aria-label="Method figures">
+      <button data-method="architecture" aria-pressed="true">System overview</button>
+      <button data-method="califlow" aria-pressed="false">CaliFlow examples</button>
+    </div>
+    <figure data-method-view="architecture">
+      <button data-figure="architecture" class="diagram" aria-label="Enlarge system overview"><img src="assets/architecture.webp" width="2440" height="1622" loading="lazy" alt="The complete pipeline with bimanual tracking, hand reconstruction, metric lifting and CaliFlow. Training diagrams below show the hand network and the motion prior."><span><svg><use href="#expand"/></svg></span></button>
+      <figcaption>WiLoR and SAM 3.1 track the hands. MegaSaM estimates camera motion with the hands masked out, and MoGe-2 supplies metric scale. CaliFlow refines the resulting world-space tracks. <a class="ref" href="assets/MetHoR.pdf#page=5" target="_blank" rel="noopener">Fig. 3</a></figcaption>
+    </figure>
+    <figure data-method-view="califlow" hidden>
+      <button data-figure="califlow" class="diagram" aria-label="Enlarge CaliFlow examples"><img src="assets/califlow.webp" width="1850" height="1154" loading="lazy" alt="Three HOT3D sequences showing a partially visible hand, a curved excursion out of view, and a hand entering the frame. Blue traces show lower joint errors with CaliFlow."><span><svg><use href="#expand"/></svg></span></button>
+      <figcaption>Each comparison starts with identical per-frame predictions and camera estimates. The middle example shows a curved path that linear interpolation misses while the hand is out of view. <a class="ref" href="assets/MetHoR.pdf#page=19" target="_blank" rel="noopener">Fig. A1</a></figcaption>
+    </figure>
+  </section>
+  <section id="results" class="wrap story">
+    <div class="section-title">
+      <p class="eyebrow">Experiments</p><h2>Measuring hand motion in 3D</h2>
+    </div>
+    <div class="switch results-tabs" role="group" aria-label="Evaluation setting">
+      <button data-test="world" aria-pressed="true">World space</button><button data-test="camera" aria-pressed="false">Camera space</button><button data-test="detection" aria-pressed="false">End to end</button>
+    </div>
+    <article data-result="world">
+      <h3>How closely do the 3D hands follow the real motion?</h3>
+      <p>On unseen H2O, MetHoR cuts world-space joint error by <b>58%</b> compared with HaWoR. Even when HaWoR uses our camera estimates and temporal processing, MetHoR’s error is 13.2 mm lower.</p>
+      <div class="tablewrap"><table aria-label="World space evaluation">
+        <thead><tr><th scope="col">W-MPJPE ↓</th><th scope="col">H2O</th><th scope="col">OakInk2</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">HaWoR</th><td>37.4</td><td>42.9</td></tr>
+          <tr><th scope="row">HaWoR + our camera and temporal processing</th><td>28.9</td><td>34.5</td></tr>
+          <tr><th scope="row">MetHoR</th><td>15.7</td><td>25.0</td></tr>
+        </tbody>
+      </table></div>
+      <p class="caption">Right-hand mean joint error in millimeters on identical ground-truth tracks. Each 100-frame window is aligned using its first two frames. H2O has 46 clips and OakInk2 has 179. <a class="ref" href="assets/MetHoR.pdf#page=9" target="_blank" rel="noopener">Table 3a</a></p>
+    </article>
+    <article data-result="camera" hidden>
+      <h3>Where is the wrist relative to the camera?</h3>
+      <p>Given identical ground-truth boxes and camera intrinsics, MetHoR achieves the <b>lowest wrist error on all five benchmarks</b>. Each frame is evaluated independently.</p>
+      <div class="tablewrap"><table aria-label="Camera space evaluation">
+        <thead><tr><th scope="col">Wrist error ↓</th><th scope="col">HOT3D</th><th scope="col">ARCTIC</th><th scope="col">H2O</th><th scope="col">OakInk2</th><th scope="col">SHOW3D</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">HaMeR</th><td>64.24</td><td>50.97</td><td>30.46</td><td>72.50</td><td>32.27</td></tr>
+          <tr><th scope="row">WiLoR</th><td>50.28</td><td>40.05</td><td>22.87</td><td>75.55</td><td>37.57</td></tr>
+          <tr><th scope="row">HaWoR</th><td>11.58</td><td>34.14</td><td>34.99</td><td>50.24</td><td>31.48</td></tr>
+          <tr><th scope="row">SAM 3D Body</th><td>43.62</td><td>24.07</td><td>18.68</td><td>59.81</td><td>25.35</td></tr>
+          <tr><th scope="row">EgoHand</th><td>36.74</td><td>46.44</td><td>16.82</td><td>52.62</td><td>22.85</td></tr>
+          <tr><th scope="row">MetHoR</th><td>9.09</td><td>21.48</td><td>13.08</td><td>41.74</td><td>14.67</td></tr>
+        </tbody>
+      </table></div>
+      <p class="caption">Absolute wrist translation error (RTE) in millimeters with rectified crops and no temporal post-processing. The hand network did not train on ARCTIC, H2O, OakInk2 or SHOW3D. <a class="ref" href="assets/MetHoR.pdf#page=7" target="_blank" rel="noopener">Table 1</a></p>
+    </article>
+    <article data-result="detection" hidden>
+      <h3>What happens when the system has to find the hands?</h3>
+      <p>With each method running its own detections on HOT3D, MetHoR achieves <b>95.2% hand-presence accuracy</b> and the lowest joint error over one-second action segments.</p>
+      <div class="tablewrap"><table aria-label="End to end evaluation">
+        <thead><tr><th scope="col">HOT3D</th><th scope="col">Presence ↑</th><th scope="col">Penalized error ↓</th><th scope="col">1 s action error ↓</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">MINT</th><td>93.8%</td><td>28.90 mm</td><td>89.1 mm</td></tr>
+          <tr><th scope="row">HaWoR</th><td>73.4%</td><td>33.55 mm</td><td>49.8 mm</td></tr>
+          <tr><th scope="row">MetHoR</th><td>95.2%</td><td>11.58 mm</td><td>19.7 mm</td></tr>
+        </tbody>
+      </table></div>
+      <p class="caption">Presence measures frame-level accuracy for both hands. MPJPE-p penalizes missed hands. Action MPJPE measures reconstructed trajectories in the camera frame at the start of each one-second segment. <a class="ref" href="assets/MetHoR.pdf#page=9" target="_blank" rel="noopener">Table 3b</a></p>
+    </article>
+    <div class="qual">
+      <h3>From pixels to hand meshes</h3>
+      <p>Drag the divider to compare the input with MetHoR’s projection on each frame. All three examples use ground-truth boxes. <a class="ref" href="assets/MetHoR.pdf#page=8" target="_blank" rel="noopener">Fig. 5</a></p>
+      <div class="image-grid">
+        <figure>
+          <div class="wipe" style="--split:31%">
+            <img src="assets/aria-plain.webp" width="504" height="297" loading="lazy" alt="HOT3D Aria egocentric input">
+            <img src="assets/aria-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
+            <span aria-hidden="true"></span>
+            <input type="range" min="0" max="100" value="31" aria-label="HOT3D Aria input visibility">
+          </div><figcaption>HOT3D Aria</figcaption>
+        </figure>
+        <figure>
+          <div class="wipe" style="--split:31%">
+            <img src="assets/quest-plain.webp" width="504" height="297" loading="lazy" alt="HOT3D Quest3 egocentric input">
+            <img src="assets/quest-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
+            <span aria-hidden="true"></span>
+            <input type="range" min="0" max="100" value="31" aria-label="HOT3D Quest3 input visibility">
+          </div><figcaption>HOT3D Quest3</figcaption>
+        </figure>
+        <figure>
+          <div class="wipe" style="--split:31%">
+            <img src="assets/show-plain.webp" width="504" height="297" loading="lazy" alt="SHOW3D egocentric input">
+            <img src="assets/show-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
+            <span aria-hidden="true"></span>
+            <input type="range" min="0" max="100" value="31" aria-label="SHOW3D input visibility">
+          </div><figcaption>SHOW3D</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="qual">
+      <h3>On the factory floor</h3>
+      <p>Gloves change a hand’s appearance, and tools hide fingertips. These examples from unseen Egocentric-10K footage show successful reconstructions using MetHoR’s own detections. <a class="ref" href="assets/MetHoR.pdf#page=30" target="_blank" rel="noopener">Fig. A10</a></p>
+      <div class="image-grid">
+        <figure><button data-figure="white" class="diagram" aria-label="Enlarge White gloves"><img src="assets/white.webp" width="674" height="379" loading="lazy" alt="MetHoR on factory footage with white gloves"><span><svg><use href="#expand"/></svg></span></button><figcaption>White gloves</figcaption></figure>
+        <figure><button data-figure="green" class="diagram" aria-label="Enlarge Green glove"><img src="assets/green.webp" width="674" height="379" loading="lazy" alt="MetHoR on factory footage with green glove"><span><svg><use href="#expand"/></svg></span></button><figcaption>Green glove</figcaption></figure>
+        <figure><button data-figure="sleeves" class="diagram" aria-label="Enlarge Long sleeves"><img src="assets/sleeves.webp" width="674" height="379" loading="lazy" alt="MetHoR on factory footage with long sleeves"><span><svg><use href="#expand"/></svg></span></button><figcaption>Long sleeves</figcaption></figure>
+        <figure><button data-figure="blur" class="diagram" aria-label="Enlarge Motion blur"><img src="assets/blur.webp" width="674" height="379" loading="lazy" alt="MetHoR on factory footage with motion blur"><span><svg><use href="#expand"/></svg></span></button><figcaption>Motion blur</figcaption></figure>
+        <figure><button data-figure="border" class="diagram" aria-label="Enlarge Hand at the border"><img src="assets/border.webp" width="674" height="379" loading="lazy" alt="MetHoR on factory footage with hand at the border"><span><svg><use href="#expand"/></svg></span></button><figcaption>Hand at the border</figcaption></figure>
+        <figure><button data-figure="bench" class="diagram" aria-label="Enlarge Cluttered workbench"><img src="assets/bench.webp" width="674" height="379" loading="lazy" alt="MetHoR on factory footage with cluttered workbench"><span><svg><use href="#expand"/></svg></span></button><figcaption>Cluttered workbench</figcaption></figure>
+      </div>
+      <p class="caption">Across 119,412 common frame pairs from 100 factory clips, the median wrist movement along the viewing ray is 1.29 mm for MetHoR and 4.33 mm for HaWoR. This measures temporal stability. These clips have no 3D ground truth. <a class="ref" href="assets/MetHoR.pdf#page=30" target="_blank" rel="noopener">Fig. A11</a></p>
+    </div>
+    <aside><h3>Scope and limitations</h3><p>MetHoR needs known camera intrinsics and perspective rectification for fisheye video. The hand network has real-time variants, but the full world-space pipeline uses offline camera estimation and windowed refinement. Hands entering with little prior context remain difficult, and long-term drift over minutes has yet to be evaluated.</p></aside>
+  </section>
+  <section id="citation" class="wrap story">
+    <div class="cite-header">
+      <h2>Citation</h2>
+      <div><a href="MetHoR.bib" download>Download .bib</a><button class="btn" id="copy"><svg><use href="#copyIcon"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
+    </div>
+    <pre><code>@misc{wang2026methor,
+  title  = {{MetHoR}: Metric Hand Motion Reconstruction from Egocentric Videos},
+  author = {Wang, Yiqing and Xu, Congsheng and Chen, Dongping and Yang, Yi and
+            Liu, Xiangcheng and Zhang, Qi and Xi, Ziheng and Xiao, Wei and
+            Zheng, Zhisheng and Wang, Haonan and Yang, Xiaokang and
+            Deng, Zhijie and Mu, Yao},
+  year   = {2026},
+  note   = {Preprint}
+}</code></pre>
+    <p class="correspondence">Correspondence &nbsp; <a href="mailto:muyao@sjtu.edu.cn">muyao@sjtu.edu.cn</a> &nbsp; <a href="mailto:zhijied@sjtu.edu.cn">zhijied@sjtu.edu.cn</a></p>
+    <p class="credits">Demo visualizations use excerpts with projected wrist tracks from <a href="https://h2odataset.ethz.ch/">H2O</a> (Kwon et al., ICCV 2021, ETH Zurich) and <a href="https://oakink.net/v2/">OakInk2</a> (Zhan et al., CVPR 2024). The <a href="https://huggingface.co/datasets/kelvin34501/OakInk-v2">OakInk2</a> excerpt and its annotated adaptation are licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Surface visualizations use <a href="https://mano.is.tue.mpg.de/">MANO</a> (Romero et al., 2017).</p>
+  </section>
+</main>
+<footer class="wrap"><a href="#top" class="brand"><img src="assets/mark.svg" width="30" height="30" alt="">MetHoR</a><a href="#top">Back to top ↑</a></footer>
+<dialog aria-label="Figure viewer">
+  <div class="dialog-head"><a target="_blank" rel="noopener">Open original <svg class="arrow"><use href="#arrow"/></svg></a><button aria-label="Close"><svg><use href="#closeIcon"/></svg></button></div>
+  <div class="large"><img alt=""></div>
+</dialog>
+</body>
+</html>
