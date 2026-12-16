@@ -49,7 +49,7 @@
   let clip = '', vertices, paths, pixels, depth, w, h, px, factor, frame = 0;
   let yaw, pitch, roll, cx, cy, size, cached = -1;
   const xyz = new Float32Array(n*3), normals = new Float32Array(n*3);
-  const shades = new Float32Array(n), colors = ['#ef5780','#296cec'];
+  const shades = new Float32Array(2*n), colors = ['#ef5780','#296cec'];
   const ramps = [[[135,33,70],[249,120,154],[255,223,234]],[[17,49,130],[67,135,243],[190,226,255]]];
   const palettes = ramps.map(ramp => Array.from({length:256},(_,i)=>{
     const a = i < 141 ? 0 : 1, k = a ? (i-141)/114 : i/141;
@@ -72,8 +72,7 @@
     }
     size=Math.min(w*.88/(x1-x0),h*.80/(y1-y0));
     cx=w*.5-size*(x0+x1)/2; cy=h*.505-size*(y0+y1)/2;
-    cached=-1;
-    draw(frame);
+    draw(frame,true);
   }
   function project(x,y,z) {
     return [cx+size*(rot[0]*x+rot[1]*y+rot[2]*z),cy+size*(rot[3]*x+rot[4]*y+rot[5]*z)];
@@ -148,12 +147,13 @@
     }
     for(let i=0;i<n;i++) {
       const j=i*3, a=normals[j], b=normals[j+1], c=normals[j+2];
-      const k=(c>0?-1:1)/(Math.sqrt(a*a+b*b+c*c)||1);
+      const k=1/(Math.sqrt(a*a+b*b+c*c)||1);
       const x=a*k,y=b*k,z=c*k;
       const diffuse=-.43*x-.76*y-.48*z;
-      const spec=Math.pow(Math.max(0,-.25*x-.47*y-.845*z),16);
-      const rim=Math.pow(1+z,2);
-      shades[i]=Math.min(250,Math.max(4,79+102*diffuse+52*spec+46*rim));
+      const light=-.25*x-.47*y-.845*z, spec=52*Math.pow(light,16);
+      const base=79+46*Math.pow(1-Math.abs(z),2);
+      shades[i]=Math.min(250,Math.max(4,base+102*diffuse+(light>0?spec:0)));
+      shades[n+i]=Math.min(250,Math.max(4,base-102*diffuse+(light<0?spec:0)));
     }
     for(let i=first;i<last;i+=3) {
       const a=faces[i],b=faces[i+1],c=faces[i+2],A=a*3,B=b*3,C=c*3;
@@ -164,7 +164,10 @@
       const x0=Math.max(0,Math.ceil(Math.min(x,bx,cx))), x1=Math.min(w-1,Math.floor(Math.max(x,bx,cx)));
       const y0=Math.max(0,Math.ceil(Math.min(y,by,cy))),y1=Math.min(h-1,Math.floor(Math.max(y,by,cy)));
       const du=ey/det,dv=-dy/det,dz=xyz[B+2]-z,ez=xyz[C+2]-z;
-      const base=shades[a],db=shades[b]-base,dc=shades[c]-base;
+      // Choose the lit side per triangle, so a vertex grazing the silhouette
+      // doesn't abruptly reverse the lighting of every neighboring triangle.
+      const face=det>0?n:0;
+      const base=shades[face+a],db=shades[face+b]-base,dc=shades[face+c]-base;
       for(let row=y0;row<=y1;row++) {
         let u=((x0-x)*ey-(row-y)*ex)/det,v=((row-y)*dx-(x0-x)*dy)/det;
         for(let col=x0,id=row*w+x0;col<=x1;col++,id++,u+=du,v+=dv) {
@@ -172,15 +175,14 @@
           const dist=z+u*dz+v*ez;
           if(dist>=depth[id])continue;
           depth[id]=dist;
-          const edge=Math.max(0,1-Math.min(u,v,1-u-v)*19);
-          pixels[id]=palette[Math.min(255,base+u*db+v*dc+edge*13)|0];
+          pixels[id]=palette[Math.round(base+u*db+v*dc)];
         }
       }
     }
   }
-  function draw(t) {
-    if(!vertices || !w || cached===t)return;
-    frame=cached=t;
+  function draw(t,viewChanged=false) {
+    if(!vertices || !w || (cached===t && !viewChanged))return;
+    frame=t;
     ctx.clearRect(0,0,w,h);
     grid();pixels.fill(0);depth.fill(Infinity);
     for(let side=0;side<2;side++) {
@@ -189,6 +191,9 @@
     }
     paint.putImageData(factor,0,0);
     ctx.drawImage(meshLayer,0,0);
+    // Camera motion never advances the video or rewrites its frame controls.
+    if(cached===t)return;
+    cached=t;
     timeline.value=t; timeline.style.setProperty('--value',t*100/99+'%');
     timeline.setAttribute('aria-valuetext','Frame '+(t+1)+' of 100');
     $('#counter').value=String(t+1).padStart(3,'0')+' / 100';
@@ -199,24 +204,52 @@
   function resize(){
     const r=canvas.getBoundingClientRect();
     if(!r.width || !r.height) return;
-    px=Math.min(2.25,1200/r.width);
+    const scale=Math.min(2.25,1200/r.width);
+    if(w===Math.round(r.width*scale) && h===Math.round(r.height*scale))return;
+    px=scale;
     w=canvas.width=meshLayer.width=Math.round(r.width*px);
     h=canvas.height=meshLayer.height=Math.round(r.height*px);
     factor=paint.createImageData(w,h); pixels=new Uint32Array(factor.data.buffer);
     depth=new Float32Array(w*h); orient();
   }
-  function reset(){
-    yaw=clip==='h2o' ? .14 : .09;
-    pitch=clip==='h2o' ? -.19 : -.14;
-    roll=clip==='h2o' ? .17 : .06;
-    if(w)orient();
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const home={h2o:[.14,-.19,.17],oakink2:[.09,-.14,.06]};
+  let drag=null, viewRequest=null;
+  function stopView(){
+    if(viewRequest!==null)cancelAnimationFrame(viewRequest);
+    viewRequest=null;
+    drag=null;
   }
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let wantsPlay=!reduce, visible=true, callback=null;
+  const shortest=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
+  // Closed-form critically damped springs for yaw and pitch. Only the camera
+  // moves between source frames. Reset follows the shortest arc on each axis.
+  function moveView(toYaw,toPitch,omega,velocityX=0,velocityY=0){
+    stopView();
+    const dx=shortest(yaw-toYaw), dy=shortest(pitch-toPitch);
+    const start=performance.now();
+    function step(now){
+      const t=Math.max(0,now-start)/1000, decay=Math.exp(-omega*t);
+      const x=(dx+(velocityX+omega*dx)*t)*decay;
+      const y=(dy+(velocityY+omega*dy)*t)*decay;
+      const done=motion.matches || Math.hypot(x,y)<.00035;
+      yaw=done?toYaw:toYaw+x;
+      pitch=done?toPitch:toPitch+y;
+      viewRequest=done?null:requestAnimationFrame(step);
+      orient();
+    }
+    if(motion.matches || Math.hypot(dx,dy)<.00035)step(start);
+    else viewRequest=requestAnimationFrame(step);
+  }
+  function reset(){
+    moveView(home[clip][0],home[clip][1],22);
+  }
+  let wantsPlay=!motion.matches, visible=true, callback=null;
   function choose(key) {
     if(clip===key)return;
+    stopView();
     if(clip) {
       video.pause();
+      control();
       video.poster='assets/'+key+'.jpg';
       video.src='assets/'+key+'.mp4';
     }
@@ -237,7 +270,9 @@
       labels[i].textContent=motionData[key].means[i].toFixed(1)+' mm';
     });
     document.querySelectorAll('[data-clip]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.clip===key));
-    reset();syncPlayback();
+    [yaw,pitch,roll]=home[key];
+    if(w)orient();
+    syncPlayback();
   }
   const useVideoClock = !!video.requestVideoFrameCallback;
   function sample(_,meta) {
@@ -268,37 +303,75 @@
   play.onclick=video.onclick=toggle;
   video.onplay=video.onpause=control;
   video.onseeked=()=>{ if(video.paused) draw(Math.min(99,Math.floor(video.currentTime*fps+.0001))); };
+  function pauseForSeek(){
+    wantsPlay=false;
+    if(!video.paused || callback!==null){
+      video.pause();
+      control();
+    }
+  }
   function seek(t) {
-    wantsPlay=false;video.pause();
+    pauseForSeek();
     video.currentTime=(t+.3)/fps;
     draw(t);
   }
+  plotInput.onpointerdown=timeline.onpointerdown=pauseForSeek;
   plotInput.oninput=timeline.oninput=e=>seek(Number(e.currentTarget.value));
   $('#figureTime').onclick=()=>{
     seek(Number($('#figureTime').dataset.frame));
-    player.scrollIntoView({block:'center'});
+    player.scrollIntoView({block:'center',behavior:motion.matches?'instant':'auto'});
   };
   document.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>choose(b.dataset.clip));
   $('.reset').onclick=reset;
-  let drag;
+  const radiansPerPixel=.011;
   canvas.onpointerdown=e=>{
-    drag={x:e.clientX,y:e.clientY,yaw,pitch};canvas.setPointerCapture(e.pointerId);
+    if(!e.isPrimary || e.button!==0 || drag)return;
+    stopView();
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,samples:[e]};
+    canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove=e=>{
-    if(!drag)return;
-    yaw=drag.yaw+(e.clientX-drag.x)*.011;pitch=drag.pitch+(e.clientY-drag.y)*.011;orient();
+    if(e.pointerId!==drag?.id)return;
+    yaw=drag.yaw+(e.clientX-drag.x)*radiansPerPixel;
+    pitch=drag.pitch+(e.clientY-drag.y)*radiansPerPixel;
+    const samples=drag.samples;
+    while(samples.length && e.timeStamp-samples[0].timeStamp>75)samples.shift();
+    samples.push(e);
+    orient();
   };
-  canvas.onlostpointercapture=()=>{drag=null;};
+  canvas.onpointerup=e=>{
+    if(e.pointerId!==drag?.id)return;
+    const samples=drag.samples, first=samples[0], last=samples[samples.length-1];
+    drag=null;
+    if(motion.matches || e.timeStamp-last.timeStamp>50)return;
+    const dx=last.clientX-first.clientX, dy=last.clientY-first.clientY;
+    const distance=Math.hypot(dx,dy);
+    if(distance<6)return;
+    // Project a quick flick less than eight degrees. A held inspection stays put.
+    const scale=Math.min(4.2/distance,1000*radiansPerPixel/Math.max(16,e.timeStamp-first.timeStamp));
+    const vx=dx*scale, vy=dy*scale, omega=32;
+    moveView(yaw+vx/omega,pitch+vy/omega,omega,vx,vy);
+  };
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(e.pointerId===drag?.id)drag=null;
+  };
   canvas.onkeydown=e=>{
     if(e.key==='Home')reset();
     else if(e.key===' ')toggle();
     else if(e.key.startsWith('Arrow')){
+      stopView();
       yaw+=e.key==='ArrowLeft'?-.14:e.key==='ArrowRight'?.14:0;
       pitch+=e.key==='ArrowUp'?-.14:e.key==='ArrowDown'?.14:0;
       orient();
     }else return;
     e.preventDefault();
   };
+  motion.addEventListener('change',()=>{
+    if(!motion.matches)return;
+    stopView();
+    wantsPlay=false;
+    syncPlayback();
+  });
   const full=$('#full'),player=$('#player');
   video.addEventListener('waiting',()=>player.classList.toggle('buffering',!video.paused));
   for(const event of ['playing','canplay','pause','error'])
