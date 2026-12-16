@@ -588,6 +588,7 @@ dialog .large{overscroll-behavior:contain}
 #research-film:fullscreen{max-height:100%;border-radius:0}
 #research-film::cue{font-family:DM,system-ui,sans-serif;font-size:80%;color:white;background:rgba(9,24,39,.92)}
 #short-film{
+  max-width:96vw;
   width:min(96vw,max(318px,calc(54vh - 29.25px)));
   width:min(96vw,max(318px,calc(54dvh - 29.25px)));
   max-height:96vh;max-height:96dvh;padding:0;border-radius:16px;background:#091827;color:white
@@ -595,18 +596,47 @@ dialog .large{overscroll-behavior:contain}
 #short-film video{aspect-ratio:9/16;max-height:calc(96vh - 52px);max-height:calc(96dvh - 52px);object-fit:contain}
 #short-film video:fullscreen{max-height:100%}
 #short-film video::cue{font-family:DM,system-ui,sans-serif;color:white;background:rgba(9,24,39,.95)}
-/* Wrap long cues in portrait and keep both lines of the short film's end card above its title. */
+/* Let native captions reflow when the viewer increases the minimum font size. */
+#research-film::cue,#short-film video::cue{white-space:pre-wrap}
+/* A dark band above the picture makes the native text readable on small screens.
+   Size it for the longest cue so the picture stays put between scene changes. */
+@media screen and (max-width:875px){
+  /* The VTT's default 80% can be smaller than 9px on a phone. */
+  #research-film:not(:fullscreen)::cue{font-size:15px!important}
+  #research-film.captioned:not(:fullscreen){
+    font-size:15px;line-height:1;--band:52px;
+    height:calc((100vw - 2 * var(--gutter)) * 9 / 16 + var(--band));
+    max-width:max(min(100%,290px),calc((100dvh - 74px - var(--band)) * 16 / 9));
+    margin-inline:auto;object-position:bottom center;
+  }
+}
+@supports (height:1lh){
+  /* The used line height also respects an enlarged browser minimum font size. */
+  @media screen and (max-width:875px){
+    #research-film.captioned:not(:fullscreen){--band:clamp(3lh,9lh - 90px,4.25lh)}
+  }
+  @media screen and (max-height:299px) and (max-width:875px){
+    #research-film.captioned:not(:fullscreen){
+      max-height:calc(100dvh - 62px);
+      max-width:min(100%,max(224px,12lh,(100dvh - 124px) * 16 / 9));
+    }
+  }
+}
 @media(max-aspect-ratio:5/3){
-  #research-film:fullscreen::cue{white-space:pre-wrap;font-size:min(3.9vw,3vh)}
+  #research-film:fullscreen::cue{font-size:min(3.9vw,3vh)}
 }
 @media(max-height:640px){
-  #short-film video:not(:fullscreen)::cue{font-size:calc(2.88dvh - 1.56px)}
+  #short-film video:not(:fullscreen)::cue{font-size:max(12px,calc(2.88dvh - 1.56px))}
 }
 #short-film video:fullscreen::cue{font-size:min(5vw,2.95vh)}
-.short-bar{display:flex;align-items:center;height:52px;padding:0 5px 0 16px;font-size:14px;font-weight:600}
-.short-bar span{margin-right:auto;white-space:nowrap}
-.short-bar select{font:inherit;font-size:13px;background:#091827;color:white;border:none;cursor:pointer;min-height:40px}
-.short-bar button,.short-bar a{display:grid;place-items:center;width:44px;height:44px}
+.short-bar{display:flex;align-items:center;height:52px;padding:0 5px 0 16px;font-size:14px;font-weight:600;container-type:inline-size}
+.short-bar span{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.short-bar select{font:inherit;font-size:13px;background:#091827;color:white;border:none;cursor:pointer;min-height:44px;min-width:0}
+.short-bar button,.short-bar a{display:grid;place-items:center;width:44px;height:44px;flex:none}
+@container (max-width:390px){
+  .short-bar span{display:none}
+  .short-bar select{flex:1}
+}
 .short-bar :is(button,a,select):hover,.short-error button{color:#82dce2}
 #short-film :focus-visible{outline-color:#82dce2;outline-offset:-3px}
 .short-error{position:absolute;inset:52px 0 0;background:#091827;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px}
