@@ -264,17 +264,37 @@
   function reset(){
     moveView(home[clip][0],home[clip][1],22);
   }
-  let wantsPlay=!motion.matches, visible=!window.IntersectionObserver, callback=null;
+  // A slow 3D download can leave time to play, pause or scrub the native preview.
+  const film=$('#research-film');
+  const previewUsed=!video.paused || video.played.length>0 || video.currentTime>0 || video.seeking;
+  let wantsPlay=previewUsed?!video.paused:!motion.matches;
+  let visible=!window.IntersectionObserver || !video.paused, callback=null;
+  const frameAt=time=>Math.min(length-1,Math.max(0,Math.floor(time*fps+.0001)));
+  let canReadFrame=typeof VideoFrame==='function';
+  function displayedFrame(){
+    // The decoded picture can be one frame ahead of the audio clock at pause.
+    if(canReadFrame && video.readyState>=2 && !video.seeking){
+      try {
+        const picture=new VideoFrame(video);
+        const timestamp=picture.timestamp;
+        picture.close();
+        if(Number.isFinite(timestamp))return frameAt(timestamp/1e6);
+      } catch { canReadFrame=false; } // Local files may not expose the decoded frame.
+    }
+    return frameAt(video.currentTime);
+  }
   function choose(key) {
     if(clip===key)return;
     stopView();
+    const initialFrame=clip?0:displayedFrame();
     if(clip) {
       video.pause();
+      cancelSample();
       control();
       video.poster='assets/'+key+'.jpg';
       video.src='assets/'+key+'.mp4';
     }
-    clip=key;frame=0;cached=-1;vertices=decodeMesh(motionData[key].mesh);paths=decode(motionData[key].wrists);
+    clip=key;frame=initialFrame;cached=-1;vertices=decodeMesh(motionData[key].mesh);paths=decode(motionData[key].wrists);
     if (vertices.length!==n*3*length*2 || vertices.includes(nil) || paths.includes(nil)) throw new Error('Incomplete hand sequence');
     video.setAttribute('aria-label',key==='h2o'?'H2O, putting down and grasping a bottle with wrist paths overlaid':'OakInk2, separating a toy pear with wrist paths overlaid');
     $('#clipName').textContent=key==='h2o'?'H2O':'OakInk2';
@@ -298,45 +318,54 @@
   const useVideoClock = !!video.requestVideoFrameCallback;
   function sample(_,meta) {
     callback=null;
-    draw(Math.min(99,Math.max(0,Math.floor((meta?.mediaTime??video.currentTime)*fps+.0001))));
+    if(!video.seeking)draw(meta?frameAt(meta.mediaTime):displayedFrame());
     if(!video.paused) schedule();
   }
   function schedule(){
     if(callback===null)callback=useVideoClock?video.requestVideoFrameCallback(sample):requestAnimationFrame(sample);
   }
+  function cancelSample(){
+    if(callback===null)return;
+    if(useVideoClock)video.cancelVideoFrameCallback(callback);
+    else cancelAnimationFrame(callback);
+    callback=null;
+  }
   function control() {
     const label=video.paused?'Play':'Pause';
     play.title=label;play.setAttribute('aria-label',label);
     play.querySelector('use').setAttribute('href','#'+label.toLowerCase()+'Icon');
+    // A just-presented frame may arrive after pause. Let the pending callback
+    // finish once. Only a new source or an explicit seek supersedes that frame.
     if(!video.paused)schedule();
-    else if(callback!==null) {
-      if(useVideoClock)video.cancelVideoFrameCallback(callback);
-      else cancelAnimationFrame(callback);
-      callback=null;
-    }
   }
   function syncPlayback() {
-    if(wantsPlay && visible && !document.hidden)video.play().catch(control);
+    const filmActive=!film.paused || $('#short-film[open]');
+    if(wantsPlay && visible && !document.hidden && !filmActive)video.play().catch(control);
     else video.pause();
     control();
   }
   function toggle(){
     wantsPlay=video.paused;
+    // Only an explicit playback request can take over from the research film.
+    if(wantsPlay)film.pause();
     if(video.error)video.load();
     syncPlayback();
   }
   play.onclick=video.onclick=toggle;
   video.onplay=video.onpause=control;
-  video.onseeked=()=>{ if(video.paused) draw(Math.min(99,Math.floor(video.currentTime*fps+.0001))); };
+  video.onseeked=()=>{ if(video.paused)draw(frameAt(video.currentTime)); };
   function pauseForSeek(){
     wantsPlay=false;
-    if(!video.paused || callback!==null){
+    cancelSample();
+    if(!video.paused){
       video.pause();
       control();
     }
   }
   function seek(t) {
     pauseForSeek();
+    // Re-seeking a paused, looping video to its last frame can wrap to zero.
+    if(t===frame && (video.seeking || displayedFrame()===t))return;
     video.currentTime=(t+.3)/fps;
     draw(t);
   }
