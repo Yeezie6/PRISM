@@ -108,6 +108,7 @@
   const galleryPhotos=all('#fig-a10 .diagram img');
   function setSurface(photo,style){
     photo.src=photo.dataset[style];
+    photo.closest('a').href=photo.src;
     photo.alt=photo.dataset.scene+(style==='mesh'?' with projected hand meshes':' with projected mesh outlines');
   }
   galleryPhotos.forEach(photo=>{
@@ -138,7 +139,10 @@
     if(!t && dialog.open)dialog.close();
   });
   function closePhoto(){zoomPhoto(0)}
-  all('[data-figure]').forEach(button=>button.onclick=()=>{
+  function openFigure(e){
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!dialog.showModal)return;
+    e.preventDefault();
+    const button=e.currentTarget;
     const source=button.querySelector('img'),from=source.getBoundingClientRect();
     showPhoto(source);
     large.classList.remove('zoom');
@@ -154,6 +158,14 @@
       dialog.style.opacity=0;
     }
     zoomPhoto(1);
+  }
+  all('[data-figure]').forEach(link=>{
+    if(!dialog.showModal)return;
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',openFigure);
+    link.addEventListener('keydown',e=>{
+      if(e.key===' '&&!e.repeat)openFigure(e);
+    });
   });
   large.onclick=e=>{
     const box=large.getBoundingClientRect();
@@ -225,9 +237,14 @@
     range.onpointermove=e=>{if(e.pointerType==='mouse'&&!e.buttons)point(e)};
     range.onpointerleave=e=>{if(e.pointerType==='mouse'&&!e.buttons&&!range.matches(':focus-visible'))inspect(moment)};
     range.onkeydown=e=>{if(e.key==='Escape')inspect(moment)};
-    card.querySelector('.frame-return').onclick=()=>inspect(moment);
+    const reset=card.querySelector('.frame-return');
+    reset.onclick=()=>inspect(moment);
     inspect(moment);
+    reset.title='Return to the pictured instant';
+    reset.disabled=false;
+    card.classList.add('has-plot');
   });
+  if($('.depth-case.has-plot'))$('#fig-a11').classList.add('has-plots');
   let timer;
   $('#copy').onclick=async()=>{
     const code=$('#citation code'),label=$('#copy span');
@@ -281,6 +298,13 @@
     });
   };
   window.addEventListener('scroll',highlight,{passive:true});
+  // Without this script both method figures and all three tables remain readable.
+  for(const key of ['method','test']){
+    const selected=$('[data-'+key+'][aria-pressed=true]').dataset[key];
+    const attr=key==='test'?'data-result':'data-method-view';
+    all('['+attr+']').forEach(panel=>panel.hidden=panel.getAttribute(attr)!==selected);
+  }
+  document.documentElement.classList.add('page-ready');
   window.addEventListener('resize',highlight);highlight();
 })();
 

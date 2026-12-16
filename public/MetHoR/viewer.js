@@ -10,7 +10,6 @@
   // A failed 3D download should leave the source video playable.
   const motionData=window.motionData;
   if(!motionData || !ctx) {
-    player.removeAttribute('inert');
     player.setAttribute('aria-busy','false');
     player.querySelector('.stage').hidden=true;
     player.querySelector('.screens').style.display='block';
@@ -438,8 +437,13 @@
     full.title=document.fullscreenElement===player?'Exit full screen':'Full screen';
     full.setAttribute('aria-label', full.title);resize();
   });
-  choose('h2o');resize();
-  player.removeAttribute('inert');
+  choose('h2o');
+  // Only replace the native player after the mesh and its controls have initialized.
+  video.controls=false;
+  player.removeAttribute('data-preview');
+  $('#demo .protocol').hidden=false;
+  $('#demo figcaption').innerHTML='<strong>One camera, two hands.</strong> Drag to rotate the 3D view. Scrub the timeline to inspect any frame.';
+  resize();
   player.setAttribute('aria-busy','false');
   new ResizeObserver(resize).observe(canvas);
   if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncPlayback();}).observe(player);

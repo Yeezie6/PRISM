@@ -39,13 +39,13 @@
   <meta name="twitter:image" content="https://yeezie6.github.io/MetHoR/assets/film-cover.jpg">
   <meta name="twitter:image:alt" content="A first-person view of hands separating a toy pear, alongside their reconstructed 3D poses.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=17d">
+  <link rel="stylesheet" href="style.css?v=17e">
   <link rel="preload" as="image" href="assets/h2o-3d.webp">
   <link rel="preload" as="image" href="assets/h2o.jpg">
   <script defer src="assets/depth.js"></script>
-  <script defer src="page.js?v=17d"></script>
+  <script defer src="page.js?v=17e"></script>
   <script defer fetchpriority="high" src="assets/motion-data.js?v=2"></script>
-  <script defer fetchpriority="high" src="viewer.js?v=17a"></script>
+  <script defer fetchpriority="high" src="viewer.js?v=17e"></script>
 </head>
 <body id="top">
 <a class="skip" href="#demo">Skip to the interactive demo</a>
@@ -97,20 +97,25 @@
 
   </section>
   <figure id="demo" class="wrap">
-    <div id="player" aria-busy="true" inert>
+    <div id="player" data-preview>
       <div class="screens">
         <div class="screen video">
-          <video muted loop playsinline preload="auto" aria-label="H2O with predicted wrist paths" poster="assets/h2o.jpg" src="assets/h2o.mp4"></video>
+          <video controls muted loop playsinline preload="auto" aria-label="H2O with predicted wrist paths" poster="assets/h2o.jpg" src="assets/h2o.mp4"></video>
           <span class="chip"><svg><use href="#camera"/></svg>Egocentric view</span>
         </div>
         <div class="screen stage">
+          <img class="preview-only demo-still" src="assets/h2o-3d.webp" alt="H2O reconstruction at the start of the clip" width="1200" height="675">
           <canvas id="scene" tabindex="0" aria-label="MetHoR 3D hands. Drag or use the arrow keys to rotate. Home resets the view. Space plays or pauses. Hold Shift and press Left or Right to step by one frame.">A 3D reconstruction of the hand motion shown in the adjacent video.</canvas>
-          <span class="chip"><svg><use href="#cube"/></svg>3D reconstruction</span>
+          <span class="chip"><svg><use href="#cube"/></svg>3D reconstruction<span class="preview-only">· Frame 1</span></span>
           <button class="reset" aria-label="Reset 3D view" title="Reset 3D view"><svg><use href="#reset"/></svg></button>
           <span class="rotate"><svg><use href="#spin"/></svg>Drag to rotate</span>
-          <span class="rotate loading" role="status">Loading 3D…</span>
           <div class="key"><span>Left</span><span>Right</span></div>
         </div>
+      </div>
+      <div class="preview-only clip-files">
+        <a href="assets/h2o.mp4">H2O video</a>
+        <a href="assets/oakink2.mp4">OakInk2 video</a>
+        <a href="#film">Watch film</a>
       </div>
       <div class="controls">
         <button id="toggle" aria-label="Play" title="Play"><svg><use href="#playIcon"/></svg></button>
@@ -123,9 +128,9 @@
         <button id="full" aria-label="Full screen" title="Full screen"><svg><use href="#expand"/></svg></button>
       </div>
     </div>
-    <figcaption><strong>One camera, two hands.</strong> Drag to rotate the 3D view. Scrub the timeline to inspect any frame.</figcaption>
+    <figcaption><strong>Predicted wrist paths.</strong> The 3D image shows the first frame of the H2O video.</figcaption>
     <div class="demo-notes">
-    <details class="protocol" name="overview">
+    <details class="protocol" name="overview" hidden>
       <summary>Compare errors</summary>
       <div class="chart">
         <div class="chart-head"><h3><span id="clipName">H2O</span> · 100 frames</h3><span>World-space joint error (mm) ↓</span></div>
@@ -175,10 +180,10 @@
           <button type="button" data-border="inside" aria-controls="border-grid" aria-pressed="false">Inside the border</button>
           <button type="button" data-border="all" aria-controls="border-grid" aria-pressed="true">Full prediction</button>
         </div>
-        <button type="button" class="border-all" data-figure="truncation" aria-label="View all 36 selected examples from 13 datasets in Figure 1">
+        <a href="assets/truncation.webp" class="border-all" data-figure="truncation" aria-label="View all 36 selected examples from 13 datasets in Figure 1">
           <img src="assets/truncation.webp" srcset="assets/truncation-thumb.webp 168w, assets/truncation-small.webp 1200w, assets/truncation.webp 2400w" sizes="56px" width="2400" height="1800" loading="lazy" alt="36 selected frames from 13 datasets. Pink and blue meshes extend across synthetic borders.">
           All 36 examples <svg aria-hidden="true"><use href="#expand"/></svg>
-        </button>
+        </a>
       </div>
       <div id="border-grid" data-view="all">
         <div class="border-strip">
@@ -202,16 +207,16 @@
           </div>
         </div>
       </div>
-      <figcaption><b>The purple lines mark synthetic borders.</b> We hid the faded regions from the hand network and used dataset annotations to set the boxes in these four examples. Switch views to see which parts of each hand the model reconstructs beyond the border. These selected examples illustrate reconstruction with supplied boxes. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=2" target="_blank" rel="noopener">Fig. 1</a> · <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=23" target="_blank" rel="noopener">Selection and sources</a></figcaption>
+      <figcaption><b>The purple lines mark synthetic borders.</b> We hid the faded regions from the hand network and used dataset annotations to set the boxes in these four examples. <span class="when-ready">Switch views to see which parts of each hand the model reconstructs beyond the border.</span> These selected examples illustrate reconstruction with supplied boxes. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=2" target="_blank" rel="noopener">Fig. 1</a> · <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=23" target="_blank" rel="noopener">Selection and sources</a></figcaption>
     </figure>
     <details class="visibility-panel">
       <summary>How much does the field of view matter?</summary>
       <p>On the same HOT3D Aria frames, the share of fully visible hands falls from 82% in the original fisheye view to 20% after rectification to 60°. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=3" target="_blank" rel="noopener">Fig. 3</a></p>
-      <button type="button" class="diagram" data-figure="visibility" aria-label="Enlarge the visibility breakdown"><img loading="lazy" src="assets/visibility.webp" width="2188" height="757" alt="Hand visibility across seven dataset splits and six camera fields of view. Wider fields keep more joints inside the image."><span><svg><use href="#expand"/></svg></span></button>
+      <a href="assets/visibility.webp" class="diagram" data-figure="visibility" aria-label="Enlarge the visibility breakdown"><img loading="lazy" src="assets/visibility.webp" width="2188" height="757" alt="Hand visibility across seven dataset splits and six camera fields of view. Wider fields keep more joints inside the image."><span><svg><use href="#expand"/></svg></span></a>
     </details>
     <div class="box-heading">
       <h3>Same hand, two boxes</h3>
-      <p>In this OakInk2 frame, the wrist lies beyond the original image border. Switch between a box around the visible pixels and one around all projected joints. The hand and camera stay fixed.</p>
+      <p>In this OakInk2 frame, the wrist lies beyond the original image border. <span class="when-ready">Switch between a box around the visible pixels and one around all projected joints.</span><span class="when-static">The example shows the visible-part box. <a class="ref" href="assets/crop-full.webp?v=17a">See the full-joint crop ↗</a></span> The hand and camera stay fixed.</p>
     </div>
     <div id="box" data-active="visible">
       <div class="source">
@@ -245,7 +250,7 @@
         </div>
         <p class="fine">Mean 3D wrist error on these six frames, measured in camera space before temporal refinement.</p>
       </div>
-      <button type="button" class="diagram" data-figure="pairs" aria-label="Enlarge the six comparisons from Figure 2b"><img src="assets/teaser-pairs.webp?v=17a" width="1632" height="1014" loading="lazy" alt="Three OakInk2 and three HO-Cap examples. Blue MetHoR hands overlap the ground-truth outlines more closely than red EgoHand hands."><span><svg><use href="#expand"/></svg></span></button>
+      <a href="assets/teaser-pairs.webp?v=17a" class="diagram" data-figure="pairs" aria-label="Enlarge the six comparisons from Figure 2b"><img src="assets/teaser-pairs.webp?v=17a" width="1632" height="1014" loading="lazy" alt="Three OakInk2 and three HO-Cap examples. Blue MetHoR hands overlap the ground-truth outlines more closely than red EgoHand hands."><span><svg><use href="#expand"/></svg></span></a>
     </div>
   </section>
   <section id="method" class="wrap story">
@@ -259,11 +264,11 @@
       <button data-method="califlow" aria-pressed="false">CaliFlow examples</button>
     </div>
     <figure data-method-view="architecture">
-      <button data-figure="architecture" class="diagram" aria-label="Enlarge system overview"><img src="assets/architecture.webp?v=17a" width="2650" height="1324" loading="lazy" alt="The complete pipeline with bimanual tracking, hand reconstruction, metric lifting and CaliFlow. Training diagrams below show the hand network and the motion prior."><span><svg><use href="#expand"/></svg></span></button>
+      <a href="assets/architecture.webp?v=17a" data-figure="architecture" class="diagram" aria-label="Enlarge system overview"><img src="assets/architecture.webp?v=17a" width="2650" height="1324" loading="lazy" alt="The complete pipeline with bimanual tracking, hand reconstruction, metric lifting and CaliFlow. Training diagrams below show the hand network and the motion prior."><span><svg><use href="#expand"/></svg></span></a>
       <figcaption>We link WiLoR detections across frames and use SAM 3.1 to recover missed hands. The HOT3D example in the diagram uses ground-truth boxes. MegaSaM estimates camera motion with the hands masked out, and MoGe-2 supplies metric scale. CaliFlow refines the resulting world-space tracks. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=5" target="_blank" rel="noopener">Fig. 4</a></figcaption>
     </figure>
-    <figure data-method-view="califlow" hidden>
-      <button data-figure="califlow" class="diagram" aria-label="Enlarge CaliFlow examples"><img src="assets/califlow.webp?v=17a" width="2350" height="1465" loading="lazy" alt="Three HOT3D Aria sequences showing a partially visible hand, a curved excursion out of view, and a hand entering the frame. Blue traces show lower joint errors with CaliFlow."><span><svg><use href="#expand"/></svg></span></button>
+    <figure data-method-view="califlow">
+      <a href="assets/califlow.webp?v=17a" data-figure="califlow" class="diagram" aria-label="Enlarge CaliFlow examples"><img src="assets/califlow.webp?v=17a" width="2350" height="1465" loading="lazy" alt="Three HOT3D Aria sequences showing a partially visible hand, a curved excursion out of view, and a hand entering the frame. Blue traces show lower joint errors with CaliFlow."><span><svg><use href="#expand"/></svg></span></a>
       <figcaption>Each comparison starts with identical per-frame predictions and camera estimates. In the middle example, the wrist follows a curved path that linear interpolation misses while the hand is out of view. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=19" target="_blank" rel="noopener">Fig. A1</a></figcaption>
     </figure>
     <div class="steps">
@@ -301,7 +306,7 @@
       </table></div>
       <p class="caption">We evaluate predicted motion on ground-truth right-hand tracks in 46 H2O clips and 179 OakInk2 clips. We fit one similarity transform to the first two frames of each 100-frame window, then measure mean 3D joint error in millimeters over the window. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=10" target="_blank" rel="noopener">Table 3a</a> · <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=17" target="_blank" rel="noopener">Table A6</a></p>
     </article>
-    <article data-result="camera" hidden>
+    <article data-result="camera">
       <div class="score"><h3>5 <span>of</span> 5</h3>
         <p>MetHoR has the <b>lowest mean 3D wrist error</b> on all five benchmarks. On the four held out from hand-network training, its error averages 22.74&nbsp;mm.</p>
       </div>
@@ -318,7 +323,7 @@
       </table></div>
       <p class="caption">Wrist translation error (RTE) measures the distance in millimeters between predicted and true wrist positions. All methods shown use identical ground-truth boxes, camera intrinsics and rectified crops, with no temporal refinement. We trained the hand network on separate HOT3D recordings. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=7" target="_blank" rel="noopener">Table 1</a></p>
     </article>
-    <article data-result="detection" hidden>
+    <article data-result="detection">
       <div class="score"><h3>95.2<span>%</span></h3>
         <p>On HOT3D, SAM 3.1 raises <b>hand-presence accuracy</b> from 87.6% to 95.2%. At the same hand-presence accuracy, CaliFlow reduces joint error over one-second actions from 22.0 to 19.7&nbsp;mm.</p>
       </div>
@@ -337,7 +342,7 @@
     </article>
     <div class="qual">
       <h3>From pixels to hand meshes.</h3>
-      <p>Drag the divider to compare the input with MetHoR’s projection on each frame. All three examples use ground-truth boxes. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=8" target="_blank" rel="noopener">Fig. 6</a> · <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=26" target="_blank" rel="noopener">More SHOW3D examples in Fig. A5</a></p>
+      <p><span class="when-ready">Drag the divider to compare the input with MetHoR’s projection on each frame.</span><span class="when-static">Each frame shows the original image on the left and MetHoR’s projection on the right.</span> All three examples use ground-truth boxes. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=8" target="_blank" rel="noopener">Fig. 6</a> · <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=26" target="_blank" rel="noopener">More SHOW3D examples in Fig. A5</a></p>
       <div class="image-grid">
         <figure>
           <div class="wipe" style="--split:31%">
@@ -368,7 +373,7 @@
     <div class="qual" id="fig-a10">
       <p class="eyebrow">Egocentric-10K</p>
       <h3>On the factory floor.</h3>
-      <p>Toggle the outlines to inspect the fingertips around the red part or below the yellow lid. We selected six frames from unseen clips for close visual alignment. MetHoR detected both hands throughout each 17-frame window. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=30" target="_blank" rel="noopener">Fig. A10</a></p>
+      <p><span class="when-ready">Toggle the outlines to inspect the fingertips around the red part or below the yellow lid.</span> We selected six frames from unseen clips for close visual alignment. MetHoR detected both hands throughout each 17-frame window. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=30" target="_blank" rel="noopener">Fig. A10</a></p>
       <div class="gallery-tools">
         <div class="switch" role="group" aria-label="Hand projection style">
           <button type="button" data-surface="mesh" aria-pressed="true">Meshes</button>
@@ -377,23 +382,23 @@
         <div class="key"><span>Left</span><span>Right</span></div>
       </div>
       <div class="image-grid">
-        <figure><button type="button" data-figure="white" class="diagram" aria-label="Enlarge image of white-gloved hands working on a black assembly"><img src="assets/white.webp?v=4" data-outline="assets/white-outline.webp?v=4" width="669" height="376" loading="lazy" alt="White-gloved hands working on a black assembly"><span><svg><use href="#expand"/></svg></span></button><figcaption>White gloves</figcaption></figure>
-        <figure><button type="button" data-figure="green" class="diagram" aria-label="Enlarge image of fingertips holding a small red component over a tray of metal pins"><img src="assets/green.webp?v=4" data-outline="assets/green-outline.webp?v=4" width="960" height="540" loading="lazy" alt="Fingertips holding a small red component over a tray of metal pins"><span><svg><use href="#expand"/></svg></span></button><figcaption>Small-part assembly</figcaption></figure>
-        <figure><button type="button" data-figure="sleeves" class="diagram" aria-label="Enlarge image of hands emerging from striped sleeves above two handheld devices"><img src="assets/sleeves.webp?v=4" data-outline="assets/sleeves-outline.webp?v=4" width="728" height="409" loading="lazy" alt="Hands emerging from striped sleeves above two handheld devices"><span><svg><use href="#expand"/></svg></span></button><figcaption>Long sleeves</figcaption></figure>
-        <figure><button type="button" data-figure="blur" class="diagram" aria-label="Enlarge image of hands aligning a small part as the workbench blurs behind them"><img src="assets/blur.webp?v=4" data-outline="assets/blur-outline.webp?v=4" width="828" height="466" loading="lazy" alt="Hands aligning a small part as the workbench blurs behind them"><span><svg><use href="#expand"/></svg></span></button><figcaption>Motion blur</figcaption></figure>
-        <figure><button type="button" data-figure="border" class="diagram" aria-label="Enlarge image of left fingertips entering from below as the right hand grips a yellow lid"><img src="assets/border.webp?v=4" data-outline="assets/border-outline.webp?v=4" width="864" height="486" loading="lazy" alt="Left fingertips entering from below as the right hand grips a yellow lid"><span><svg><use href="#expand"/></svg></span></button><figcaption>Hand at the frame edge</figcaption></figure>
-        <figure><button type="button" data-figure="bench" class="diagram" aria-label="Enlarge image of hands holding a small box among scattered packages"><img src="assets/bench.webp?v=4" data-outline="assets/bench-outline.webp?v=4" width="595" height="334" loading="lazy" alt="Hands holding a small box among scattered packages"><span><svg><use href="#expand"/></svg></span></button><figcaption>Cluttered workbench</figcaption></figure>
+        <figure><a href="assets/white.webp?v=4" data-figure="white" class="diagram" aria-label="Enlarge image of white-gloved hands working on a black assembly"><img src="assets/white.webp?v=4" data-outline="assets/white-outline.webp?v=4" width="669" height="376" loading="lazy" alt="White-gloved hands working on a black assembly"><span><svg><use href="#expand"/></svg></span></a><figcaption>White gloves</figcaption></figure>
+        <figure><a href="assets/green.webp?v=4" data-figure="green" class="diagram" aria-label="Enlarge image of fingertips holding a small red component over a tray of metal pins"><img src="assets/green.webp?v=4" data-outline="assets/green-outline.webp?v=4" width="960" height="540" loading="lazy" alt="Fingertips holding a small red component over a tray of metal pins"><span><svg><use href="#expand"/></svg></span></a><figcaption>Small-part assembly</figcaption></figure>
+        <figure><a href="assets/sleeves.webp?v=4" data-figure="sleeves" class="diagram" aria-label="Enlarge image of hands emerging from striped sleeves above two handheld devices"><img src="assets/sleeves.webp?v=4" data-outline="assets/sleeves-outline.webp?v=4" width="728" height="409" loading="lazy" alt="Hands emerging from striped sleeves above two handheld devices"><span><svg><use href="#expand"/></svg></span></a><figcaption>Long sleeves</figcaption></figure>
+        <figure><a href="assets/blur.webp?v=4" data-figure="blur" class="diagram" aria-label="Enlarge image of hands aligning a small part as the workbench blurs behind them"><img src="assets/blur.webp?v=4" data-outline="assets/blur-outline.webp?v=4" width="828" height="466" loading="lazy" alt="Hands aligning a small part as the workbench blurs behind them"><span><svg><use href="#expand"/></svg></span></a><figcaption>Motion blur</figcaption></figure>
+        <figure><a href="assets/border.webp?v=4" data-figure="border" class="diagram" aria-label="Enlarge image of left fingertips entering from below as the right hand grips a yellow lid"><img src="assets/border.webp?v=4" data-outline="assets/border-outline.webp?v=4" width="864" height="486" loading="lazy" alt="Left fingertips entering from below as the right hand grips a yellow lid"><span><svg><use href="#expand"/></svg></span></a><figcaption>Hand at the frame edge</figcaption></figure>
+        <figure><a href="assets/bench.webp?v=4" data-figure="bench" class="diagram" aria-label="Enlarge image of hands holding a small box among scattered packages"><img src="assets/bench.webp?v=4" data-outline="assets/bench-outline.webp?v=4" width="595" height="334" loading="lazy" alt="Hands holding a small box among scattered packages"><span><svg><use href="#expand"/></svg></span></a><figcaption>Cluttered workbench</figcaption></figure>
       </div>
-      <p class="gallery-note">Outlines show the same predicted meshes. These clips have no 3D ground truth.</p>
+      <p class="gallery-note"><span class="when-ready">Outlines show the same predicted meshes. </span>These clips have no 3D ground truth.</p>
     </div>
     <div class="qual" id="fig-a11">
       <h3>How steady is the wrist in depth?</h3>
-      <p>In the first clip, all four methods capture the reach for a part at 7.6 seconds. Compare how much their estimates fluctuate before the reach. We selected these three 10-second clips for continuous tracking and a clear stability advantage for MetHoR. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=30" target="_blank" rel="noopener">Fig. A11</a></p>
-      <div class="depth-explain">Move across a plot to compare wrist distances at the same instant. Each plot spans 30 cm vertically. The value in mm is the median frame-to-frame step along the viewing ray. Select the blue timestamp to return to the pictured frame.</div>
+      <p>In the first clip, all four methods capture the reach for a part at 7.6 seconds. <span class="plot-only">Compare how much their estimates fluctuate before the reach.</span> We selected these three 10-second clips for continuous tracking and a clear stability advantage for MetHoR. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=30" target="_blank" rel="noopener">Fig. A11</a></p>
+      <div class="depth-explain"><span class="plot-only">Move across a plot to compare wrist distances at the same instant. Each plot spans 30 cm vertically.</span> The value in mm is the median frame-to-frame step along the viewing ray. <span class="plot-only">Select the blue timestamp to return to the pictured frame.</span></div>
       <div class="depth-grid">
         <figure class="depth-case" data-moment="228">
-          <button data-figure="parts" class="diagram" aria-label="Enlarge Picking up a part with the left hand highlighted"><img src="assets/parts.webp?v=3" width="576" height="324" loading="lazy" alt="Picking up a part with the left hand highlighted"><span><svg><use href="#expand"/></svg></span></button>
-          <figcaption><strong>Picking up a part</strong><button type="button" class="frame-return" title="Return to the pictured instant">Left wrist · 7.6 s</button></figcaption>
+          <a href="assets/parts.webp?v=3" data-figure="parts" class="diagram" aria-label="Enlarge Picking up a part with the left hand highlighted"><img src="assets/parts.webp?v=3" width="576" height="324" loading="lazy" alt="Picking up a part with the left hand highlighted"><span><svg><use href="#expand"/></svg></span></a>
+          <figcaption><strong>Picking up a part</strong><button type="button" class="frame-return" disabled>Left wrist · 7.6 s</button></figcaption>
           <div class="depth-series">
             <div class="depth-row"><div><strong>MetHoR</strong><span class="reading"></span><b>1.05 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
             <div class="depth-row"><div><strong>HaWoR</strong><span class="reading"></span><b>7.14 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
@@ -404,8 +409,8 @@
           <div class="depth-axis"><span>0 s</span><output aria-live="off" id="depth-time-1">7.60 s</output><span>10 s</span></div>
         </figure>
         <figure class="depth-case" data-moment="240">
-          <button data-figure="fabric" class="diagram" aria-label="Enlarge Aligning fabric with the right hand highlighted"><img src="assets/fabric.webp?v=3" width="512" height="288" loading="lazy" alt="Aligning fabric with the right hand highlighted"><span><svg><use href="#expand"/></svg></span></button>
-          <figcaption><strong>Aligning fabric</strong><button type="button" class="frame-return" title="Return to the pictured instant">Right wrist · 8.0 s</button></figcaption>
+          <a href="assets/fabric.webp?v=3" data-figure="fabric" class="diagram" aria-label="Enlarge Aligning fabric with the right hand highlighted"><img src="assets/fabric.webp?v=3" width="512" height="288" loading="lazy" alt="Aligning fabric with the right hand highlighted"><span><svg><use href="#expand"/></svg></span></a>
+          <figcaption><strong>Aligning fabric</strong><button type="button" class="frame-return" disabled>Right wrist · 8.0 s</button></figcaption>
           <div class="depth-series">
             <div class="depth-row"><div><strong>MetHoR</strong><span class="reading"></span><b>0.39 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
             <div class="depth-row"><div><strong>HaWoR</strong><span class="reading"></span><b>4.81 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
@@ -416,8 +421,8 @@
           <div class="depth-axis"><span>0 s</span><output aria-live="off" id="depth-time-2">8.00 s</output><span>10 s</span></div>
         </figure>
         <figure class="depth-case" data-moment="195">
-          <button data-figure="strip" class="diagram" aria-label="Enlarge Pinching a strip with the left hand highlighted"><img src="assets/strip.webp?v=3" width="736" height="414" loading="lazy" alt="Pinching a strip with the left hand highlighted"><span><svg><use href="#expand"/></svg></span></button>
-          <figcaption><strong>Pinching a strip</strong><button type="button" class="frame-return" title="Return to the pictured instant">Left wrist · 6.5 s</button></figcaption>
+          <a href="assets/strip.webp?v=3" data-figure="strip" class="diagram" aria-label="Enlarge Pinching a strip with the left hand highlighted"><img src="assets/strip.webp?v=3" width="736" height="414" loading="lazy" alt="Pinching a strip with the left hand highlighted"><span><svg><use href="#expand"/></svg></span></a>
+          <figcaption><strong>Pinching a strip</strong><button type="button" class="frame-return" disabled>Left wrist · 6.5 s</button></figcaption>
           <div class="depth-series">
             <div class="depth-row"><div><strong>MetHoR</strong><span class="reading"></span><b>0.45 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
             <div class="depth-row"><div><strong>HaWoR</strong><span class="reading"></span><b>2.70 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>

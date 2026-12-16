@@ -81,15 +81,18 @@ canvas:focus-visible{outline-offset:-4px;border-radius:16px}
 .reset svg{width:17px;height:17px}
 .rotate,.key{bottom:15px;color:#555e6d;font-size:12px;font-weight:530;gap:6px}
 .rotate{right:18px}
-.rotate.loading{display:none}
-#player[aria-busy=true] canvas{background:center/cover url(assets/h2o-3d.webp)}
-#player[aria-busy=true] .rotate{display:none}
-#player[aria-busy=true] .rotate.loading{display:flex}
-#player[aria-busy=true] .reset{visibility:hidden}
-#player[aria-busy=true] #toggle svg,.buffering #toggle svg{display:none}
-#player[aria-busy=true] #toggle::before,.buffering #toggle::before{content:"";width:14px;height:14px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;animation:spin .85s linear infinite}
+.demo-still{position:absolute;inset:0;height:100%;object-fit:cover}
+#player[data-preview] canvas{visibility:hidden}
+#player[data-preview] :is(.controls,.reset,.rotate),#player:not([data-preview]) .preview-only{display:none}
+.clip-files{display:flex;justify-content:center;align-items:center;gap:clamp(12px,4vw,30px);min-height:70px;font-size:14px;font-weight:570;color:var(--blue);flex-wrap:wrap}
+.clip-files a{display:flex;align-items:center;min-height:44px}
+.clip-files a:hover{text-decoration:underline}
+@media(max-width:500px){.clip-files{min-height:86px;font-size:13px}}
+@media(max-width:375px){.clip-files{gap:10px;font-size:12px}}
+.buffering #toggle svg{display:none}
+.buffering #toggle::before{content:"";width:14px;height:14px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;animation:spin .85s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){#player[aria-busy=true] #toggle::before,.buffering #toggle::before{animation:none}}
+@media(prefers-reduced-motion:reduce){.buffering #toggle::before{animation:none}}
 .key{left:20px;gap:14px}
 .key span::before{display:inline-block;content:"";width:9px;height:9px;border-radius:50%;margin-right:6px;background:#f17296}
 .key span+span::before{background:#3778ed}
@@ -647,3 +650,15 @@ dialog .large{overscroll-behavior:contain}
 .visibility-panel .diagram{background:#fff;padding:19px 19px 48px}
 #method .diagram{padding-bottom:44px}
 #method .diagram span,.visibility-panel .diagram span{bottom:3px;right:6px}
+
+/* Keep plain HTML useful when a script or its data cannot load. */
+.page-ready .when-static,html:not(.page-ready) :is(.when-ready,#menu,#copy,.chapters,.wipe input,.wipe span),
+html:not(.page-ready) :is(#fig-1,#box,#method,#results) .switch{display:none}
+html:not(.page-ready) .border-tools{grid-template-columns:1fr auto}
+html:not(.page-ready) .film-grid{grid-template-columns:1fr}
+html:not(.page-ready) [data-method-view]+[data-method-view],
+html:not(.page-ready) [data-result]+[data-result]{margin-top:32px}
+html:not(.page-ready) .wipe img+img{clip-path:inset(0 0 0 31%)}
+#fig-a11:not(.has-plots) .plot-only,.depth-case:not(.has-plot) :is(.depth-axis,.depth-series input,.depth-row svg,.reading){display:none}
+.depth-case:not(.has-plot) .frame-return{color:var(--muted);cursor:default;text-decoration:none}
+.depth-case:not(.has-plot) .depth-row{border-top:1px solid #ffffff30;padding:8px 0;margin:0}
