@@ -594,6 +594,31 @@ dialog .large{overscroll-behavior:contain}
 #research-film{aspect-ratio:16/9;background:#091827;border-radius:16px;overflow:hidden;box-shadow:0 18px 36px -22px #112b4640;max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px);object-fit:contain;scroll-margin-top:65px}
 #research-film:fullscreen{max-height:100%;border-radius:0}
 #research-film::cue{font-family:DM,system-ui,sans-serif;font-size:80%;color:white;background:rgba(9,24,39,.92)}
+#short-film{
+  width:min(96vw,max(318px,calc(54vh - 29.25px)));
+  width:min(96vw,max(318px,calc(54dvh - 29.25px)));
+  max-height:96vh;max-height:96dvh;padding:0;border-radius:16px;background:#091827;color:white
+}
+#short-film video{aspect-ratio:9/16;max-height:calc(96vh - 52px);max-height:calc(96dvh - 52px);object-fit:contain}
+#short-film video:fullscreen{max-height:100%}
+#short-film video::cue{font-family:DM,system-ui,sans-serif;color:white;background:rgba(9,24,39,.95)}
+/* Wrap long cues in portrait and keep both lines of the short film's end card above its title. */
+@media(max-aspect-ratio:5/3){
+  #research-film:fullscreen::cue{white-space:pre-wrap;font-size:min(3.9vw,3vh)}
+}
+@media(max-height:640px){
+  #short-film video:not(:fullscreen)::cue{font-size:calc(2.88dvh - 1.56px)}
+}
+#short-film video:fullscreen::cue{font-size:min(5vw,2.95vh)}
+.short-bar{display:flex;align-items:center;height:52px;padding:0 5px 0 16px;font-size:14px;font-weight:600}
+.short-bar span{margin-right:auto;white-space:nowrap}
+.short-bar select{font:inherit;font-size:13px;background:#091827;color:white;border:none;cursor:pointer;min-height:40px}
+.short-bar button,.short-bar a{display:grid;place-items:center;width:44px;height:44px}
+.short-bar :is(button,a,select):hover,.short-error button{color:#82dce2}
+#short-film :focus-visible{outline-color:#82dce2;outline-offset:-3px}
+.short-error{position:absolute;inset:52px 0 0;background:#091827;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px}
+.short-error button{padding:12px 24px;font-weight:600}
+@media(max-width:325px){.short-bar{font-size:12px;padding-left:10px}}
 .chapters{display:grid}
 .chapters button{border-bottom:1px solid var(--line);min-height:clamp(46px,4.8vw,65px);font-size:clamp(15px,1.3vw,18px);text-align:left;justify-content:start;gap:17px;font-weight:550}
 .chapters button:first-child{border-top:1px solid var(--line)}

@@ -289,13 +289,12 @@
 (() => {
   const film=document.getElementById('research-film');
   // Some browsers treat file: URLs as distinct origins and block local subtitle files.
-  if(location.protocol==='file:' && 'VTTCue' in window){
-    const vtt={"en": "WEBVTT\n\nSTYLE\n::cue { font-size: 80%; }\n\n1\n00:00:00.000 --> 00:00:02.067 line:0%\nOne camera. Two hands.\n\n2\n00:00:02.067 --> 00:00:07.333 line:0%\nBoth hands move in one shared 3D space at metric scale.\n\n3\n00:00:07.333 --> 00:00:12.000 line:0%\nIf all you can see are fingertips, where is the wrist?\n\n4\n00:00:12.000 --> 00:00:16.000 line:0%\nKeep the hand and camera fixed. Frame all 21 projected joints.\n\n5\n00:00:16.000 --> 00:00:20.000 line:0%\nNow tighten the box around the visible fingers.\n\n6\n00:00:20.000 --> 00:00:24.000 line:0%\nWrist error changes by 210.4 mm for EgoHand and 1.4 mm for MetHoR.\n\n7\n00:00:24.000 --> 00:00:28.000 line:0%\nTwinBox pairs two crops with one 3D hand. At test time, use one crop.\n\n8\n00:00:28.000 --> 00:00:32.000 line:0%\nWhen a hand leaves the frame, a straight line can miss its path.\n\n9\n00:00:32.000 --> 00:00:36.000 line:0%\nCaliFlow refines the motion and fills gaps in world space.\n\n10\n00:00:36.000 --> 00:00:38.833 line:0%\nThe right hand releases the bottle.\n\n11\n00:00:38.833 --> 00:00:43.333 line:0%\nA new view of this instant reveals the gap between the hands.\n\n12\n00:00:43.333 --> 00:00:47.000 line:0%\nBoth methods use ground-truth right-hand tracks on 46 H2O clips.\n\n13\n00:00:47.000 --> 00:00:50.000 line:0%\nWorld-space joint error drops from 37.4 mm to 15.7 mm.\n\n14\n00:00:50.000 --> 00:00:53.000 line:0%\nLowest wrist error on five benchmarks with GT boxes.\n\n15\n00:00:53.000 --> 00:00:56.000 line:0%\nHOT3D hand-presence accuracy reaches 95.2% end to end.\n\n16\n00:00:56.000 --> 00:01:00.000 line:0%\nRead the paper and explore the 3D results on our project page.\n\n", "zh": "WEBVTT\n\nSTYLE\n::cue { font-size: 80%; }\n\n1\n00:00:00.000 --> 00:00:02.067 line:0%\n一台相机，重建双手运动。\n\n2\n00:00:02.067 --> 00:00:07.333 line:0%\n双手在同一个三维空间中运动，保留真实尺度。\n\n3\n00:00:07.333 --> 00:00:12.000 line:0%\n只看到指尖时，手腕在哪里？\n\n4\n00:00:12.000 --> 00:00:16.000 line:0%\n固定手和相机，先框住全部 21 个关节的投影。\n\n5\n00:00:16.000 --> 00:00:20.000 line:0%\n再收紧裁剪框，只框住看得见的手指。\n\n6\n00:00:20.000 --> 00:00:24.000 line:0%\nEgoHand 腕误差变化 210.4 毫米，MetHoR 仅变化 1.4 毫米。\n\n7\n00:00:24.000 --> 00:00:28.000 line:0%\nTwinBox 用同一个三维目标监督两种裁剪。推理时只需一个框。\n\n8\n00:00:28.000 --> 00:00:32.000 line:0%\n当手移出画面，直线插值可能错过弯曲的轨迹。\n\n9\n00:00:32.000 --> 00:00:36.000 line:0%\nCaliFlow 在世界坐标系中修正动作，补全轨迹。\n\n10\n00:00:36.000 --> 00:00:38.833 line:0%\n右手松开瓶子。\n\n11\n00:00:38.833 --> 00:00:43.333 line:0%\n换个视角看同一瞬间，就能看清双手之间的距离。\n\n12\n00:00:43.333 --> 00:00:47.000 line:0%\n在 46 段 H2O 视频中，两种方法使用相同的右手真值轨迹。\n\n13\n00:00:47.000 --> 00:00:50.000 line:0%\n世界坐标下的关节误差从 37.4 毫米降至 15.7 毫米。\n\n14\n00:00:50.000 --> 00:00:53.000 line:0%\n使用真值框时，五个基准上的腕部误差均为最低。\n\n15\n00:00:53.000 --> 00:00:56.000 line:0%\nHOT3D 端到端评测中，手是否入镜的判断准确率为 95.2%。\n\n16\n00:00:56.000 --> 00:01:00.000 line:0%\n前往项目主页阅读论文，交互查看三维重建结果。\n\n"};
+  function localTracks(video,vtt){
     const seconds=stamp=>stamp.split(':').reduce((v,n)=>60*v+Number(n),0);
-    for(const source of [...film.querySelectorAll('track')]){
+    for(const source of [...video.querySelectorAll('track')]){
       const data=vtt[source.srclang.split('-')[0]];
       if(!data)continue;
-      const track=film.addTextTrack('subtitles',source.label,source.srclang);
+      const track=video.addTextTrack('subtitles',source.label,source.srclang);
       source.remove();
       for(const block of data.trim().split(/\r?\n\r?\n/)){
         const match=/([\d:.]+) --> ([\d:.]+)[^\n]*\n([\s\S]+)/.exec(block);
@@ -306,6 +305,10 @@
       }
       track.mode='disabled';
     }
+  }
+  if(location.protocol==='file:' && 'VTTCue' in window){
+    const vtt={"en": "WEBVTT\n\nSTYLE\n::cue { font-size: 80%; }\n\n1\n00:00:00.000 --> 00:00:02.067 line:0%\nOne camera. Two hands.\n\n2\n00:00:02.067 --> 00:00:07.333 line:0%\nBoth hands move in one shared 3D space at metric scale.\n\n3\n00:00:07.333 --> 00:00:12.000 line:0%\nIf all you can see are fingertips, where is the wrist?\n\n4\n00:00:12.000 --> 00:00:16.000 line:0%\nKeep the hand and camera fixed. Frame all 21 projected joints.\n\n5\n00:00:16.000 --> 00:00:20.000 line:0%\nNow tighten the box around the visible fingers.\n\n6\n00:00:20.000 --> 00:00:24.000 line:0%\nWrist error changes by 210.4 mm for EgoHand and 1.4 mm for MetHoR.\n\n7\n00:00:24.000 --> 00:00:28.000 line:0%\nTwinBox pairs two crops with one 3D hand. At test time, use one crop.\n\n8\n00:00:28.000 --> 00:00:32.000 line:0%\nWhen a hand leaves the frame, a straight line can miss its path.\n\n9\n00:00:32.000 --> 00:00:36.000 line:0%\nCaliFlow refines the motion and fills gaps in world space.\n\n10\n00:00:36.000 --> 00:00:38.833 line:0%\nThe right hand releases the bottle.\n\n11\n00:00:38.833 --> 00:00:43.333 line:0%\nA new view of this instant reveals the gap between the hands.\n\n12\n00:00:43.333 --> 00:00:47.000 line:0%\nBoth methods use ground-truth right-hand tracks on 46 H2O clips.\n\n13\n00:00:47.000 --> 00:00:50.000 line:0%\nWorld-space joint error drops from 37.4 mm to 15.7 mm.\n\n14\n00:00:50.000 --> 00:00:53.000 line:0%\nLowest wrist error on five benchmarks with GT boxes.\n\n15\n00:00:53.000 --> 00:00:56.000 line:0%\nHOT3D hand-presence accuracy reaches 95.2% end to end.\n\n16\n00:00:56.000 --> 00:01:00.000 line:0%\nRead the paper and explore the 3D results on our project page.\n\n", "zh": "WEBVTT\n\nSTYLE\n::cue { font-size: 80%; }\n\n1\n00:00:00.000 --> 00:00:02.067 line:0%\n一台相机，重建双手运动。\n\n2\n00:00:02.067 --> 00:00:07.333 line:0%\n双手在同一个三维空间中运动，保留真实尺度。\n\n3\n00:00:07.333 --> 00:00:12.000 line:0%\n只看到指尖时，手腕在哪里？\n\n4\n00:00:12.000 --> 00:00:16.000 line:0%\n固定手和相机，先框住全部 21 个关节的投影。\n\n5\n00:00:16.000 --> 00:00:20.000 line:0%\n再收紧裁剪框，只框住看得见的手指。\n\n6\n00:00:20.000 --> 00:00:24.000 line:0%\nEgoHand 腕误差变化 210.4 毫米，MetHoR 仅变化 1.4 毫米。\n\n7\n00:00:24.000 --> 00:00:28.000 line:0%\nTwinBox 用同一个三维目标监督两种裁剪。推理时只需一个框。\n\n8\n00:00:28.000 --> 00:00:32.000 line:0%\n当手移出画面，直线插值可能错过弯曲的轨迹。\n\n9\n00:00:32.000 --> 00:00:36.000 line:0%\nCaliFlow 在世界坐标系中修正动作，补全轨迹。\n\n10\n00:00:36.000 --> 00:00:38.833 line:0%\n右手松开瓶子。\n\n11\n00:00:38.833 --> 00:00:43.333 line:0%\n换个视角看同一瞬间，就能看清双手之间的距离。\n\n12\n00:00:43.333 --> 00:00:47.000 line:0%\n在 46 段 H2O 视频中，两种方法使用相同的右手真值轨迹。\n\n13\n00:00:47.000 --> 00:00:50.000 line:0%\n世界坐标下的关节误差从 37.4 毫米降至 15.7 毫米。\n\n14\n00:00:50.000 --> 00:00:53.000 line:0%\n使用真值框时，五个基准上的腕部误差均为最低。\n\n15\n00:00:53.000 --> 00:00:56.000 line:0%\nHOT3D 端到端评测中，手是否入镜的判断准确率为 95.2%。\n\n16\n00:00:56.000 --> 00:01:00.000 line:0%\n前往项目主页阅读论文，交互查看三维重建结果。\n\n"};
+    localTracks(film,vtt);
   }
   const chapters=[...document.querySelectorAll('.chapters [data-seek]')];
   const failure=document.getElementById('film-error');
@@ -368,7 +371,68 @@
     }));
   });
   const demo=document.querySelector('#player video');
-  demo.addEventListener('play',()=>film.pause());
-  film.addEventListener('play',()=>demo.pause());
+  const shortLink=document.getElementById('watch-short');
+  let shortDialog=null;
+  function makeShortPlayer(){
+    const dialog=document.getElementById('short-player').content.firstElementChild.cloneNode(true);
+    const movie=dialog.querySelector('video'), choice=dialog.querySelector('select');
+    const error=dialog.querySelector('.short-error');
+    dialog.querySelector('a').href=movie.src=shortLink.href;
+    if(location.protocol==='file:' && 'VTTCue' in window){
+      const vertical={"en": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHow far apart are these hands?\n\n00:00:02.000 --> 00:00:03.933\nH2O · The right hand lets go.\n\n00:00:03.933 --> 00:00:05.633\nWrist spacing ≈ 43.5 cm.\n\n00:00:05.633 --> 00:00:07.000\nBoth hands reach back.\n\n00:00:07.000 --> 00:00:09.067\nOakInk2 · A toy pear splits.\n\n00:00:09.067 --> 00:00:10.767\nWrist spacing ≈ 16.7 cm.\n\n00:00:10.767 --> 00:00:12.000\nHands move apart.\n\n00:00:12.000 --> 00:00:15.000\nMetHoR · Yiqing Wang et al.\nyeezie6.github.io/MetHoR/\n", "zh": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n这双手相隔多远？\n\n00:00:02.000 --> 00:00:03.933\nH2O · 右手松开瓶子。\n\n00:00:03.933 --> 00:00:05.633\n两腕相距约 43.5 厘米。\n\n00:00:05.633 --> 00:00:07.000\n双手再次靠近瓶子。\n\n00:00:07.000 --> 00:00:09.067\nOakInk2 · 玩具梨分开了。\n\n00:00:09.067 --> 00:00:10.767\n两腕相距约 16.7 厘米。\n\n00:00:10.767 --> 00:00:12.000\n双手逐渐分开。\n\n00:00:12.000 --> 00:00:15.000\nMetHoR · Yiqing Wang 等\nyeezie6.github.io/MetHoR/\n"};
+      localTracks(movie,vertical);
+    }
+    // Keep captions above the controls and the two wrist measurements, even while paused.
+    for(const el of movie.querySelectorAll('track'))el.addEventListener('load',()=>{
+      for(const cue of el.track.cues||[]){cue.snapToLines=false;cue.line=0;}
+    });
+    movie.textTracks.addEventListener('change',()=>{
+      const active=[...movie.textTracks].find(t=>t.mode==='showing');
+      choice.value=active?.language||'';
+    });
+    choice.onchange=()=>{
+      for(const track of movie.textTracks)track.mode=track.language===choice.value?'showing':'disabled';
+    };
+    dialog.querySelector('.close-short').onclick=()=>dialog.close();
+    dialog.onclick=e=>{
+      if(e.target!==dialog)return;
+      const box=dialog.getBoundingClientRect();
+      if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
+    };
+    dialog.onclose=()=>{
+      if(dialog.open)return;
+      movie.pause();
+      shortLink.focus({preventScroll:true});
+    };
+    movie.onerror=()=>{error.hidden=false;};
+    movie.onplay=()=>{
+      if(!dialog.open){movie.pause();return;}
+      demo.pause();film.pause();
+    };
+    movie.onplaying=()=>{error.hidden=true;};
+    error.querySelector('button').onclick=()=>{
+      error.hidden=true;movie.load();movie.play().catch(()=>{});
+      movie.focus({preventScroll:true});
+    };
+    document.body.append(dialog);
+    return dialog;
+  }
+  // Keep the direct MP4 link for new tabs, non-scripted pages and older browsers.
+  if(window.HTMLDialogElement?.prototype.showModal){
+    shortLink.setAttribute('aria-haspopup','dialog');
+    shortLink.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return;
+      if(!shortDialog)shortDialog=makeShortPlayer();
+      const movie=shortDialog.querySelector('video');
+      shortDialog.showModal();
+      e.preventDefault();
+      demo.pause();film.pause();
+      if(movie.error)movie.load();
+      else if(movie.readyState)movie.currentTime=0;
+      movie.play().catch(()=>{});
+    });
+  }
+  demo.addEventListener('play',()=>{if(shortDialog?.open)demo.pause();else film.pause();});
+  film.addEventListener('play',()=>{if(shortDialog?.open)film.pause();else demo.pause();});
   update();
 })();

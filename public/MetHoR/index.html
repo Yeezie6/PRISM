@@ -32,11 +32,11 @@
   <meta property="og:image:alt" content="A first-person view of hands separating a toy pear, alongside their reconstructed 3D poses.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=17a">
+  <link rel="stylesheet" href="style.css?v=17c">
   <link rel="preload" as="image" href="assets/h2o-3d.webp">
   <link rel="preload" as="image" href="assets/h2o.jpg">
   <script defer src="assets/depth.js"></script>
-  <script defer src="page.js?v=17b"></script>
+  <script defer src="page.js?v=17c"></script>
   <script defer fetchpriority="high" src="assets/motion-data.js?v=2"></script>
   <script defer fetchpriority="high" src="viewer.js?v=17a"></script>
 </head>
@@ -450,7 +450,7 @@
     <p class="caption" id="film-error" role="status" hidden>The film couldn’t load. Check your connection, then select Film or a chapter to retry.</p>
     <div class="film-links">
       <a href="assets/MetHoR-60s.mp4" download>Download film · 1080p</a>
-      <a href="assets/MetHoR-15s.mp4">Watch the 15-second vertical cut <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a href="assets/MetHoR-15s.mp4" id="watch-short">Watch the 15-second vertical cut <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
       <a href="#credits">Credits</a>
     </div>
     <details class="film-script">
@@ -496,5 +496,24 @@
   <div class="dialog-head"><a target="_blank" rel="noopener">Open original <svg class="arrow"><use href="#arrow"/></svg></a><button type="button" hidden class="change-surface">Show outlines</button><button aria-label="Close" autofocus><svg><use href="#closeIcon"/></svg></button></div>
   <div class="large"><img alt="" role="button" aria-label="Zoom image" aria-pressed="false" tabindex="0"></div>
 </dialog>
+<template id="short-player">
+  <dialog id="short-film" aria-label="MetHoR · 15-second vertical cut">
+    <div class="short-bar">
+      <span>Vertical cut</span>
+      <select aria-label="Vertical cut subtitles">
+        <option value="">Subtitles off</option>
+        <option value="en">English</option>
+        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+      </select>
+      <a download aria-label="Download the vertical cut" title="Download MP4"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+      <button type="button" class="close-short" aria-label="Close vertical cut" autofocus><svg aria-hidden="true"><use href="#closeIcon"/></svg></button>
+    </div>
+    <video preload="none" width="1080" height="1920" playsinline controls aria-label="Two hands in 3D and their estimated wrist separation">
+      <track src="assets/MetHoR-15s.en.vtt" kind="subtitles" srclang="en" label="English">
+      <track src="assets/MetHoR-15s.zh.vtt" kind="subtitles" srclang="zh-Hans" label="简体中文">
+    </video>
+    <div class="short-error" role="status" hidden>Couldn't load the film. <button type="button">Retry</button></div>
+  </dialog>
+</template>
 </body>
 </html>
