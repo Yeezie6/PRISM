@@ -4,6 +4,8 @@
   --ink:#1d1d1f;--muted:#5c5c63;--blue:#0066cc;--line:#dcdce0;--paper:#f5f5f7;--accent:#c83624;
   font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",DM,"Segoe UI",sans-serif;
   font-optical-sizing:auto;color:var(--ink);scroll-behavior:smooth;
+  /* Keep keyboard focus clear of the sticky header, including on reverse Tab. */
+  scroll-padding-block:66px 8px;
   --section:clamp(72px,8vw,124px);--radius:26px;--gutter:clamp(16px,5vw,84px);
 }
 *{box-sizing:border-box}
@@ -25,7 +27,7 @@ img,video,canvas{display:block;width:100%;height:auto}
 .skip:focus{top:15px}
 .visually-hidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .wrap{width:min(1160px,100% - var(--gutter)*2);margin-inline:auto}
-section,figure,article,.qual{scroll-margin-top:82px}
+section,figure,article,.qual{scroll-margin-top:16px}
 .bar,.brand,.bar nav,.btn,.chip,.rotate,.controls,.key,.switch,.metric-label,.cite-header,.cite-header>div,.dialog-head,footer{display:flex;align-items:center}
 a,button,summary{touch-action:manipulation}
 button,.btn{transition:transform .32s cubic-bezier(.2,.95,.3,1.18),color .14s,background-color .14s}
@@ -591,7 +593,7 @@ dialog .large{overscroll-behavior:contain}
 .film-jump:hover,.film-links a:hover,.film-script a:hover{text-decoration:underline}
 #film{border-bottom:1px solid var(--line)}
 .film-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(234px,24%);align-items:center;gap:clamp(21px,3vw,48px)}
-#research-film{aspect-ratio:16/9;background:#091827;border-radius:16px;overflow:hidden;box-shadow:0 18px 36px -22px #112b4640;max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px);object-fit:contain;scroll-margin-top:65px}
+#research-film{aspect-ratio:16/9;background:#091827;border-radius:16px;overflow:hidden;box-shadow:0 18px 36px -22px #112b4640;max-height:calc(100vh - 74px);max-height:calc(100dvh - 74px);object-fit:contain}
 #research-film:fullscreen{max-height:100%;border-radius:0}
 #research-film::cue{font-family:DM,system-ui,sans-serif;font-size:80%;color:white;background:rgba(9,24,39,.92)}
 #short-film{
@@ -630,7 +632,7 @@ dialog .large{overscroll-behavior:contain}
 .film-script,.source-list{font-size:15px;color:var(--muted);max-width:820px;line-height:1.6}
 .film-script summary,.source-list summary{font-weight:590;color:var(--ink);padding-block:10px}
 .film-script p,.source-list p{margin:10px 0}
-#credits{scroll-margin-top:86px}
+#credits{scroll-margin-top:20px}
 @media(max-width:1010px){.bar{gap:12px}.bar nav{gap:14px;font-size:13px}.film-jump .duration{display:none}}
 @media(max-width:875px){.bar{gap:9px}.bar nav{gap:11px}.film-grid{grid-template-columns:minmax(0,1fr)}.chapters{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 17px}.chapters button:first-child{border-top:0}.chapters button{gap:9px}}
 @media(max-width:800px){.film-jump{margin-left:auto}.film-jump .duration{display:inline}}

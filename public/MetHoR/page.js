@@ -243,7 +243,7 @@
     clearTimeout(timer);
     timer=setTimeout(()=>label.textContent='Copy BibTeX',2400);
   };
-  const bar=$('.bar'),menu=$('#menu');
+  const bar=$('.bar'),menu=$('#menu'),sections=$('#sections');
   function nav(open){
     bar.classList.toggle('open',open);
     menu.setAttribute('aria-expanded',open);
@@ -251,8 +251,20 @@
   menu.onclick=()=>{
     const open=!bar.classList.contains('open');
     nav(open);
-    if(open)bar.querySelector('nav a').focus({preventScroll:true});
+    if(open){
+      sections.scrollTop=0;
+      sections.querySelector('a').focus({preventScroll:true});
+    }
   };
+  // The collapsed menu sits after Film and Paper, but its links precede them in the desktop layout.
+  sections.addEventListener('keydown',e=>{
+    if(e.key!=='Tab'||!bar.classList.contains('open'))return;
+    if(e.target!==(e.shiftKey?sections.firstElementChild:sections.lastElementChild))return;
+    if(e.shiftKey)e.preventDefault();
+    nav(false);
+    menu.focus({preventScroll:true});
+  });
+  matchMedia('(max-width:800px)').addEventListener('change',()=>nav(false));
   bar.addEventListener('focusout',e=>{if(!bar.contains(e.relatedTarget))nav(false)});
   document.addEventListener('click',e=>{if(!menu.contains(e.target))nav(false);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){nav(false);menu.focus()}});
@@ -326,6 +338,12 @@
     if(box.top<58 || box.bottom>innerHeight-3)
       film.scrollIntoView({behavior:'instant',block:'start'});
   }
+  // Native controls can receive focus while only the bottom of the movie is visible.
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Tab')requestAnimationFrame(()=>{
+      if(document.activeElement===film&&!document.fullscreenElement)frameFilm();
+    });
+  });
   function update(){
     let active=chapters[0];
     for(const chapter of chapters)if(+chapter.dataset.seek<=film.currentTime+.015)active=chapter;
