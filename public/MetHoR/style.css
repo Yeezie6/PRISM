@@ -263,7 +263,7 @@ tbody tr:last-child>*{color:#0059bb;background:#eff4ff;font-weight:710;border-bo
 .depth-series input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair;touch-action:pan-y}
 .depth-series:focus-within{outline:2px solid var(--blue);outline-offset:5px;border-radius:3px}
 @media(max-width:850px){.depth-grid{gap:18px}.depth-row>div{font-size:13px}.depth-case figcaption strong{font-size:16px}}
-@media(max-width:740px){.depth-grid{grid-template-columns:1fr;max-width:470px;margin:auto;gap:32px}.depth-row{margin-top:9px}.depth-explain{font-size:14px}.depth-case figcaption{margin:10px 0}.depth-row>div{font-size:14px}}
+@media screen and (max-width:740px){.depth-grid{grid-template-columns:1fr;max-width:470px;margin:auto;gap:32px}.depth-row{margin-top:9px}.depth-explain{font-size:14px}.depth-case figcaption{margin:10px 0}.depth-row>div{font-size:14px}}
 #fig-a10 .gallery-note{margin:16px auto 0;text-align:center;color:var(--muted);font-size:14px}
 .image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 18px}
 .image-grid figure{line-height:0;min-width:0}
@@ -365,7 +365,7 @@ dialog{color:var(--ink);border-radius:22px;box-shadow:0 20px 70px #0003}
   .subtitle{display:block}
   .controls .switch button{padding-inline:14px}
 }
-@media(max-width:740px){
+@media screen and (max-width:740px){
   :root{--radius:19px;--section:68px}
   .controls{gap:10px}
   .steps{grid-template-columns:1fr;gap:28px;margin-top:36px}
@@ -501,12 +501,6 @@ dialog{color:var(--ink);border-radius:22px;box-shadow:0 20px 70px #0003}
   :root{scroll-behavior:auto}
   *{transition:none!important}
 }
-@media print{
-  .site-head,.controls,.links,.switch,.reset,.rotate,footer,.cite-header>div,.diagram span{display:none}
-  [data-result][hidden],[data-method-view][hidden]{display:block!important;margin-top:26px}
-  .story{padding:22px 0}figure,article,aside{break-inside:avoid}
-}
-
 /* Frame readout in the demo's Compare errors panel. */
 #demo table.chart-key{display:table;width:min(100%,520px);margin:18px auto 0;table-layout:fixed;color:var(--ink);font-size:14px}
 #demo .chart-key :is(th,td){padding:6px 2px;border:none;text-align:center;background:transparent;font-size:inherit;color:inherit;white-space:nowrap;font-weight:500}
@@ -585,11 +579,6 @@ dialog .large{overscroll-behavior:contain}
 @media(prefers-reduced-motion:reduce){
   .border-strip>div::after{transition:none}
 }
-@media print{
-  .border-all,.border-strip>div::after{display:none}
-  .border-strip span{print-color-adjust:exact}
-}
-
 /* Research film and chapter navigation */
 .film-jump{white-space:nowrap;font-size:14px;font-weight:580;color:var(--blue);display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .film-jump svg{width:16px;height:16px}
@@ -642,8 +631,6 @@ dialog .large{overscroll-behavior:contain}
 @media(max-width:630px){.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.film-links{gap:4px 16px}.film-links a{font-size:14px}.chapters button{font-size:14px}#research-film{border-radius:11px}}
 @media(max-width:435px){.film-jump .duration{display:none}.bar{gap:6px}.film-jump{gap:3px}.chapters{column-gap:12px}.chapters button{gap:5px;line-height:1.2}.chapters button span{font-size:11px}}
 @media(max-width:365px){.bar .brand img{display:none}.bar .btn.solid{padding-inline:10px}.chapters button{font-size:13px}}
-@media print{.film-grid,.film-links,#film .section-title>p,.film-script{display:none}#film{padding:15px 0}#film h2{font-size:24px}#film::after{content:"yeezie6.github.io/MetHoR/#film"}}
-
 .visibility-panel{margin:30px auto 0;max-width:940px}
 .visibility-panel summary{font-weight:600;padding-block:10px;color:var(--blue)}
 .visibility-panel p{max-width:720px;margin:10px 0 22px}
@@ -662,3 +649,125 @@ html:not(.page-ready) .wipe img+img{clip-path:inset(0 0 0 31%)}
 #fig-a11:not(.has-plots) .plot-only,.depth-case:not(.has-plot) :is(.depth-axis,.depth-series input,.depth-row svg,.reading){display:none}
 .depth-case:not(.has-plot) .frame-return{color:var(--muted);cursor:default;text-decoration:none}
 .depth-case:not(.has-plot) .depth-row{border-top:1px solid #ffffff30;padding:8px 0;margin:0}
+
+/* A self-contained reading copy, independent of which controls were selected. */
+.print-only{display:none}
+@page{
+  margin:15mm 15mm 16mm;
+  @top-left{content:"MetHoR";color:#164d9e;font:bold 9pt DM,sans-serif}
+  @top-right{content:"Metric Hand Motion Reconstruction from Egocentric Videos";color:#485569;font:8pt DM,sans-serif}
+  @bottom-left{content:"yeezie6.github.io/MetHoR/";color:#485569;font:8pt DM,sans-serif}
+  @bottom-right{content:counter(page) "   /   " counter(pages);color:#485569;font:8pt DM,sans-serif}
+}
+@media print{
+  :root{--blue:#134d9c;--muted:#374558;--line:#ccd5e3;font-size:10.5pt;line-height:1.38}
+  *,*::before,*::after{box-shadow:none!important;animation:none!important;transition:none!important;print-color-adjust:exact}
+  body,body:has(dialog[open]){overflow:visible;letter-spacing:0}
+  .wrap{width:100%;max-width:180mm}
+  .story,#citation{padding:0}
+  #illusion,#results,#fig-a10{clip-path:none;background:white;color:var(--ink);--blue:#134d9c;--muted:#374558}
+  .skip,.site-head,.controls,.switch,.reset,.rotate,.key,.chip,.links,footer,dialog,dialog::backdrop,
+  .diagram span,.cite-header>div,.border-all,.border-strip>div::after,.gallery-tools,.when-ready,.when-static,.plot-only,
+  #player video,#player canvas,#player .video-notice,.clip-files,#demo figcaption,.protocol,.demo-notes summary::after,
+  .film-grid,.film-links,.film-script,#film-error,.wipe input,.wipe span,.bars,.rect,.reading,.depth-row circle,.depth-row line,
+  .depth-series input,.depth-axis output{display:none!important}
+  .print-only{display:block}
+  span.print-only{display:inline}
+  #fig-a11:not(.has-plots) .depth-explain .print-only{display:none}
+  .abstract::details-content,.visibility-panel::details-content,.source-list::details-content{content-visibility:visible!important;display:block!important}
+  summary,.demo-notes summary,#demo .protocol[hidden]+.abstract summary{position:static;transform:none;display:block;font-size:15pt;height:auto;padding:0;color:var(--ink);font-weight:650;list-style:none}
+  #illusion,.box-heading,#method,#results,[data-result=detection]+.qual,#fig-a11,#citation{break-before:page}
+  h2,h3,summary,.section-title,.box-heading,.eyebrow{break-after:avoid}
+  figure,article,aside,pre,table,.image-grid,#box,.depth-grid,#film{break-inside:avoid}
+  .diagram,#player,#box,.source,.border-strip>div,.tablewrap,.wipe{border-radius:4px}
+  figcaption,.caption,.note,.protocol{font-size:9.25pt;line-height:1.37;margin:6pt 0 0;text-align:left}
+  .intro{padding:4mm 0}
+  h1{font-size:21pt;line-height:1.15}
+  .wordmark{background:none;color:#184e9b;-webkit-text-fill-color:#184e9b;font-size:36pt;margin-bottom:6pt}
+  .authors{margin-top:10pt;font-size:10pt;line-height:1.55}
+  .authors span{margin-inline:.27em}
+  .institutions{font-size:10pt;margin-top:4pt}
+  #demo{margin-bottom:0}
+  #player .screens{display:grid!important;grid-template-columns:1fr 1fr;gap:3mm;background:none}
+  #player .screen,#player .demo-still,#player:not([data-preview]) .demo-still{display:block!important}
+  #player .screen img{width:100%;height:100%;object-fit:cover}
+  .print-demo{text-align:center;font-size:9pt;margin:6pt 0 14pt;color:var(--muted)}
+  .demo-notes{padding:0;margin:0;color:var(--ink)}
+  .abstract>div{margin:6pt 0 0;padding:0;background:none;font-size:11pt;line-height:1.43}
+  .abstract p+p{margin-top:7pt}
+  .abstract p .ref{display:none}
+  .print-links{display:flex;justify-content:space-between;gap:4mm;border-top:1px solid var(--line);padding-top:10pt;margin:14pt auto 0;max-width:180mm}
+  .print-links a,.print-film a{font-size:10pt;font-weight:600;color:var(--blue)}
+  .section-title,#results .section-title{display:block;margin:0 0 10pt}
+  .section-title br{display:none}
+  .eyebrow{font-size:10pt;margin:0 0 4pt}
+  h2,#results h2,.qual h3{font-size:20pt}
+  h3{font-size:15pt}
+  .section-title>p,.box-heading p{max-width:none;font-size:10.5pt;line-height:1.35;margin:5pt 0 0}
+  #border-grid{max-width:107mm;margin:auto;--border-gap:2mm}
+  .border-tools{display:block;margin:4pt auto;max-width:107mm}
+  .border-key,.border-strip span{font-size:8.5pt}
+  .border-strip span{left:3px;bottom:3px;padding:1px 5px}
+  .visibility-panel{margin:12pt 0 0}
+  .visibility-panel p{margin:4pt 0 7pt}
+  .visibility-panel .diagram,#method .diagram,.examples .diagram{padding:0}
+  .visibility-panel img{max-width:153mm;margin:auto}
+  .box-heading{display:block;margin:0 0 9pt}
+  #box{grid-template-columns:22% 1fr;gap:5%;padding:2mm 0}
+  #box .hands,#box .print-comparison{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:0}
+  #box .hands img[hidden]{display:block!important}
+  #box .print-comparison p{font-size:8.8pt;line-height:1.6;text-align:center}
+  #box .outside{font-size:8pt}
+  .examples{display:block;margin-top:14pt;padding-top:10pt;border-top:1px solid var(--line)}
+  .examples p,.examples .fine,.pair-stats{font-size:10pt;margin:4pt 0 0}
+  .examples .diagram{max-width:129mm;margin:10pt auto 0}
+  .pair-stats b{font-size:14pt}
+  #method{display:grid;grid-template-columns:minmax(0,1fr) 49mm;gap:12pt 5mm;align-items:start}
+  #method .section-title{grid-column:1/-1;margin-bottom:0}
+  #method figure,#method [data-method-view][hidden]{display:block!important;width:100%;margin:0;grid-column:1}
+  #method [data-method-view=architecture],.steps article:first-child{grid-row:2}
+  #method [data-method-view=califlow],.steps article+article{grid-row:3}
+  #method figcaption{font-size:8.6pt;margin-top:3pt}
+  .steps{display:contents}
+  .steps article{grid-column:2;padding-top:5pt}
+  .steps h3{font-size:13pt}
+  .steps p,.steps p.note{font-size:9.35pt;line-height:1.36;margin-top:4pt}
+  #results article[data-result]{display:block!important;border-radius:0;padding:0;margin:0 0 12pt}
+  #results article[data-result]>h3{font-size:12pt}
+  .score{display:flex;align-items:center;gap:10pt;margin:4pt 0 5pt}
+  .score h3{font-size:20pt;white-space:nowrap;min-width:70pt}
+  .score p{font-size:9.5pt;margin:0;line-height:1.32}
+  .tablewrap{overflow:visible}
+  #results table{width:100%;min-width:0}
+  #results th,#results td{font-size:9pt;line-height:1.24;padding:2.7pt 6pt}
+  [data-result] .caption{padding:0;margin:4pt 0 0;border:none;font-size:8.8pt;line-height:1.35}
+  .qual{margin-top:0}
+  .qual>p:not(.caption,.eyebrow){font-size:10pt;margin:4pt 0 8pt}
+  .image-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9pt}
+  .image-grid figcaption,#fig-a10 .image-grid figcaption{margin:4pt 0 0;color:var(--ink);font-size:9pt;text-align:center}
+  .wipe img+img,html:not(.page-ready) .wipe img+img{position:static;clip-path:none;height:auto;margin-top:3pt}
+  #fig-a10{margin-top:13pt;border-top:1px solid var(--line);padding:12pt 0 0}
+  #fig-a10 .gallery-note{font-size:9.5pt;margin-top:6pt}
+  .depth-explain{margin:0 0 8pt;font-size:10pt}
+  .depth-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12pt}
+  .depth-case figcaption{margin:5pt 0}
+  .depth-case figcaption strong{font-size:10pt}
+  .depth-case .frame-return,.depth-row>div,.depth-axis{font-size:9pt}
+  .depth-row{margin-top:5pt}
+  .depth-row svg{margin-top:3px;height:33pt}
+  #fig-a11 .caption{margin-top:8pt}
+  aside{margin:12pt 0;padding:10pt 0 0;display:block}
+  aside h3{font-size:14pt}
+  aside p{font-size:10pt;margin-top:4pt}
+  #film{border-top:1px solid var(--line);border-bottom:0;padding-top:10pt}
+  #film h2{font-size:15pt}
+  #film .section-title{margin:0 0 4pt}
+  #film .eyebrow{display:none}
+  #film .section-title>p,.print-film{font-size:10pt}
+  .print-film{margin-top:6pt}
+  #citation{max-width:180mm}
+  pre{margin-top:9pt;font-size:9.5pt;line-height:1.45;padding:10pt 12pt;white-space:pre-wrap}
+  .correspondence{margin:9pt 0;font-size:10pt}
+  #credits,.credits.source-list,.credits.source-list p{font-size:9.5pt;line-height:1.42;margin-top:7pt}
+  .source-list summary{padding:0;margin-top:12pt}
+}

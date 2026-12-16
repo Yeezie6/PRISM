@@ -412,6 +412,13 @@
       }
     }));
   });
+  // Browser PDF export turns same-document fragments into internal jumps.
+  // Link to the other public entry point so either URL produces a playable link.
+  if(location.pathname.endsWith('/index.html')){
+    for(const link of document.querySelectorAll('.print-only a[href$="/index.html#film"]')){
+      link.href='https://yeezie6.github.io/MetHoR/#film';
+    }
+  }
   const demo=document.querySelector('#player video');
   const shortLink=document.getElementById('watch-short');
   let shortDialog=null;
