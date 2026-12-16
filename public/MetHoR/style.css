@@ -651,6 +651,47 @@ html:not(.page-ready) .wipe img+img{clip-path:inset(0 0 0 31%)}
 .depth-case:not(.has-plot) .frame-return{color:var(--muted);cursor:default;text-decoration:none}
 .depth-case:not(.has-plot) .depth-row{border-top:1px solid #ffffff30;padding:8px 0;margin:0}
 
+/* In forced colors, keep data marks distinct while labels follow the system palette. */
+@media screen and (forced-colors:active){
+  .site-head{background:Canvas;backdrop-filter:none}
+  .bar .current,.chapters [aria-current=true]{text-decoration:underline;text-underline-offset:.18em}
+  .switch button[aria-pressed=true]{outline-offset:-2px}
+  .switch button:focus-visible{outline:3px solid Highlight;outline-offset:3px}
+  #scene{forced-color-adjust:none;background:#f2f5fa}
+  #scene:focus-visible{outline-color:#144baa}
+  .stage :is(.chip,.rotate,.key){background:Canvas;outline:2px solid Canvas;border-radius:3px}
+  .key span::before,.border-key span::before{forced-color-adjust:none;outline:1px solid CanvasText;outline-offset:1px}
+  #timeline{
+    forced-color-adjust:none;
+    --track:linear-gradient(to right,Highlight var(--value,0%),Canvas var(--value,0%));
+  }
+  #timeline:focus-visible{outline-color:Highlight;outline-offset:-2px}
+  #timeline::-webkit-slider-runnable-track{outline:1px solid CanvasText}
+  #timeline::-moz-range-track{outline:1px solid CanvasText}
+  #timeline::-webkit-slider-thumb{background:CanvasText;border:2px solid Canvas;outline:1px solid CanvasText;box-shadow:none}
+  #timeline::-moz-range-thumb{background:CanvasText;border:2px solid Canvas;outline:1px solid CanvasText;box-shadow:none}
+  #demo{--curve-a:#0048a1;--curve-b:#9f4000;--curve-c:#625078}
+  #errorPlot svg{forced-color-adjust:none}
+  #errorPlot .methor{stroke:var(--curve-a)}
+  #errorPlot .hawor{stroke:var(--curve-b);stroke-dasharray:7 3}
+  #errorPlot .mint{stroke:var(--curve-c);stroke-dasharray:2 3}
+  #errorPlot .guides,.depth-row .hints{stroke:CanvasText;opacity:.3}
+  #cursor,.depth-row line{stroke:CanvasText}
+  .depth-row circle{stroke:Canvas}
+  #demo .chart-key thead th:not(:first-child)::before{
+    forced-color-adjust:none;background:none;border-radius:0;width:1.2em;height:0;vertical-align:middle;
+    border-top:3px solid var(--curve-a);
+  }
+  #demo .chart-key thead th:nth-child(3)::before{border-top:2px dashed var(--curve-b)}
+  #demo .chart-key thead th:nth-child(4)::before{border-top:2px dotted var(--curve-c)}
+  .rect{forced-color-adjust:none;box-shadow:0 0 0 1px #151515,inset 0 0 0 1px #151515}
+  .meter i{forced-color-adjust:none;background:CanvasText}
+  .wipe span,.wipe span::before{forced-color-adjust:none;background:white;color:black;box-shadow:0 0 0 1px #151515}
+}
+@media screen and (forced-colors:active) and (prefers-color-scheme:dark){
+  #demo{--curve-a:#71c7ff;--curve-b:#ffc16b;--curve-c:#ddb4ff}
+}
+
 /* A self-contained reading copy, independent of which controls were selected. */
 .print-only{display:none}
 @page{
