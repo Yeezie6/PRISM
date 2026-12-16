@@ -399,6 +399,16 @@
         setTimeout(()=>URL.revokeObjectURL(file.href),30000);
       });
     }
+    // Keep the demo, results table and playback position when a browser
+    // opens a bundled file instead of downloading another copy.
+    document.querySelector('#citation a[download]').textContent='Open .bib';
+    const fullFile=document.querySelector('.film-links a[download][href$=".mp4"]');
+    fullFile.textContent='Open film · 1080p';
+    fullFile.addEventListener('click',()=>film.pause());
+    for(const link of document.querySelectorAll('#citation a[download],.film-links a[download]')){
+      link.target='_blank';
+      link.rel='noopener';
+    }
   }
   // Keep the native caption menu, language preference and fullscreen controls.
   function captionSpace(){
@@ -520,6 +530,15 @@
     const movie=dialog.querySelector('video'), choice=dialog.querySelector('select');
     const error=dialog.querySelector('.short-error');
     dialog.querySelector('a').href=movie.src=shortLink.href;
+    if(location.protocol==='file:'){
+      const file=dialog.querySelector('a');
+      file.target='_blank';
+      file.rel='noopener';
+      file.title='Open local MP4';
+      file.setAttribute('aria-label','Open the vertical cut in a new tab');
+      file.replaceChildren(shortLink.querySelector('svg').cloneNode(true));
+      file.addEventListener('click',()=>movie.pause());
+    }
     if(location.protocol==='file:' && 'VTTCue' in window){
       localTracks(movie,vertical);
     }
