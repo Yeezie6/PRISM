@@ -59,6 +59,43 @@
     });
     sync(true);
   }
+  // Keep the row labels in view. Never show the tail of a clipped number
+  // as though it were a complete measurement.
+  for(const wrap of all('.tablewrap,.chart-scroll')){
+    const table=wrap.querySelector('table');
+    const heading=table.rows[0].cells[0];
+    const columns=[...table.rows[0].cells].slice(1).map(th=>
+      [...table.rows].map(row=>row.cells[th.cellIndex]));
+    const text=document.createRange();
+    function markEdges(){
+      if(!wrap.classList.contains('scrollable'))return;
+      const box=wrap.getBoundingClientRect();
+      if(!box.width)return;
+      const start=Math.max(box.left,heading.getBoundingClientRect().right);
+      const end=box.left+wrap.clientWidth;
+      const clipped=columns.map(column=>column.some(cell=>{
+        text.selectNodeContents(cell);
+        const rect=text.getBoundingClientRect();
+        return rect.width<=end-start+1&&(rect.left<start-1||rect.right>end+1);
+      }));
+      columns.forEach((column,i)=>column.forEach(cell=>
+        cell.classList.toggle('clipped-value',clipped[i])));
+    }
+    const sizes=new ResizeObserver(()=>requestAnimationFrame(()=>{
+      if(!wrap.clientWidth)return;
+      const scrollable=wrap.scrollWidth>wrap.clientWidth+1;
+      wrap.classList.toggle('scrollable',scrollable);
+      if(scrollable){
+        wrap.tabIndex=0;
+        wrap.style.setProperty('--row-width',heading.getBoundingClientRect().width+'px');
+        markEdges();
+      }else wrap.removeAttribute('tabindex');
+    }));
+    sizes.observe(wrap);
+    sizes.observe(table);
+    sizes.observe(heading);
+    wrap.addEventListener('scroll',markEdges,{passive:true});
+  }
   function choices(key, update) {
     const buttons=all('[data-'+key+']');
     for(const b of buttons)b.onclick=()=>{

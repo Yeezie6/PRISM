@@ -5,6 +5,18 @@
   const player = $('#player'), canvas = $('#scene'), ctx = canvas.getContext('2d');
   const video = player.querySelector('video'), timeline = $('#timeline'), play = $('#toggle');
   const plotInput = $('#errorPlot input'), cursor = $('#cursor');
+  const momentButton=$('#figureTime'), times=momentButton.parentElement;
+  // Keep the event at its true time, even when the user's font settings
+  // require a second line below the axis ticks.
+  function fitTimeLabel(){
+    const mark=momentButton.getBoundingClientRect();
+    if(!mark.width)return;
+    const crowded=[...times.querySelectorAll('span')].some(tick=>{
+      const r=tick.getBoundingClientRect();
+      return r.width>0 && mark.left<r.right+5 && mark.right>r.left-5;
+    });
+    times.classList.toggle('stacked',crowded);
+  }
   const sampleFrame = $('#sampleFrame'), samples = document.querySelectorAll('#frameErrors td');
   const methods = ['MetHoR','HaWoR','MINT'];
   // A failed 3D download should leave the source video playable.
@@ -301,9 +313,10 @@
     const maximum=key==='h2o'?180:45;
     document.querySelectorAll('#errorPlot .ticks span').forEach((el,i)=>el.textContent=maximum*(3-i)/3);
     const moment=key==='h2o'?53:66;
-    $('#figureTime').textContent=key==='h2o'?'Released · 1.8 s':'Split · 2.2 s';
-    $('#figureTime').style.left=moment/99*100+'%';
-    $('#figureTime').dataset.frame=String(moment);
+    momentButton.textContent=key==='h2o'?'Released · 1.8 s':'Split · 2.2 s';
+    momentButton.style.left=moment/99*100+'%';
+    momentButton.dataset.frame=String(moment);
+    requestAnimationFrame(fitTimeLabel);
     const labels=document.querySelectorAll('#demo .chart-key b');
     ['methor','hawor','mint'].forEach((name,i)=>{
       const points=motionData[key].errors[i].map((mm,t)=>[t*8,(158-mm*150/maximum).toFixed(2)].join(','));
@@ -373,8 +386,8 @@
     if(e.isPrimary && e.button===0 && e.pointerType!=='touch')pauseForSeek();
   };
   plotInput.oninput=timeline.oninput=e=>seek(Number(e.currentTarget.value));
-  $('#figureTime').onclick=()=>{
-    seek(Number($('#figureTime').dataset.frame));
+  momentButton.onclick=()=>{
+    seek(Number(momentButton.dataset.frame));
     player.scrollIntoView({block:'center',behavior:motion.matches?'instant':'auto'});
   };
   document.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>choose(b.dataset.clip));
@@ -475,6 +488,8 @@
   resize();
   player.setAttribute('aria-busy','false');
   new ResizeObserver(resize).observe(canvas);
+  const tickSizes=new ResizeObserver(()=>requestAnimationFrame(fitTimeLabel));
+  for(const tick of [times,...times.children])tickSizes.observe(tick);
   if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncPlayback();}).observe(player);
   // The film may fail after the reader has already scrolled back to this demo.
   film.addEventListener('pause',()=>{
