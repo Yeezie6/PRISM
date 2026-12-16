@@ -42,6 +42,45 @@
     const r=dialog.getBoundingClientRect();
     if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)dialog.close();
   };
+  // Display all 300 samples. The same frame drives all four readouts in a column.
+  all('.depth-case').forEach((card,caseIndex)=>{
+    const series=window.wristDepth?.[caseIndex];
+    if(!series)return;
+    const range=card.querySelector('input'), moment=Number(card.dataset.moment);
+    const plot=card.querySelector('.depth-series');
+    const tracks=Array.from(card.querySelectorAll('.depth-row')).map((row,j)=>{
+      const samples=series.cm[j];
+      const y=i=>2*(30+series.base[j]-samples[i]);
+      const path=samples.map((_,i)=>i+' '+y(i).toFixed(3)).join(' ');
+      const svg=row.querySelector('svg');
+      svg.innerHTML='<path class="hints" d="M0 10H300 M0 30H300 M0 50H300 M150 0V60"/>'+
+        '<polyline points="'+path+'"/><line y1="0" y2="60"/><circle r="3.6"/>';
+      const marker=svg.querySelector('circle'),line=svg.querySelector('line');
+      const reading=row.querySelector('.reading');
+      return i=>{
+        line.setAttribute('x1',i);line.setAttribute('x2',i);
+        marker.setAttribute('cx',i);marker.setAttribute('cy',y(i));
+        reading.textContent=samples[i].toFixed(1)+' cm';
+        return row.querySelector('strong').textContent+' '+reading.textContent;
+      };
+    });
+    function inspect(i){
+      const time=(i/30).toFixed(2)+' s';
+      range.value=i;
+      card.querySelector('output').value=time;
+      range.setAttribute('aria-valuetext',time+', '+tracks.map(fn=>fn(i)).join(', '));
+    }
+    function point(e){
+      const box=plot.getBoundingClientRect();
+      inspect(Math.max(0,Math.min(299,Math.round(300*(e.clientX-box.left)/box.width))));
+    }
+    range.oninput=()=>inspect(range.valueAsNumber);
+    range.onpointermove=e=>{if(e.pointerType==='mouse')point(e)};
+    range.onpointerleave=e=>{if(e.pointerType==='mouse'&&!range.matches(':focus-visible'))inspect(moment)};
+    range.onkeydown=e=>{if(e.key==='Escape')inspect(moment)};
+    card.querySelector('.frame-return').onclick=()=>inspect(moment);
+    inspect(moment);
+  });
   let timer;
   $('#copy').onclick=async()=>{
     const code=$('code'),label=$('#copy span');

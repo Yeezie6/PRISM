@@ -188,6 +188,37 @@ th:first-child{text-align:left}
 thead th{font-size:14px;color:#535e72;background:var(--paper);white-space:nowrap}
 tbody tr:last-child>*{color:#164bd4;background:#eff4ff;font-weight:710;border-bottom:0}
 .qual{margin-top:62px}
+#fig-a10,#fig-a11{scroll-margin-top:90px}
+.depth-explain{max-width:850px;color:var(--muted);font-size:15px;line-height:1.55;margin:-8px 0 24px}
+.depth-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.depth-case{min-width:0;font-variant-numeric:tabular-nums;line-height:1.35}
+.depth-case .diagram{display:block}
+.depth-case figcaption{margin:13px 0 12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.depth-case figcaption strong{font-size:17px}
+.frame-return{color:var(--blue);font-size:13px;line-height:1.6;font-weight:580}
+.frame-return:hover{text-decoration:underline}
+.depth-series{position:relative}
+.depth-row{color:#155fba;margin-top:13px}
+.depth-row:nth-child(2){color:#ac4c00}
+.depth-row:nth-child(3){color:#586780}
+.depth-row:nth-child(4){color:#8257a6}
+.depth-row>div,.depth-axis{display:flex;align-items:baseline;justify-content:space-between;font-size:14px}
+.depth-row strong,.depth-row b{font-weight:670}
+.depth-row:first-child b{color:inherit}
+.depth-row svg{height:60px;width:100%;display:block;margin-top:5px;overflow:visible}
+.depth-row svg>*{vector-effect:non-scaling-stroke}
+.depth-row polyline{stroke-width:1.55}
+.depth-row:first-child polyline{stroke-width:2.25}
+.depth-row .hints{stroke:#dfe5f0;stroke-width:.8}
+.depth-row line{stroke-width:1;stroke-dasharray:2 3;stroke:#8e9bb1}
+.depth-row circle{fill:currentColor;stroke:#fff;stroke-width:1}
+.reading,.depth-axis{font-size:12px;color:var(--muted)}
+.depth-axis{margin-top:4px}
+.depth-axis output{color:var(--ink);font-weight:650}
+.depth-series input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:crosshair;touch-action:pan-y}
+.depth-series:focus-within{outline:2px solid var(--blue);outline-offset:5px;border-radius:3px}
+@media(max-width:850px){.depth-grid{gap:18px}.depth-row>div{font-size:13px}.depth-case figcaption strong{font-size:16px}}
+@media(max-width:740px){.depth-grid{grid-template-columns:1fr;max-width:470px;margin:auto;gap:32px}.depth-row{margin-top:9px}.depth-explain{font-size:14px}.depth-case figcaption{margin:10px 0}.depth-row>div{font-size:14px}}
 .qual>p:not(.caption){max-width:770px;margin:8px 0 22px}
 .image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 14px}
 .image-grid figure{line-height:0}
