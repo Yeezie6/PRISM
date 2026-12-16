@@ -20,7 +20,10 @@
   <meta name="citation_author" content="Zhijie Deng">
   <meta name="citation_author" content="Yao Mu">
   <meta name="citation_publication_date" content="2026">
+  <meta name="citation_language" content="en">
+  <meta name="citation_abstract_html_url" content="https://yeezie6.github.io/MetHoR/">
   <link rel="canonical" href="https://yeezie6.github.io/MetHoR/">
+  <link rel="alternate" type="application/pdf" href="https://yeezie6.github.io/MetHoR/assets/MetHoR.pdf?v=7c1ebf8c" title="MetHoR preprint (PDF)">
   <meta name="citation_pdf_url" content="https://yeezie6.github.io/MetHoR/assets/MetHoR.pdf?v=7c1ebf8c">
   <meta property="og:url" content="https://yeezie6.github.io/MetHoR/">
   <meta property="og:title" content="MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos">
@@ -31,6 +34,10 @@
   <meta property="og:image:height" content="810">
   <meta property="og:image:alt" content="A first-person view of hands separating a toy pear, alongside their reconstructed 3D poses.">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos">
+  <meta name="twitter:description" content="One egocentric video. Two hands moving in a shared 3D world. Explore interactive reconstructions from H2O and OakInk2.">
+  <meta name="twitter:image" content="https://yeezie6.github.io/MetHoR/assets/film-cover.jpg">
+  <meta name="twitter:image:alt" content="A first-person view of hands separating a toy pear, alongside their reconstructed 3D poses.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=17d">
   <link rel="preload" as="image" href="assets/h2o-3d.webp">
@@ -148,7 +155,7 @@
       <summary>Abstract</summary>
       <div>
         <p>When fingers cross the image border, the visible part of the hand shrinks. A model that uses the size of the crop to estimate distance may place the wrist farther away, even when the hand has not moved. We call this the <b>Box Illusion</b>.</p>
-        <p><b>TwinBox</b> pairs two crops of a naturally truncated hand with one complete 3D target. We estimate camera motion and lift both hands into the same metric world frame. <b>CaliFlow</b>, a conditional rectified-flow model, learns to refine observed poses and fill gaps from trajectories with errors and dropouts that increase as less of the hand is visible.</p>
+        <p>During training, <b>TwinBox</b> pairs two crops of a naturally truncated hand with one complete 3D target. At test time, the hand model uses a single crop. We estimate camera motion and lift both hands into the same metric world frame. <b>CaliFlow</b>, a conditional rectified-flow model, learns to refine observed poses and fill gaps from trajectories with errors and dropouts that increase as less of the hand is visible.</p>
         <p>On unseen truncated hands, changing the box shifts mean range bias by up to <b>53.5 percentage points</b> for existing regressors and at most <b>4.0 points</b> for MetHoR. With ground-truth boxes, MetHoR achieves the lowest wrist translation error on five benchmarks. On unseen H2O, right-hand world-space joint error falls from 37.4 mm with HaWoR to 15.7 mm with MetHoR on ground-truth tracks. End to end on HOT3D, MetHoR leads in hand-presence accuracy, penalized joint error and one-second action error. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c" target="_blank" rel="noopener">Read the paper ↗</a></p>
       </div>
     </details>
@@ -195,7 +202,7 @@
           </div>
         </div>
       </div>
-      <figcaption><b>The purple lines mark synthetic borders.</b> We hid the faded regions from the hand network and used dataset annotations to set the boxes in these four examples. Toggle the view to reveal the complete predictions. These selected examples illustrate reconstruction with supplied boxes. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=2" target="_blank" rel="noopener">Fig. 1</a> · <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=23" target="_blank" rel="noopener">Selection and sources</a></figcaption>
+      <figcaption><b>The purple lines mark synthetic borders.</b> We hid the faded regions from the hand network and used dataset annotations to set the boxes in these four examples. Switch views to see which parts of each hand the model reconstructs beyond the border. These selected examples illustrate reconstruction with supplied boxes. <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=2" target="_blank" rel="noopener">Fig. 1</a> · <a class="ref" href="assets/MetHoR.pdf?v=7c1ebf8c#page=23" target="_blank" rel="noopener">Selection and sources</a></figcaption>
     </figure>
     <details class="visibility-panel">
       <summary>How much does the field of view matter?</summary>
@@ -467,7 +474,7 @@
   <section id="citation" class="wrap story">
     <div class="cite-header">
       <h2>Citation</h2>
-      <div><a href="MetHoR.bib?v=8" download>Download .bib</a><button class="btn" id="copy"><svg><use href="#copyIcon"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
+      <div><a href="MetHoR.bib?v=49b28e4f" download>Download .bib</a><button class="btn" id="copy"><svg><use href="#copyIcon"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
     </div>
     <pre><code>@misc{wang2026methor,
   title  = {{MetHoR}: Metric Hand Motion Reconstruction from Egocentric Videos},
@@ -476,7 +483,8 @@
             Zheng, Zhisheng and Wang, Haonan and Yang, Xiaokang and
             Deng, Zhijie and Mu, Yao},
   year   = {2026},
-  note   = {Preprint}
+  note   = {Preprint},
+  url    = {https://yeezie6.github.io/MetHoR/}
 }</code></pre>
     <p class="correspondence">Correspondence &nbsp; <a href="mailto:muyao@sjtu.edu.cn">muyao@sjtu.edu.cn</a> &nbsp; <a href="mailto:zhijied@sjtu.edu.cn">zhijied@sjtu.edu.cn</a></p>
     <p class="credits" id="credits">Demo visualizations use excerpts with projected wrist tracks from <a href="https://h2odataset.ethz.ch/">H2O</a> (Kwon et al., ICCV 2021, ETH Zurich) and <a href="https://oakink.net/v2/">OakInk2</a> (Zhan et al., CVPR 2024). The <a href="https://huggingface.co/datasets/kelvin34501/OakInk-v2" aria-label="OakInk2 dataset on Hugging Face">OakInk2</a> excerpt and its annotated adaptation are licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Surface visualizations use <a href="https://mano.is.tue.mpg.de/">MANO</a> (Romero et al., 2017).</p>
