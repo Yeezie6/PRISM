@@ -28,15 +28,36 @@
     input.oninput();
   });
   const dialog=$('dialog'),large=$('.large img');
-  all('[data-figure]').forEach(button=>button.onclick=()=>{
-    const photo=button.querySelector('img');
+  const changeSurface=$('.change-surface');
+  const galleryPhotos=all('#fig-a10 .diagram img');
+  function setSurface(photo,style){
+    photo.src=photo.dataset[style];
+    photo.alt=photo.dataset.scene+(style==='mesh'?' with projected hand meshes':' with projected mesh outlines');
+  }
+  galleryPhotos.forEach(photo=>{
+    photo.dataset.mesh=photo.src;
+    photo.dataset.scene=photo.alt;
+  });
+  choices('surface',style=>galleryPhotos.forEach(photo=>setSurface(photo,style)));
+  function showPhoto(photo){
     large.src=photo.src;large.alt=photo.alt;
-    large.classList.remove('zoom');
     $('.dialog-head a').href=photo.src;
+    changeSurface.hidden=!photo.dataset.outline;
+    if(changeSurface.hidden)return;
+    const next=photo.getAttribute('src')===photo.dataset.outline?'mesh':'outline';
+    changeSurface.textContent=next==='mesh'?'Show meshes':'Show outlines';
+    changeSurface.onclick=()=>{
+      $('[data-surface="'+next+'"]').click();
+      showPhoto(photo);
+    };
+  }
+  all('[data-figure]').forEach(button=>button.onclick=()=>{
+    showPhoto(button.querySelector('img'));
+    large.classList.remove('zoom');
     dialog.showModal();
   });
   large.onclick=()=>large.classList.toggle('zoom');
-  $('dialog button').onclick=()=>dialog.close();
+  $('dialog [aria-label="Close"]').onclick=()=>dialog.close();
   dialog.onclick=e=>{
     if(e.target!==dialog)return;
     const r=dialog.getBoundingClientRect();

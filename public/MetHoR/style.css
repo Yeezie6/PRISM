@@ -189,6 +189,11 @@ thead th{font-size:14px;color:#535e72;background:var(--paper);white-space:nowrap
 tbody tr:last-child>*{color:#164bd4;background:#eff4ff;font-weight:710;border-bottom:0}
 .qual{margin-top:62px}
 #fig-a10,#fig-a11{scroll-margin-top:90px}
+.gallery-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 18px}
+.gallery-tools .key{position:static;font-size:14px;gap:16px}
+#fig-a10 .diagram{aspect-ratio:16/9;display:block}
+#fig-a10 .diagram img{height:100%;object-fit:cover}
+@media(max-width:530px){.gallery-tools .key{font-size:12px;gap:10px}.gallery-tools{margin-bottom:12px}}
 .depth-explain{max-width:850px;color:var(--muted);font-size:15px;line-height:1.55;margin:-8px 0 24px}
 .depth-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .depth-case{min-width:0;font-variant-numeric:tabular-nums;line-height:1.35}
@@ -220,6 +225,7 @@ tbody tr:last-child>*{color:#164bd4;background:#eff4ff;font-weight:710;border-bo
 @media(max-width:850px){.depth-grid{gap:18px}.depth-row>div{font-size:13px}.depth-case figcaption strong{font-size:16px}}
 @media(max-width:740px){.depth-grid{grid-template-columns:1fr;max-width:470px;margin:auto;gap:32px}.depth-row{margin-top:9px}.depth-explain{font-size:14px}.depth-case figcaption{margin:10px 0}.depth-row>div{font-size:14px}}
 .qual>p:not(.caption){max-width:770px;margin:8px 0 22px}
+#fig-a10 .gallery-note{margin:16px auto 0;text-align:center;color:var(--muted);font-size:14px}
 .image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 14px}
 .image-grid figure{line-height:0}
 .image-grid figcaption{font-size:14px;margin-top:8px;font-weight:550}
@@ -249,6 +255,8 @@ dialog{position:fixed;max-width:96vw;max-height:94dvh;overflow:hidden;width:max-
 dialog::backdrop{background:rgba(10,15,29,.78)}
 .dialog-head{height:52px;gap:24px;color:#39415b;font-size:14px}
 .dialog-head button{height:38px;width:38px}
+.dialog-head .change-surface{width:auto;font-weight:600;color:var(--blue);margin-left:auto}
+@media(max-width:420px){.dialog-head{gap:10px;font-size:12px}}
 .large{overflow:auto;max-width:90vw;max-height:calc(94dvh - 70px)}
 .large img{width:auto;max-width:100%;max-height:calc(94dvh - 74px);cursor:zoom-in}
 .large img.zoom{max-height:none;max-width:none;cursor:zoom-out}
