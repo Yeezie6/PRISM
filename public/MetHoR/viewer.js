@@ -476,5 +476,9 @@
   player.setAttribute('aria-busy','false');
   new ResizeObserver(resize).observe(canvas);
   if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncPlayback();}).observe(player);
+  // The film may fail after the reader has already scrolled back to this demo.
+  film.addEventListener('pause',()=>{
+    if(film.error||film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)syncPlayback();
+  });
   document.addEventListener('visibilitychange',syncPlayback);
 })();

@@ -39,13 +39,13 @@
   <meta name="twitter:image" content="https://yeezie6.github.io/MetHoR/assets/film-cover.jpg">
   <meta name="twitter:image:alt" content="A first-person view of hands separating a toy pear, alongside their reconstructed 3D poses.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=17g">
+  <link rel="stylesheet" href="style.css?v=17h">
   <link rel="preload" as="image" href="assets/h2o-3d.webp">
   <link rel="preload" as="image" href="assets/h2o.jpg">
   <script defer src="assets/depth.js"></script>
-  <script defer src="page.js?v=17g"></script>
+  <script defer src="page.js?v=17h"></script>
   <script defer fetchpriority="high" src="assets/motion-data.js?v=2"></script>
-  <script defer fetchpriority="high" src="viewer.js?v=17f"></script>
+  <script defer fetchpriority="high" src="viewer.js?v=17h"></script>
 </head>
 <body id="top">
 <a class="skip" href="#demo">Skip to the interactive demo</a>
@@ -475,6 +475,7 @@
       </div>
     </div>
     <p class="caption" id="film-error" role="status" hidden>The film couldn’t load. Check your connection, then select Film or a chapter to retry.</p>
+    <p id="film-loading" role="status" aria-atomic="true"></p>
     <div class="film-links">
       <a href="assets/MetHoR-60s.mp4" download>Download film · 1080p</a>
       <a href="assets/MetHoR-15s.mp4" id="watch-short">Watch the 15-second vertical cut <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>

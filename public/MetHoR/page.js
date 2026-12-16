@@ -348,15 +348,46 @@
   }
   const chapters=[...document.querySelectorAll('.chapters [data-seek]')];
   const failure=document.getElementById('film-error');
+  const loading=document.getElementById('film-loading');
+  let pending=null, waitTimer=null;
+  const position=()=>pending??film.currentTime;
+  function showWait(){
+    const t=Math.floor(position());
+    const message='Loading film at '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'…';
+    if(loading.textContent!==message)loading.textContent=message;
+  }
+  function feedback(){
+    if(film.paused||film.ended||!failure.hidden||(!film.seeking&&film.readyState>=HTMLMediaElement.HAVE_FUTURE_DATA)){
+      clearTimeout(waitTimer);
+      waitTimer=null;
+      if(loading.textContent)loading.textContent='';
+    }else if(waitTimer===null){
+      // Avoid flashing or announcing ordinary short seeks.
+      waitTimer=setTimeout(showWait,500);
+    }else if(loading.textContent)showWait();
+  }
   // A failed <source> can leave video.error null even when no playable source remains.
   film.addEventListener('error',event=>{
-    if(event.target===film || event.target.tagName==='SOURCE')failure.hidden=false;
+    if(event.target===film || event.target.tagName==='SOURCE'){
+      failure.hidden=false;
+      // A failed source may still report playback and block the hands demo.
+      if(film.error||film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)film.pause();
+      feedback();
+    }
   },true);
-  film.addEventListener('playing',()=>{failure.hidden=true});
-  const play=()=>{
-    if(film.error || film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)film.load();
+  function play(target=null){
+    // A midstream error can leave metadata available. load() resets the position.
+    if(film.error||film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE||!failure.hidden){
+      pending=target??position();
+      failure.hidden=true;
+      film.load();
+    }else if(target!==null){
+      if(film.readyState===HTMLMediaElement.HAVE_NOTHING)pending=target;
+      else {pending=null;film.currentTime=target;}
+    }
     film.play().catch(()=>{film.controls=true});
-  };
+    update();
+  }
   function frameFilm(){
     const box=film.getBoundingClientRect();
     if(box.top<58 || box.bottom>innerHeight-3)
@@ -369,25 +400,27 @@
     });
   });
   function update(){
+    const t=position();
     let active=chapters[0];
-    for(const chapter of chapters)if(+chapter.dataset.seek<=film.currentTime+.015)active=chapter;
+    for(const chapter of chapters)if(+chapter.dataset.seek<=t+.015)active=chapter;
     for(const chapter of chapters){
       if(chapter===active)chapter.setAttribute('aria-current','true');
       else chapter.removeAttribute('aria-current');
     }
+    feedback();
   }
-  let pending=null;
   film.addEventListener('loadedmetadata',()=>{
-    if(pending!==null)film.currentTime=pending;
+    failure.hidden=true;
+    if(pending!==null&&film.currentTime!==pending)film.currentTime=pending;
     pending=null;
+    update();
   });
   for(const chapter of chapters)chapter.addEventListener('click',()=>{
-    const t=Number(chapter.dataset.seek);
-    if(film.readyState===0)pending=t;
-    else film.currentTime=t;
-    frameFilm();play();update();
+    frameFilm();
+    play(Number(chapter.dataset.seek));
   });
-  film.addEventListener('timeupdate',update);
+  for(const event of ['timeupdate','seeking','seeked'])film.addEventListener(event,update);
+  for(const event of ['play','pause','waiting','canplay','playing','ended'])film.addEventListener(event,feedback);
   document.querySelector('.film-jump').addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
     e.preventDefault();
@@ -458,7 +491,7 @@
       if(!dialog.open){movie.pause();return;}
       demo.pause();film.pause();
     };
-    movie.onplaying=()=>{error.hidden=true;};
+    movie.onloadedmetadata=movie.onplaying=()=>{error.hidden=true;};
     error.querySelector('button').onclick=()=>{
       error.hidden=true;movie.load();movie.play().catch(()=>{});
       movie.focus({preventScroll:true});
@@ -476,7 +509,10 @@
       shortDialog.showModal();
       e.preventDefault();
       demo.pause();film.pause();
-      if(movie.error)movie.load();
+      if(movie.error){
+        shortDialog.querySelector('.short-error').hidden=true;
+        movie.load();
+      }
       else if(movie.readyState)movie.currentTime=0;
       movie.play().catch(()=>{});
     });
