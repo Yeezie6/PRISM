@@ -360,6 +360,7 @@
   function toggle(){
     wantsPlay=video.paused;
     // Only an explicit playback request can take over from the research film.
+    if(wantsPlay&&!visible)player.scrollIntoView({block:'center',behavior:'instant'});
     if(wantsPlay)film.pause();
     if(video.error)video.load();
     syncPlayback();
@@ -490,7 +491,10 @@
   new ResizeObserver(resize).observe(canvas);
   const tickSizes=new ResizeObserver(()=>requestAnimationFrame(fitTimeLabel));
   for(const tick of [times,...times.children])tickSizes.observe(tick);
-  if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncPlayback();}).observe(player);
+  if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting&&entry.intersectionRatio>=.25;
+    syncPlayback();
+  },{rootMargin:'-58px 0px 0px',threshold:[0,.25]}).observe(player.querySelector('.screens'));
   // The film may fail after the reader has already scrolled back to this demo.
   film.addEventListener('pause',()=>{
     if(film.error||film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)syncPlayback();

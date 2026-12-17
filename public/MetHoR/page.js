@@ -318,7 +318,7 @@
     nav(false);
     menu.focus({preventScroll:true});
   });
-  matchMedia('(max-width:800px)').addEventListener('change',()=>nav(false));
+  matchMedia('(max-width:940px)').addEventListener('change',()=>nav(false));
   bar.addEventListener('focusout',e=>{if(!bar.contains(e.relatedTarget))nav(false)});
   document.addEventListener('click',e=>{if(!menu.contains(e.target))nav(false);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){nav(false);menu.focus()}});
