@@ -1572,3 +1572,16 @@ html:not(.page-ready) .wipe img+img{clip-path:inset(0 0 0 31%)}
   #overlays .switch [aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}
   #ov-seek{appearance:auto}
 }
+
+/* Keep each name readable. Use the paper line breaks once all six fit. */
+@media screen and (min-width:560px) and (max-width:1120px){
+  .intro .authors .author-break{display:inline}
+  .intro .authors{max-width:900px;font-size:clamp(12px,2.1vw,15px)}
+  .intro .authors span{margin-inline:.25em}
+}
+/* Seven choices, with the existing horizontal clip strip on smaller screens. */
+@media screen and (min-width: 921px){
+  #motion-clips .motion-choice{min-height:52px;padding:5px 10px;grid-template-columns:clamp(67px,6vw,88px) minmax(0,1fr) auto}
+  #motion-clips .mc-list{gap:4px}
+  #motion-clips .motion-choice img{max-height:49px}
+}
