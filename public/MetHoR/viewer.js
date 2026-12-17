@@ -322,7 +322,13 @@
   const film=$('#research-film');
   const previewUsed=!video.paused || video.played.length>0 || video.currentTime>0 || video.seeking;
   let wantsPlay=previewUsed?!video.paused:!motion.matches;
-  let visible=!window.IntersectionObserver || !video.paused, callback=null;
+  let callback=null;
+  function inView(){
+    const r=screens.getBoundingClientRect();
+    const top=$('.site-head')?.getBoundingClientRect().bottom || 0;
+    return document.fullscreenElement===player ||
+      (r.width>0 && Math.min(r.bottom,innerHeight)-Math.max(r.top,top)>=.25*Math.min(r.height,innerHeight-top));
+  }
   const frameAt=time=>Math.min(length-1,Math.max(0,Math.floor(time*fps+.0001)));
   let canReadFrame=typeof VideoFrame==='function';
   function displayedFrame(){
@@ -468,14 +474,14 @@
   }
   function syncPlayback() {
     const filmActive=!film.paused || $('#short-film[open]');
-    if(wantsPlay && visible && !document.hidden && !filmActive)video.play().catch(control);
+    if(wantsPlay && inView() && !document.hidden && !filmActive)video.play().catch(control);
     else video.pause();
     control();
   }
   function toggle(){
     wantsPlay=video.paused;
     // Only an explicit playback request can take over from the research film.
-    if(wantsPlay&&!visible)player.scrollIntoView({block:'center',behavior:'instant'});
+    if(wantsPlay&&!inView())player.scrollIntoView({block:'center',behavior:'instant'});
     if(wantsPlay)film.pause();
     if(video.error)video.load();
     syncPlayback();
@@ -609,10 +615,8 @@
   canvases.forEach(c=>viewSizes.observe(c));
   const tickSizes=new ResizeObserver(()=>requestAnimationFrame(fitTimeLabel));
   for(const tick of [times,...times.children])tickSizes.observe(tick);
-  if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting&&entry.intersectionRatio>=.25;
-    syncPlayback();
-  },{rootMargin:'-58px 0px 0px',threshold:[0,.25]}).observe(player.querySelector('.screens'));
+  if(window.IntersectionObserver)new IntersectionObserver(syncPlayback,
+    {rootMargin:'-58px 0px 0px',threshold:[0,.25,.5,1]}).observe(screens);
   // The film may fail after the reader has already scrolled back to this demo.
   film.addEventListener('pause',()=>{
     if(film.error||film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)syncPlayback();

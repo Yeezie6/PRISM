@@ -15,7 +15,7 @@
   const fps = 30;
   const others = () => [...document.querySelectorAll('video')].filter(v => v !== video && !v.paused && !v.ended);
   const fullscreen = () => document.fullscreenElement === player || video.webkitDisplayingFullscreen;
-  let scene = 0, baseline = 0, pendingFrame = null, anim = 0, wait = 0, visible = false;
+  let scene = 0, baseline = 0, pendingFrame = null, anim = 0, wait = 0;
   let wanted = !video.paused || (!reduced.matches && !navigator.connection?.saveData && !video.played.length);
   function label(button, text) {
     button.title = text;
@@ -63,8 +63,13 @@
     get('.ov-wait').hidden = true;
     if (!video.paused && video.readyState < 3) wait = setTimeout(() => { get('.ov-wait').hidden = false; }, 600);
   }
+  function inView() {
+    const r = picture.getBoundingClientRect();
+    const top = document.querySelector('.site-head')?.getBoundingClientRect().bottom || 0;
+    return r.width > 0 && Math.min(r.bottom,innerHeight) - Math.max(r.top,top) >= .4 * Math.min(r.height,innerHeight-top);
+  }
   function refresh(explicit = false) {
-    if (document.hidden || !wanted || (!visible && !fullscreen() && !explicit) || document.querySelector('dialog[open]')) {
+    if (document.hidden || !wanted || (!fullscreen() && !explicit && !inView()) || document.querySelector('dialog[open]')) {
       if (!video.paused) video.pause();
       return;
     }
@@ -167,10 +172,10 @@
     if (reduced.matches) { wanted = false; video.pause(); }
   });
   narrow.addEventListener('change', layout);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= .4;
-    refresh();
-  }, {threshold:[0,.4], rootMargin:'-58px 0px 0px'}).observe(picture);
+  // An anchor jump can cross multiple thresholds before the callback runs.
+  // Use current geometry for playback and for pauses from neighboring videos.
+  new IntersectionObserver(() => refresh(), {threshold:[0,.25,.4,.75,1], rootMargin:'-58px 0px 0px'}).observe(picture);
+  window.addEventListener('scrollend', () => refresh());
   poster.onload = renderPair;
   video.controls = false;
   video.muted = true;

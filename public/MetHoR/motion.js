@@ -172,6 +172,7 @@
   if (!root || root.hasAttribute('data-mc-ready')) return;
   const get = selector => root.querySelector(selector);
   const list = get('.mc-list'), links = [...root.querySelectorAll('.motion-choice')];
+  const comparison = document.querySelector('#overlays .ov-picture');
   const player = get('.mc-player'), video = get('#motion-player');
   const toggle = get('.mc-toggle'), seek = get('.mc-seek'), full = get('.mc-full');
   const elapsed = get('.mc-clock span'), duration = get('.mc-clock span:last-child');
@@ -261,6 +262,13 @@
     if (!wanted || failed || scrubbing || !eligible()) {
       if (!video.paused || requested) suspend();
       return;
+    }
+    // A phone can show both players at once. Give the comparison above
+    // the first chance to play, while honoring explicit clip controls.
+    if (comparison && !deliberate && video.paused && !isFull()) {
+      const r = comparison.getBoundingClientRect();
+      const top = document.querySelector('.site-head')?.getBoundingClientRect().bottom || 0;
+      if (r.bottom - top >= .4 * r.height && r.top < innerHeight) return;
     }
     const playing = others();
     if (playing.length && !deliberate) return;
@@ -437,6 +445,7 @@
       inView = measure(); updatePlayback();
     }, {threshold:[0,.15,.3,.4,.5,.75,1], rootMargin:'-52px 0px 0px'});
     observer.observe(player);
+    if (comparison) observer.observe(comparison);
   } else {
     window.addEventListener('scroll', () => { inView = measure(); updatePlayback(); }, {passive:true});
   }
