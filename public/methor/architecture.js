@@ -92,7 +92,7 @@
   }
   function animate(t){
     for(const {path,len,dots,key} of [...flows,...bridges]){
-      const u=t*4/(13+len*.11);
+      const u=t*1.8/(13+len*.11);
       dots.forEach((dot,i)=>{
         const k=(u+i/dots.length)%1, pt=path.getPointAtLength(k*len);
         dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
@@ -100,7 +100,7 @@
       });
     }
     for(const [el,i,key] of tokens){
-      const phase=i-t/14;
+      const phase=i-t/24;
       const pulse=(1+Math.cos(phase*2*Math.PI))*.5;
       const strong=(key==='gold'&&data.obs[frame]===null)||(key==='green'&&frame<48);
       el.setAttribute('opacity',.34+.46*pulse+(strong ? .18 : 0));
@@ -173,12 +173,12 @@
   let requested=!reduced.matches&&!navigator.connection?.saveData, inView=false;
   let loaded=false, pending=null, tick=0, waiting=false, failed=false;
   video.muted=true;video.playsInline=true;video.loop=true;video.preload='none';
-  video.defaultPlaybackRate=.6;
+  video.defaultPlaybackRate=.45;
   function load(){
     if(loaded)return;
     video.preload='auto';
     video.src='assets/arch-sequence.mp4';
-    video.playbackRate=.6;
+    video.playbackRate=video.defaultPlaybackRate;
     loaded=true;
   }
   function icon(){
@@ -342,7 +342,7 @@
     let frame = 0, previous = null, elapsed = 0;
     function tick(now) {
       frame = 0;
-      if (previous != null) elapsed += Math.min(85,now-previous)/1000;
+      if (previous != null) elapsed += .75 * Math.min(85,now-previous)/1000;
       previous = now;
       draw(elapsed);
       if (elapsed >= duration) running = false;

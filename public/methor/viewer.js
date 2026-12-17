@@ -608,10 +608,10 @@
   video.controls=false;
   player.removeAttribute('data-preview');
   $('#demo .protocol').hidden=false;
-  $('#demo-caption').innerHTML='<strong>Drag to rotate the 3D views together.</strong> Pink shows the left hand and blue the right. The numbers show the mean 3D joint error across both hands in the current frame. Lower is better.';
+  $('#demo-caption').innerHTML='<strong>Drag to rotate.</strong> Pink marks the left hand, blue the right. Errors average both hands in this frame.';
   resize();
   player.setAttribute('aria-busy','false');
-  const viewSizes=new ResizeObserver(()=>resize());
+  const viewSizes=new ResizeObserver(()=>resize(true));
   canvases.forEach(c=>viewSizes.observe(c));
   const tickSizes=new ResizeObserver(()=>requestAnimationFrame(fitTimeLabel));
   for(const tick of [times,...times.children])tickSizes.observe(tick);

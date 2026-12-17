@@ -127,8 +127,8 @@
   .ar-head strong{letter-spacing:0}
 }
 @media (prefers-reduced-motion:no-preference){
-  .ar-decoder,.ar-transformer,.ar-sum{transition:fill .25s,stroke .25s,stroke-width .25s}
-  .ar-picture::after{transition:box-shadow .25s}
+  .ar-decoder,.ar-transformer,.ar-sum{transition:fill .4s,stroke .4s,stroke-width .4s}
+  .ar-picture::after{transition:box-shadow .4s}
 }
 @media print{#architecture-motion{display:none!important}}
 @media (forced-colors:active){.ar-time{appearance:auto}.ar-steps button[aria-pressed=true]{outline:2px solid Highlight}}

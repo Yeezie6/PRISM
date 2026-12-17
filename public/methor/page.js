@@ -329,7 +329,6 @@
   document.addEventListener('click',e=>{if(!menu.contains(e.target))nav(false);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bar.classList.contains('open')){nav(false);menu.focus()}});
   const anchors=all('.bar nav a[href^="#"]').filter(a=>document.getElementById(a.hash.slice(1)));
-  anchors.splice(anchors.findIndex(a=>a.hash==='#citation'),0,$('.film-jump'));
   const targets=anchors.map(a=>document.getElementById(a.hash.slice(1)));
   const highlight=()=>{
     let i=targets.length-1;
@@ -406,7 +405,7 @@ for (const group of all('[data-views]')) {
   }
 })();
 
-// Film chapters do not control the interactive demonstration.
+// Keep captions available on the website and in the offline copy.
 (() => {
   const film=document.getElementById('research-film');
   // Some browsers treat file: URLs as distinct origins and block local subtitle files.
@@ -478,13 +477,11 @@ for (const group of all('[data-views]')) {
   film.addEventListener('webkitendfullscreen',captionSpace);
   film.addEventListener('webkitbeginfullscreen',captionSpace);
   captionSpace();
-  const chapters=[...document.querySelectorAll('.chapters [data-seek]')];
   const failure=document.getElementById('film-error');
   const loading=document.getElementById('film-loading');
-  let pending=null, waitTimer=null;
-  const position=()=>pending??film.currentTime;
+  let waitTimer=null;
   function showWait(){
-    const t=Math.floor(position());
+    const t=Math.floor(film.currentTime);
     const message='Loading film at '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'…';
     if(loading.textContent!==message)loading.textContent=message;
   }
@@ -507,19 +504,6 @@ for (const group of all('[data-views]')) {
       feedback();
     }
   },true);
-  function play(target=null){
-    // A midstream error can leave metadata available. load() resets the position.
-    if(film.error||film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE||!failure.hidden){
-      pending=target??position();
-      failure.hidden=true;
-      film.load();
-    }else if(target!==null){
-      if(film.readyState===HTMLMediaElement.HAVE_NOTHING)pending=target;
-      else {pending=null;film.currentTime=target;}
-    }
-    film.play().catch(()=>{film.controls=true});
-    update();
-  }
   function frameFilm(){
     const box=film.getBoundingClientRect();
     if(box.top<58 || box.bottom>innerHeight-3)
@@ -531,40 +515,10 @@ for (const group of all('[data-views]')) {
       if(document.activeElement===film&&!document.fullscreenElement)frameFilm();
     });
   });
-  function update(){
-    const t=position();
-    let active=chapters[0];
-    for(const chapter of chapters)if(+chapter.dataset.seek<=t+.015)active=chapter;
-    for(const chapter of chapters){
-      if(chapter===active)chapter.setAttribute('aria-current','true');
-      else chapter.removeAttribute('aria-current');
-    }
-    feedback();
-  }
-  film.addEventListener('loadedmetadata',()=>{
-    failure.hidden=true;
-    if(pending!==null&&film.currentTime!==pending)film.currentTime=pending;
-    pending=null;
-    update();
-  });
-  for(const chapter of chapters)chapter.addEventListener('click',()=>{
-    frameFilm();
-    const start=Number(chapter.dataset.seek);
-    // Stay inside the first 30 fps frame. At an exact cue boundary Chromium
-    // can keep the previous subtitle on screen alongside the new one.
-    play(start>0 && Number.isInteger(start) ? start+.01 : start);
-  });
-  for(const event of ['timeupdate','seeking','seeked'])film.addEventListener(event,update);
+  film.addEventListener('loadedmetadata',()=>{failure.hidden=true; feedback();});
+  film.addEventListener('seeking', feedback);
+  film.addEventListener('seeked', feedback);
   for(const event of ['play','pause','waiting','canplay','playing','ended'])film.addEventListener(event,feedback);
-  document.querySelector('.film-jump').addEventListener('click',e=>{
-    if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
-    e.preventDefault();
-    if(location.hash!=='#film')location.hash='film';
-    document.getElementById('film').scrollIntoView({behavior:'instant',block:'start'});
-    frameFilm();
-    film.focus({preventScroll:true});
-    play();
-  });
   document.querySelectorAll('a[href="#credits"]').forEach(a=>a.addEventListener('click',()=>{
     document.querySelector('.source-list').open=true;
   }));
@@ -670,7 +624,7 @@ for (const group of all('[data-views]')) {
   }
   demo.addEventListener('play',()=>{if(shortDialog?.open)demo.pause();else film.pause();});
   film.addEventListener('play',()=>{if(shortDialog?.open)film.pause();else demo.pause();});
-  update();
+  feedback();
 })();
 
 ;
@@ -791,7 +745,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const el of pending) if (el.contains(e.target)) { pending.delete(el); observer.unobserve(el); }
   }, true);
   document.addEventListener('click', e => {
-    if (e.target.closest?.('a[href^="#"],.film-jump')) jump();
+    if (e.target.closest?.('a[href^="#"]')) jump();
   }, true);
   document.addEventListener('beforematch', jump, true);
   document.addEventListener('fullscreenchange', jump);
