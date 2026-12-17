@@ -1,0 +1,182 @@
+;(() => {
+  'use strict';
+  const root = document.getElementById('overlays');
+  if (!root || root.hasAttribute('data-ov-ready')) return;
+  const get = s => root.querySelector(s);
+  const player = get('.ov-player'), video = get('#ov-video'), picture = get('.ov-picture');
+  const seek = get('#ov-seek'), clock = get('output'), speed = get('select');
+  const toggle = get('.ov-toggle'), full = get('.ov-full'), error = get('.ov-error');
+  const scenes = [...root.querySelectorAll('[data-ov-scene]')];
+  const baselines = [...root.querySelectorAll('.ov-baselines button')];
+  const narrow = matchMedia('(max-width:680px)'), reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  if (!video?.canPlayType('video/mp4') || !('IntersectionObserver' in window)) return;
+  const canvas = get('#ov-pair'), ctx = canvas.getContext('2d'), poster = new Image();
+  if (!ctx) return;
+  const fps = 30;
+  const others = () => [...document.querySelectorAll('video')].filter(v => v !== video && !v.paused && !v.ended);
+  const fullscreen = () => document.fullscreenElement === player || video.webkitDisplayingFullscreen;
+  let scene = 0, baseline = 0, pendingFrame = null, anim = 0, wait = 0, visible = false;
+  let wanted = !video.paused || (!reduced.matches && !navigator.connection?.saveData && !video.played.length);
+  function label(button, text) {
+    button.title = text;
+    button.setAttribute('aria-label', text);
+  }
+  // Both panels are cut from the same decoded video frame, including while paused.
+  function renderPair() {
+    if (!narrow.matches) return;
+    const source = video.readyState >= 2 ? video : poster;
+    const width = (source.videoWidth || source.naturalWidth) / 3;
+    const height = source.videoHeight || source.naturalHeight;
+    if (!width || !height) return;
+    ctx.drawImage(source, 0, 0, width, height, 0, 0, 576, 576);
+    ctx.drawImage(source, (baseline + 1) * width, 0, width, height, 576, 0, 576, 576);
+  }
+  function layout() {
+    root.toggleAttribute('data-ov-pair', narrow.matches);
+    const action = scene ? 'Picking up a part' : 'Aligning fabric';
+    const names = narrow.matches ? 'MetHoR and ' + baselines[baseline].textContent : 'MetHoR, HaWoR and WiLoR';
+    video.setAttribute('aria-label', action + '. Hand meshes from ' + names + ', from left to right.');
+    if (narrow.matches && poster.src !== video.poster) poster.src = video.poster;
+    renderPair();
+  }
+  function position() {
+    const frames = Math.round((video.duration || 3.8) * fps);
+    const frame = pendingFrame ?? Math.min(frames - 1, Math.floor(video.currentTime * fps + .001));
+    const time = (frame / fps).toFixed(1) + ' / ' + (frames / fps).toFixed(1) + ' s';
+    if (+seek.max !== frames - 1) seek.max = frames - 1;
+    if (clock.value !== time) clock.value = time;
+    if (+seek.value !== frame) seek.value = frame;
+    seek.setAttribute('aria-valuetext', 'Frame ' + (frame + 1) + ' of ' + frames);
+    seek.style.setProperty('--ov-time', (100 * frame / (frames - 1)) + '%');
+    renderPair();
+  }
+  function tick() {
+    position();
+    anim = video.paused || document.hidden ? 0 : requestAnimationFrame(tick);
+  }
+  function controls() {
+    label(toggle, video.error ? 'Retry comparison' : video.paused ? 'Play comparison' : 'Pause comparison');
+    toggle.querySelector('use').setAttribute('href', video.error ? '#reset' : video.paused ? '#playIcon' : '#pauseIcon');
+    cancelAnimationFrame(anim);
+    tick();
+    clearTimeout(wait);
+    get('.ov-wait').hidden = true;
+    if (!video.paused && video.readyState < 3) wait = setTimeout(() => { get('.ov-wait').hidden = false; }, 600);
+  }
+  function refresh(explicit = false) {
+    if (document.hidden || !wanted || (!visible && !fullscreen() && !explicit) || document.querySelector('dialog[open]')) {
+      if (!video.paused) video.pause();
+      return;
+    }
+    if (!video.paused || video.error) return;
+    const playing = others();
+    if (playing.length && !explicit) return;
+    playing.forEach(v => v.pause());
+    video.play().catch(e => {
+      if (e.name !== 'AbortError' && video.paused) wanted = false;
+      controls();
+    });
+  }
+  function playPause() {
+    wanted = video.paused || !!video.error;
+    if (video.error) {
+      error.hidden = true;
+      seek.disabled = false;
+      video.load();
+    }
+    refresh(true);
+  }
+  function applySeek() {
+    if (pendingFrame === null || !video.readyState) return;
+    video.currentTime = (pendingFrame + .1) / fps;
+    pendingFrame = null;
+  }
+  seek.addEventListener('input', () => {
+    wanted = false;
+    video.pause();
+    pendingFrame = +seek.value;
+    if (!video.readyState) {
+      video.preload = 'auto';
+      if (video.networkState !== video.NETWORK_LOADING) video.load();
+    } else applySeek();
+    position();
+  });
+  seek.addEventListener('keydown', e => {
+    if (e.key === ' ') { e.preventDefault(); if (!e.repeat) playPause(); }
+  });
+  speed.onchange = () => { video.defaultPlaybackRate = video.playbackRate = +speed.value; };
+  for (const [i, button] of scenes.entries()) button.onclick = () => {
+    if (i === scene) return;
+    scene = i;
+    scenes.forEach(b => b.setAttribute('aria-pressed', b === button));
+    video.pause();
+    pendingFrame = null;
+    error.hidden = true;
+    seek.disabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const path = 'assets/models-' + button.dataset.ovScene;
+    get('.ov-error a').href = video.src = path + '.mp4';
+    video.poster = path + '.webp';
+    video.load();
+    layout();
+    controls();
+    refresh(true);
+  };
+  for (const [i, button] of baselines.entries()) button.onclick = () => {
+    baseline = i;
+    baselines.forEach(b => b.setAttribute('aria-pressed', b === button));
+    layout();
+  };
+  picture.onclick = toggle.onclick = get('.ov-error button').onclick = playPause;
+  if (document.fullscreenEnabled || video.webkitEnterFullscreen) {
+    full.hidden = false;
+    full.onclick = async () => {
+      try {
+        if (document.fullscreenElement === player) await document.exitFullscreen();
+        else if (document.fullscreenEnabled) await player.requestFullscreen();
+        else video.webkitEnterFullscreen();
+      } catch { error.hidden = false; }
+    };
+    document.addEventListener('fullscreenchange', () => {
+      label(full, fullscreen() ? 'Exit full screen' : 'Full screen');
+      layout();
+    });
+  }
+  video.addEventListener('loadedmetadata', () => { applySeek(); position(); });
+  for (const event of ['loadeddata','seeked','timeupdate']) video.addEventListener(event, position);
+  for (const event of ['play','playing','pause','waiting','canplay']) video.addEventListener(event, controls);
+  video.addEventListener('error', () => {
+    if (!video.error) return;
+    wanted = false;
+    pendingFrame = null;
+    video.pause();
+    error.hidden = false;
+    seek.disabled = true;
+    controls();
+  });
+  document.addEventListener('play', e => {
+    if (e.target instanceof HTMLVideoElement && e.target !== video && !e.target.paused) video.pause();
+  }, true);
+  document.addEventListener('pause', e => {
+    if (e.target !== video && e.target instanceof HTMLVideoElement) requestAnimationFrame(() => refresh());
+  }, true);
+  document.addEventListener('visibilitychange', () => refresh());
+  window.addEventListener('pagehide', () => video.pause());
+  window.addEventListener('pageshow', () => refresh());
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) { wanted = false; video.pause(); }
+  });
+  narrow.addEventListener('change', layout);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .4;
+    refresh();
+  }, {threshold:[0,.4], rootMargin:'-58px 0px 0px'}).observe(picture);
+  poster.onload = renderPair;
+  video.controls = false;
+  video.muted = true;
+  get('.ov-controls').hidden = get('.ov-scenes').hidden = false;
+  get('.ov-files').hidden = true;
+  root.setAttribute('data-ov-ready', '');
+  layout();
+  controls();
+})();

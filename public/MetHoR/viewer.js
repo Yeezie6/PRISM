@@ -2,7 +2,15 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const player = $('#player'), canvas = $('#scene'), ctx = canvas.getContext('2d');
+  const player = $('#player'), screens = player.querySelector('.screens');
+  const canvases = [...screens.querySelectorAll('canvas')];
+  const panels = canvases.map(c=>c.parentElement);
+  const contexts = canvases.map(c=>c.getContext('2d'));
+  const badges = panels.map(el=>el.querySelector('.model-error'));
+  const modelButtons = [...player.querySelectorAll('[data-model]')];
+  const reference = $('#reference'), showPaths = $('#paths');
+  const status = $('.compare-notice'), retry = status.querySelector('button');
+  let ctx = contexts[0], selection = 'all', scenes = [];
   const video = player.querySelector('video'), timeline = $('#timeline'), play = $('#toggle');
   const plotInput = $('#errorPlot input'), cursor = $('#cursor');
   const momentButton=$('#figureTime'), times=momentButton.parentElement;
@@ -73,6 +81,7 @@
   const meshLayer = document.createElement('canvas');
   const paint = meshLayer.getContext('2d');
   let clip = '', vertices, paths, pixels, depth, w, h, px, factor, frame = 0;
+  const contour = document.createElement('canvas'), outline = contour.getContext('2d');
   let yaw, pitch, roll, cx, cy, size, cached = -1;
   const xyz = new Float32Array(n*3), normals = new Float32Array(n*3);
   const shades = new Float32Array(2*n), colors = ['#ef5780','#296cec'];
@@ -90,14 +99,15 @@
     const c=Math.cos(roll), s=Math.sin(roll);
     rot=[c*u+s*b*v,-s*a,c*v-s*b*u,s*u-c*b*v,c*a,s*v+c*b*u,-a*v,-b,a*u];
     let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
-    for(let i=0;i<vertices.length;i+=3*7) {
-      if(vertices[i]===nil) continue;
-      const x=vertices[i],y=vertices[i+1],z=vertices[i+2];
+    // Fit the union across all models and all 100 frames. Hiding a panel
+    // never recenters a prediction or changes its alignment to the reference.
+    for(const {vertices:points} of scenes)for(let i=0;i<points.length;i+=3*11) {
+      const x=points[i],y=points[i+1],z=points[i+2];
       const tx=rot[0]*x+rot[1]*y+rot[2]*z,ty=rot[3]*x+rot[4]*y+rot[5]*z;
       x0=Math.min(x0,tx); x1=Math.max(x1,tx); y0=Math.min(y0,ty); y1=Math.max(y1,ty);
     }
-    size=Math.min(w*.88/(x1-x0),h*.80/(y1-y0));
-    cx=w*.5-size*(x0+x1)/2; cy=h*.505-size*(y0+y1)/2;
+    size=Math.min(w*.91/(x1-x0),h*.79/(y1-y0));
+    cx=w*.5-size*(x0+x1)/2; cy=h*.55-size*(y0+y1)/2;
     draw(frame,true);
   }
   function project(x,y,z) {
@@ -132,10 +142,11 @@
       shadow.addColorStop(0,'rgba(39,60,100,.16)'); shadow.addColorStop(1,'rgba(39,60,100,0)');
       ctx.fillStyle=shadow;ctx.fillRect(-radius,-radius,2*radius,2*radius);ctx.restore();
     }
+    if(!showPaths.checked)return;
     ctx.save(); ctx.strokeStyle=colors[side]; ctx.lineJoin='round'; ctx.lineCap='round';
     for(let pass=0;pass<2;pass++) {
       ctx.globalAlpha=pass?.87:.42;
-      ctx.lineWidth=(pass?2.45:1.8)*px;
+      ctx.lineWidth=(pass?2.2:1.5)*px*Math.min(1,w/px/350);
       ctx.setLineDash(pass?[]:[3*px,5*px]); ctx.beginPath();
       let gap=true;
       for(let k=side*length*3;k<(side+1)*length*3;k+=3) {
@@ -206,17 +217,43 @@
       }
     }
   }
-  function draw(t,viewChanged=false) {
-    if(!vertices || !w || (cached===t && !viewChanged))return;
-    frame=t;
-    ctx.clearRect(0,0,w,h);
-    grid();pixels.fill(0);depth.fill(Infinity);
+  function renderHands(scene, t, isReference=false) {
+    ({vertices,paths}=scene);
+    pixels.fill(0);depth.fill(Infinity);
     for(let side=0;side<2;side++) {
       const offset=(side*length+t)*3*n;
-      traces(side,offset);hand(side,offset);
+      if(!isReference)traces(side,offset);
+      hand(side,offset);
     }
-    paint.putImageData(factor,0,0);
-    ctx.drawImage(meshLayer,0,0);
+  }
+  // Extract the visible silhouette once, then reuse it for every model.
+  function drawReference(t) {
+    renderHands(scenes[3],t,true);
+    const edge=Math.max(2,Math.round(px*1.45));
+    for(let i=edge*w;i<pixels.length-edge*w;i++){
+      if(!pixels[i])continue;
+      const step=edge*w;
+      // Preserve nonzero occupancy during the scan, including the interior.
+      pixels[i]=(!pixels[i-edge]||!pixels[i+edge]||!pixels[i-step]||!pixels[i+step])?0xe0422b18:1;
+    }
+    outline.putImageData(factor,0,0);
+  }
+  function draw(t,viewChanged=false) {
+    if(!scenes.length || !w || (cached===t && !viewChanged))return;
+    frame=t;
+    const showGT=reference.checked && scenes.length===4;
+    if(showGT)drawReference(t);
+    for(let i=0;i<panels.length;i++){
+      if(panels[i].hidden)continue;
+      ctx=contexts[i];
+      ctx.clearRect(0,0,w,h);
+      if(!scenes[i])continue;
+      grid();
+      renderHands(scenes[i],t);
+      paint.putImageData(factor,0,0);
+      ctx.drawImage(meshLayer,0,0);
+      if(showGT)ctx.drawImage(contour,0,0);
+    }
     // Camera motion never advances the video or rewrites its frame controls.
     if(cached===t)return;
     cached=t;
@@ -230,23 +267,28 @@
     const errors=motionData[clip].errors.map((series,i)=>{
       const value=series[t].toFixed(1)+' mm';
       if(samples[i])samples[i].textContent=value;
+      badges[i].textContent=value;
       return methods[i]+' '+value;
     });
     plotInput.setAttribute('aria-valuetext',[label,...errors].join(', '));
   }
-  function resize(){
-    const r=canvas.getBoundingClientRect();
+  function resize(force=false){
+    const r=canvases[panels.findIndex(p=>!p.hidden)].getBoundingClientRect();
     if(!r.width || !r.height) return;
-    const scale=Math.min(2.25,1200/r.width);
-    if(w===Math.round(r.width*scale) && h===Math.round(r.height*scale))return;
+    const scale=Math.min(2.25,(selection==='all'?880:1200)/r.width);
+    if(w===Math.round(r.width*scale) && h===Math.round(r.height*scale)){
+      if(force)orient();
+      return;
+    }
     px=scale;
-    w=canvas.width=meshLayer.width=Math.round(r.width*px);
-    h=canvas.height=meshLayer.height=Math.round(r.height*px);
+    w=contour.width=meshLayer.width=Math.round(r.width*px);
+    h=contour.height=meshLayer.height=Math.round(r.height*px);
+    for(const item of canvases){item.width=w;item.height=h}
     factor=paint.createImageData(w,h); pixels=new Uint32Array(factor.data.buffer);
     depth=new Float32Array(w*h); orient();
   }
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const home={h2o:[.14,-.19,.17],oakink2:[.09,-.14,.06]};
+  const home={h2o:[.64,-.29,.17],oakink2:[.46,-.25,.06]};
   let drag=null, viewRequest=null;
   function stopView(){
     if(viewRequest!==null)cancelAnimationFrame(viewRequest);
@@ -295,6 +337,78 @@
     }
     return frameAt(video.currentTime);
   }
+  function setLayout() {
+    const all=selection==='all';
+    player.classList.toggle('side-by-side',all);
+    panels.forEach((panel,i)=>panel.hidden=!all && selection!==String(i));
+    modelButtons.forEach(button=>button.setAttribute('aria-pressed',button.dataset.model===selection));
+    $('#reference-help').hidden=!reference.checked || !scenes[3];
+    resize(true);
+  }
+  for(const button of modelButtons)button.onclick=()=>{
+    selection=button.dataset.model;
+    setLayout();
+  };
+  showPaths.onchange=()=>draw(frame,true);
+  reference.onchange=()=>{
+    $('#reference-help').hidden=!reference.checked;
+    draw(frame,true);
+  };
+  function unpack(item) {
+    const vertices=decodeMesh(item.mesh), paths=item.wrists?decode(item.wrists):null;
+    if(vertices.length!==n*3*length*2 || vertices.includes(nil) ||
+      (paths && (paths.length!==length*6 || paths.includes(nil))))throw new Error('Incomplete hand sequence');
+    return {vertices,paths};
+  }
+  const loading=new Map();
+  function fetchModels(key) {
+    if(motionData[key].comparison)return Promise.resolve();
+    if(!loading.has(key)){
+      const file=document.createElement('script');
+      file.src='assets/models-'+key+'.js';
+      const request=new Promise((resolve,reject)=>{
+        file.onload=()=>motionData[key].comparison?resolve():reject();
+        file.onerror=reject;
+      }).finally(()=>{loading.delete(key);file.remove()});
+      loading.set(key,request);
+      document.head.append(file);
+    }
+    return loading.get(key);
+  }
+  async function loadComparison(key) {
+    reference.disabled=true;
+    retry.hidden=true;
+    status.hidden=true;
+    player.classList.add('models-pending');
+    const timer=setTimeout(()=>{
+      if(clip!==key)return;
+      status.querySelector('span').textContent='Loading HaWoR and MINT…';
+      status.hidden=false;
+    },650);
+    try{
+      await fetchModels(key);
+      if(clip!==key)return;
+      const {hawor,mint,reference:gt}=motionData[key].comparison;
+      scenes=[scenes[0],unpack(hawor),unpack(mint),unpack(gt)];
+      reference.disabled=false;
+      status.hidden=true;
+      modelButtons.forEach(button=>button.disabled=false);
+    }catch{
+      if(clip!==key)return;
+      delete motionData[key].comparison;
+      selection='0';
+      modelButtons.forEach(button=>button.disabled=button.dataset.model!=='0');
+      status.querySelector('span').textContent='HaWoR and MINT are unavailable.';
+      retry.hidden=status.hidden=false;
+    }finally{
+      clearTimeout(timer);
+      if(clip===key){
+        player.classList.remove('models-pending');
+        setLayout();
+      }
+    }
+  }
+  retry.onclick=()=>{selection='all';loadComparison(clip)};
   function choose(key) {
     if(clip===key)return;
     stopView();
@@ -306,10 +420,11 @@
       video.poster='assets/'+key+'.jpg';
       video.src='assets/'+key+'.mp4';
     }
-    clip=key;frame=initialFrame;cached=-1;vertices=decodeMesh(motionData[key].mesh);paths=decode(motionData[key].wrists);
-    if (vertices.length!==n*3*length*2 || vertices.includes(nil) || paths.includes(nil)) throw new Error('Incomplete hand sequence');
+    clip=key;frame=initialFrame;cached=-1;
+    scenes=[unpack(motionData[key])];
+    loadComparison(key);
     video.setAttribute('aria-label',key==='h2o'?'H2O, putting down and grasping a bottle with wrist paths overlaid':'OakInk2, separating a toy pear with wrist paths overlaid');
-    $('#clipName').textContent=key==='h2o'?'H2O':'OakInk2';
+    $('#source-title').textContent=$('#clipName').textContent=key==='h2o'?'H2O':'OakInk2';
     const maximum=key==='h2o'?180:45;
     document.querySelectorAll('#errorPlot .ticks span').forEach((el,i)=>el.textContent=maximum*(3-i)/3);
     const moment=key==='h2o'?53:66;
@@ -325,7 +440,7 @@
     });
     document.querySelectorAll('[data-clip]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.clip===key));
     [yaw,pitch,roll]=home[key];
-    if(w)orient();
+    setLayout();
     syncPlayback();
   }
   const useVideoClock = !!video.requestVideoFrameCallback;
@@ -394,6 +509,7 @@
   document.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>choose(b.dataset.clip));
   $('.reset').onclick=reset;
   const radiansPerPixel=.011;
+  for(const canvas of canvases){
   canvas.onpointerdown=e=>{
     if(!e.isPrimary || e.button!==0 || drag)return;
     stopView();
@@ -440,6 +556,7 @@
     }else return;
     e.preventDefault();
   };
+  }
   motion.addEventListener('change',()=>{
     if(!motion.matches)return;
     stopView();
@@ -485,10 +602,11 @@
   video.controls=false;
   player.removeAttribute('data-preview');
   $('#demo .protocol').hidden=false;
-  $('#demo figcaption').innerHTML='<strong>One camera, two hands.</strong> Drag to rotate the 3D view. Scrub the timeline to inspect any frame.';
+  $('#demo-caption').innerHTML='<strong>Drag to rotate the 3D views together.</strong> Pink shows the left hand and blue the right. The numbers show the mean 3D joint error across both hands in the current frame. Lower is better.';
   resize();
   player.setAttribute('aria-busy','false');
-  new ResizeObserver(resize).observe(canvas);
+  const viewSizes=new ResizeObserver(()=>resize());
+  canvases.forEach(c=>viewSizes.observe(c));
   const tickSizes=new ResizeObserver(()=>requestAnimationFrame(fitTimeLabel));
   for(const tick of [times,...times.children])tickSizes.observe(tick);
   if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{

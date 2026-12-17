@@ -41,13 +41,14 @@
   <meta name="twitter:image" content="https://yeezie6.github.io/MetHoR/assets/teaser-cover.jpg">
   <meta name="twitter:image:alt" content="The MetHoR wordmark over 36 first-person views with reconstructed hand meshes.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=87f31e8315">
+  <link rel="stylesheet" href="style.css?v=d014ca4a16">
   <link rel="preload" as="image" href="assets/teaser-poster.webp" fetchpriority="high">
   <script defer src="assets/depth.js"></script>
   <script defer src="page.js?v=6fc0e68f84"></script>
   <script defer fetchpriority="high" src="assets/motion-data.js?v=2"></script>
-  <script defer fetchpriority="high" src="viewer.js?v=930e598055"></script>
+  <script defer fetchpriority="high" src="viewer.js?v=2798f8bf6c"></script>
   <script defer src="motion.js?v=c209955e58"></script>
+  <script defer src="overlay.js?v=5a00237e01"></script>
 </head>
 <body id="top">
 <a class="skip" href="#demo">Skip to the interactive demo</a>
@@ -70,7 +71,7 @@
   <div class="wrap bar">
     <a href="#top" class="brand" aria-label="MetHoR home"><img src="assets/wordmark.png" alt="MetHoR" width="2400" height="768"></a>
     <nav id="sections" aria-label="Main">
-      <a href="#demo">Demo</a><a href="#illusion">Box Illusion</a><a href="#method">Method</a><a href="#results">Results</a><a href="#fig-a10">Gallery</a><a href="#citation">BibTeX</a>
+      <a href="#demo">Compare</a><a href="#illusion">Box Illusion</a><a href="#method">Method</a><a href="#results">Results</a><a href="#fig-a10">Gallery</a><a href="#citation">BibTeX</a>
     </nav>
     <a class="film-jump" href="#film" aria-label="Watch the one-minute research film"><svg aria-hidden="true"><use href="#playIcon"/></svg>Film <span class="duration">1:00</span></a>
     <a class="btn solid" href="assets/MetHoR.pdf?v=b246f741" target="_blank" rel="noopener" aria-label="Read the paper (PDF)">Paper <svg class="arrow"><use href="#arrow"/></svg></a>
@@ -113,8 +114,8 @@
         <img src="assets/truncation.webp?v=3cee637572" srcset="assets/truncation-thumb.webp?v=0a6c890663 192w, assets/truncation.webp?v=3cee637572 2400w" sizes="48px" width="2400" height="1459" alt="Figure 1. MetHoR reconstructs hands crossing synthetic borders in 36 selected frames.">
         Fig. 1 <svg aria-hidden="true"><use href="#expand"/></svg>
       </a>
-      <a href="#demo" class="teaser-demo" aria-label="Explore the interactive 3D demo">
-        <svg aria-hidden="true"><use href="#cube"/></svg><span><span class="teaser-long">Explore in </span>3D</span>
+      <a href="#demo" class="teaser-demo" aria-label="Compare 3D hand reconstructions">
+        <svg aria-hidden="true"><use href="#cube"/></svg><span>Compare<span class="teaser-long"> in 3D</span></span>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
       </a>
     </div>
@@ -141,20 +142,43 @@
 
   </section>
   <figure id="demo" class="wrap">
+    <div class="compare-heading">
+      <h2>Compare in 3D</h2>
+      <a href="#overlays">Mesh overlays ↓</a>
+    </div>
     <div id="player" data-preview>
+      <div class="compare-tools">
+        <div class="switch model-switch" role="group" aria-label="Models to display">
+          <button data-model="all" aria-pressed="true">All models</button>
+          <button data-model="0" aria-pressed="false">MetHoR</button>
+          <button data-model="1" aria-pressed="false">HaWoR</button>
+          <button data-model="2" aria-pressed="false">MINT</button>
+        </div>
+        <div class="compare-options">
+          <label><input type="checkbox" id="paths">3D wrist paths</label>
+          <label><input type="checkbox" id="reference" checked disabled aria-describedby="reference-help">GT outline</label>
+          <button class="reset" aria-label="Reset 3D view" title="Reset 3D view"><svg><use href="#reset"/></svg></button>
+        </div>
+      </div>
+      <div class="compare-notice" hidden><span role="status"></span> <button hidden>Retry</button></div>
       <div class="screens">
         <div class="screen video">
           <img class="print-only" src="assets/h2o.jpg" alt="H2O with the projected wrist paths at the first frame">
           <video controls muted loop playsinline preload="auto" aria-label="H2O with predicted wrist paths" poster="assets/h2o.jpg" src="assets/h2o.mp4"></video>
-          <span class="chip"><svg><use href="#camera"/></svg>Egocentric view</span>
+          <span class="chip"><svg><use href="#camera"/></svg><span id="source-title">H2O</span> · MetHoR paths</span>
         </div>
         <div class="screen stage">
           <img class="preview-only demo-still" src="assets/h2o-3d.webp" alt="H2O reconstruction at the start of the clip" width="1200" height="675">
           <canvas id="scene" tabindex="0" aria-label="MetHoR 3D hands. Drag or use the arrow keys to rotate. Home resets the view. Space plays or pauses. Hold Shift and press Left or Right to step by one frame.">A 3D reconstruction of the hand motion shown in the adjacent video.</canvas>
-          <span class="chip"><svg><use href="#cube"/></svg>3D reconstruction<span class="preview-only">· Frame 1</span></span>
-          <button class="reset" aria-label="Reset 3D view" title="Reset 3D view"><svg><use href="#reset"/></svg></button>
-          <span class="rotate"><svg><use href="#spin"/></svg>Drag to rotate</span>
-          <div class="key"><span>Left</span><span>Right</span></div>
+          <span class="chip">MetHoR<span class="model-error"></span><span class="preview-only">· Frame 1</span></span>
+        </div>
+        <div class="screen stage baseline" hidden>
+          <canvas id="hawor-scene" tabindex="0" aria-label="HaWoR 3D hands. Drag or use arrow keys to rotate all views. Shift and Left or Right steps one frame.">HaWoR reconstruction</canvas>
+          <span class="chip">HaWoR<span class="model-error"></span></span>
+        </div>
+        <div class="screen stage baseline" hidden>
+          <canvas id="mint-scene" tabindex="0" aria-label="MINT 3D hands. Drag or use arrow keys to rotate all views. Shift and Left or Right steps one frame.">MINT reconstruction</canvas>
+          <span class="chip">MINT<span class="model-error"></span></span>
         </div>
       </div>
       <div class="preview-only clip-files">
@@ -175,7 +199,9 @@
         </div>
       </div>
     </div>
-    <figcaption><strong>Predicted wrist paths.</strong> The 3D image shows the first frame of the H2O video.</figcaption>
+    <figcaption><span id="demo-caption"><strong>Predicted wrist paths.</strong> The 3D image shows the first frame of the H2O video.</span>
+      <span id="reference-help" hidden>The dark outline shows a mesh fitted to the ground-truth joints.</span>
+    </figcaption>
     <p class="print-only print-demo">H2O, first frame. Projected wrist paths at left and the reconstructed hands at right.</p>
     <div class="demo-notes">
     <details class="protocol" name="overview" hidden>
@@ -203,7 +229,7 @@
         </div>
         <p>Drag the plot or use the arrow keys to inspect one frame at a time. Each line shows the average joint error across both hands. The last row gives the mean over this clip only. <a href="#results">See full benchmark results ↓</a></p>
         <p>We selected these two clips for clear interaction, low reconstruction error and continuous two-hand tracking. Both hands are present in all 100 frames. The paper’s <a href="assets/MetHoR.pdf?v=b246f741#page=10" target="_blank" rel="noopener">Figure 8</a> shows separate examples selected by median improvement.</p>
-        <p>We align both hands together using the first two frames. MetHoR and HaWoR use ground-truth tracks. MINT runs box-free. The display meshes use one hand shape per track and a temporal constraint on fitting residuals. Wrist paths and errors use the original predicted joints.</p>
+        <p>We align both hands together once per method using the first two frames. All views share the same camera and scale. MetHoR and HaWoR use ground-truth tracks. MINT runs box-free. We fit display meshes to each method’s predicted joints and the optional outline to the ground-truth joints, with one shape per hand and a temporal constraint on fitting residuals. The paths on the video come from MetHoR. All errors use the original joint predictions.</p>
       </div>
     </details>
     <details class="abstract" name="overview">
@@ -216,6 +242,58 @@
     </details>
     </div>
   </figure>
+
+  <section id="overlays" class="wrap" aria-labelledby="ov-heading">
+    <div class="ov-heading">
+      <h2 id="ov-heading">Mesh overlays</h2>
+      <div class="switch ov-scenes" role="group" aria-label="Factory scene" hidden>
+        <button type="button" aria-pressed="true" data-ov-scene="fabric" aria-controls="ov-video">Fabric</button>
+        <button type="button" aria-pressed="false" data-ov-scene="parts" aria-controls="ov-video">Parts</button>
+      </div>
+    </div>
+    <figure>
+      <div class="ov-player">
+        <div class="ov-frame">
+          <div class="ov-models">
+            <strong>MetHoR</strong><span>HaWoR</span><span>WiLoR</span>
+            <div class="switch ov-baselines" role="group" aria-label="Compare MetHoR with">
+              <button type="button" aria-pressed="true" aria-controls="ov-pair">HaWoR</button>
+              <button type="button" aria-pressed="false" aria-controls="ov-pair">WiLoR</button>
+            </div>
+          </div>
+          <div class="ov-picture">
+            <video id="ov-video" width="1728" height="576" muted playsinline loop controls preload="none"
+              aria-label="Aligning fabric. Hand meshes from MetHoR, HaWoR and WiLoR, from left to right."
+              src="assets/models-fabric.mp4" poster="assets/models-fabric.webp"></video>
+            <canvas id="ov-pair" width="1152" height="576" aria-hidden="true"></canvas>
+            <span class="ov-wait" role="status" hidden>Loading clip…</span>
+          </div>
+        </div>
+        <div class="ov-controls" role="group" aria-label="Mesh comparison playback" hidden>
+          <button type="button" class="ov-toggle" aria-label="Play comparison" aria-controls="ov-video">
+            <svg aria-hidden="true"><use href="#playIcon"/></svg>
+          </button>
+          <input id="ov-seek" type="range" min="0" max="113" value="0" step="1" aria-label="Comparison frame" aria-controls="ov-video">
+          <output for="ov-seek" aria-live="off">0.0 / 3.8 s</output>
+          <div class="ov-speed">
+            <select aria-label="Playback speed" aria-controls="ov-video">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </div>
+          <button type="button" class="ov-full" aria-label="Full screen" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#expand"/><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg>
+          </button>
+        </div>
+        <p class="ov-error" role="status" hidden>Clip unavailable. <button type="button">Retry</button> or <a href="assets/models-fabric.mp4">open the video</a>.</p>
+      </div>
+      <p class="ov-files"><a href="assets/models-fabric.mp4">Fabric video</a> · <a href="assets/models-parts.mp4">Parts video</a></p>
+      <figcaption>Each column shows the same frame and crop. WiLoR uses HaWoR’s boxes. These Egocentric-10K clips have no 3D ground truth. <a class="ref" href="#fig-a11">Wrist depth traces ↓</a></figcaption>
+    </figure>
+  </section>
 
   <section id="in-motion" class="wrap" aria-labelledby="mc-heading">
     <figure id="motion-clips" aria-labelledby="mc-heading" style="--mc-ratio:1.77778">
