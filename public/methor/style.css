@@ -818,7 +818,7 @@ html:not(.page-ready) .wipe img+img{clip-path:inset(0 0 0 31%)}
   margin:15mm 15mm 16mm;
   @top-left{content:"MetHoR";color:#164d9e;font:bold 9pt DM,sans-serif}
   @top-right{content:"Metric Hand Motion Reconstruction from Egocentric Videos";color:#485569;font:8pt DM,sans-serif}
-  @bottom-left{content:"yeezie6.github.io/MetHoR/";color:#485569;font:8pt DM,sans-serif}
+  @bottom-left{content:"yeezie6.github.io/methor/";color:#485569;font:8pt DM,sans-serif}
   @bottom-right{content:counter(page) "   /   " counter(pages);color:#485569;font:8pt DM,sans-serif}
 }
 @media print{

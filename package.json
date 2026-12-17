@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
+    "postbuild": "node scripts/methor-legacy.mjs",
     "start": "next start",
     "lint": "next lint"
   },

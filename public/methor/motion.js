@@ -172,7 +172,6 @@
   if (!root || root.hasAttribute('data-mc-ready')) return;
   const get = selector => root.querySelector(selector);
   const list = get('.mc-list'), links = [...root.querySelectorAll('.motion-choice')];
-  const comparison = document.querySelector('#overlays .ov-picture');
   const player = get('.mc-player'), video = get('#motion-player');
   const toggle = get('.mc-toggle'), seek = get('.mc-seek'), full = get('.mc-full');
   const elapsed = get('.mc-clock span'), duration = get('.mc-clock span:last-child');
@@ -184,7 +183,7 @@
   const automatic = () => !reduced.matches && !saveData && 'IntersectionObserver' in window;
   let index = 0, wanted = !video.paused || (automatic() && !video.played.length);
   let inView = false, scrubbing = false, serial = 0, clockFrame = 0, waitTimer = 0;
-  let requested = false, pendingSeek = null, failed = false;
+  let requested = false, pendingSeek = null, touchSeek = null, failed = false;
   const current = () => links[index];
   const length = () => Number.isFinite(video.duration) && video.duration > 0
     ? video.duration : Number(current().dataset.seconds);
@@ -193,13 +192,27 @@
   const others = () => [...document.querySelectorAll('video')].filter(active);
   const eligible = () => !document.hidden && (inView || isFull()) && !document.querySelector('dialog[open]');
   const title = link => link.querySelector('strong').textContent;
+  // Reuse the selected thumbnail while the video element clears its previous
+  // frame. The player stays interactive and we never preload a second movie.
+  const cover = new Image();
+  cover.alt = '';
+  cover.hidden = true;
+  cover.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
+  video.after(cover);
+  function uncover() {
+    if (cover.hidden) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (video.readyState >= 2 && video.currentSrc === current().href) cover.hidden = true;
+    }));
+  }
   const stamp = n => {
     const t = Math.max(0, Math.round(n * 10)), s = Math.floor(t % 600 / 10);
     return Math.floor(t / 600) + ':' + String(s).padStart(2, '0') + '.' + (t % 10);
   };
 
   function position() {
-    const d = length(), t = Math.min(pendingSeek ?? video.currentTime, d);
+    const preview = touchSeek?.axis === 'x' ? touchSeek.value : null;
+    const d = length(), t = Math.min(preview ?? pendingSeek ?? video.currentTime, d);
     if (!Number.isFinite(d) || d <= 0 || !Number.isFinite(t)) return;
     const value = d < 60 ? t.toFixed(1) : stamp(t);
     const end = d < 60 ? d.toFixed(1) + ' s' : stamp(d);
@@ -263,17 +276,15 @@
       if (!video.paused || requested) suspend();
       return;
     }
-    // A phone can show both players at once. Give the comparison above
-    // the first chance to play, while honoring explicit clip controls.
-    if (comparison && !deliberate && video.paused && !isFull()) {
-      const r = comparison.getBoundingClientRect();
-      const top = document.querySelector('.site-head')?.getBoundingClientRect().bottom || 0;
-      if (r.bottom - top >= .4 * r.height && r.top < innerHeight) return;
-    }
     const playing = others();
     if (playing.length && !deliberate) return;
     if (deliberate) for (const el of playing) el.pause();
     if (requested || !video.paused) return;
+    // An end reached just as the player went off screen waits for re-entry.
+    if (!deliberate && video.ended && automatic() && links.length > 1) {
+      choose(index + 1, false, true);
+      return;
+    }
     const token = ++serial;
     requested = true;
     delayWait();
@@ -323,10 +334,10 @@
     if (item.left < box.left || item.right > box.right)
       list.scrollLeft += item.left + item.width / 2 - box.left - box.width / 2;
   }
-  function choose(next, focus = false) {
+  function choose(next, focus = false, follow = false) {
     const i = (next + links.length) % links.length, link = links[i];
     if (focus) link.focus({preventScroll:true});
-    bringIntoStrip(link);
+    if (!follow || (!list.matches(':active') && !list.querySelector(':focus-visible'))) bringIntoStrip(link);
     if (i === index) {
       if (failed) start();
       return;
@@ -337,19 +348,23 @@
     index = i;
     link.setAttribute('aria-current', 'true');
     get('.mc-index').textContent = (i + 1) + ' / ' + links.length;
-    get('#mc-caption strong').textContent = title(link);
+    // Only announce selections made by the reader, not every playlist item.
+    get('#mc-caption').setAttribute('aria-live', follow ? 'off' : 'polite');
+    get('#mc-caption strong').textContent = title(link) + '.';
     get('#mc-caption span').textContent = link.dataset.description;
     get('.mc-error a').href = link.href;
     video.setAttribute('aria-label', title(link) + ', ' + link.querySelector('.mc-label span').textContent);
     clearError();
     pendingSeek = null; scrubbing = false;
+    cover.src = link.dataset.still;
+    cover.hidden = false;
     video.poster = link.dataset.still;
     video.src = link.href;
     video.load();
     controls();
-    reveal();
+    if (!follow) reveal();
     wanted = resume;
-    updatePlayback(true);
+    updatePlayback(!follow);
   }
   for (const [i, link] of links.entries()) {
     link.setAttribute('aria-controls', 'motion-player');
@@ -391,11 +406,7 @@
     scrubbing = false;
     position();
   }
-  seek.addEventListener('pointerdown', e => { if (e.isPrimary && e.button === 0 && e.pointerType !== 'touch') scrub(); });
-  for (const type of ['pointerup','pointercancel']) window.addEventListener(type, finish);
-  for (const type of ['change','blur']) seek.addEventListener(type, finish);
-  seek.addEventListener('input', () => {
-    const t = seek.valueAsNumber;
+  function commit(t) {
     scrub();
     pendingSeek = t;
     if (video.readyState >= 1) applySeek();
@@ -403,6 +414,35 @@
       video.preload = 'auto';
       if (video.networkState === 0 || video.networkState === 1) video.load();
     }
+    position();
+  }
+  // A range may fire input before the browser recognizes a vertical pan.
+  // Preview the thumb on horizontal motion, but change playback only on release.
+  seek.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    if (e.pointerType !== 'touch') { scrub(); return; }
+    touchSeek = {id:e.pointerId, x:e.clientX, y:e.clientY, index, wanted, time:video.currentTime, value:null};
+  });
+  window.addEventListener('pointermove', e => {
+    const g = touchSeek;
+    if (!g || g.id !== e.pointerId || g.axis) return;
+    const dx = Math.abs(e.clientX-g.x), dy = Math.abs(e.clientY-g.y);
+    if (Math.max(dx,dy) >= 6) g.axis = dx > dy ? 'x' : 'y';
+  }, {passive:true});
+  for (const type of ['pointerup','pointercancel']) window.addEventListener(type, e => {
+    const g = touchSeek;
+    if (g && g.id === e.pointerId) {
+      touchSeek = null;
+      if (type === 'pointerup' && g.axis !== 'y' && g.value !== null &&
+          g.index === index && g.wanted === wanted && (wanted || g.time === video.currentTime)) commit(g.value);
+      position();
+    }
+    finish();
+  });
+  for (const type of ['change','blur']) seek.addEventListener(type, finish);
+  seek.addEventListener('input', () => {
+    if (!touchSeek) { commit(seek.valueAsNumber); return; }
+    touchSeek.value = seek.valueAsNumber;
     position();
   });
   seek.addEventListener('keydown', e => {
@@ -421,7 +461,14 @@
     if (video.readyState >= 1) { applySeek(); position(); }
   });
   for (const type of ['timeupdate','seeked']) video.addEventListener(type, position);
+  for (const type of ['loadeddata','playing','seeked']) video.addEventListener(type, uncover);
   for (const type of ['play','pause','ended']) video.addEventListener(type, controls);
+  video.addEventListener('ended', () => {
+    if (!video.ended || !wanted || scrubbing || failed) return;
+    if (!automatic()) { wanted = false; return; }
+    inView = measure();
+    updatePlayback();
+  });
   for (const type of ['playing','canplay','pause','error']) video.addEventListener(type, clearWait);
   video.addEventListener('waiting', delayWait);
   video.addEventListener('error', () => { if (video.error) fail(); });
@@ -445,7 +492,6 @@
       inView = measure(); updatePlayback();
     }, {threshold:[0,.15,.3,.4,.5,.75,1], rootMargin:'-52px 0px 0px'});
     observer.observe(player);
-    if (comparison) observer.observe(comparison);
   } else {
     window.addEventListener('scroll', () => { inView = measure(); updatePlayback(); }, {passive:true});
   }
@@ -473,6 +519,8 @@
     video.addEventListener('webkitendfullscreen', fullscreen);
   }
   video.muted = true;
+  // Leave native single-clip looping intact when enhancement is unavailable.
+  video.loop = false;
   video.controls = false;
   get('.mc-controls').hidden = false;
   get('.mc-steps').hidden = false;

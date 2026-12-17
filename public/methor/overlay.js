@@ -15,7 +15,7 @@
   const fps = 30;
   const others = () => [...document.querySelectorAll('video')].filter(v => v !== video && !v.paused && !v.ended);
   const fullscreen = () => document.fullscreenElement === player || video.webkitDisplayingFullscreen;
-  let scene = 0, baseline = 0, pendingFrame = null, anim = 0, wait = 0;
+  let scene = 0, baseline = 0, pendingFrame = null, touchSeek = null, anim = 0, wait = 0;
   let wanted = !video.paused || (!reduced.matches && !navigator.connection?.saveData && !video.played.length);
   function label(button, text) {
     button.title = text;
@@ -40,8 +40,9 @@
     renderPair();
   }
   function position() {
-    const frames = Math.round((video.duration || 3.8) * fps);
-    const frame = pendingFrame ?? Math.min(frames - 1, Math.floor(video.currentTime * fps + .001));
+    const frames = Math.round((video.duration || (scene ? 2 : 3.8)) * fps);
+    const preview = touchSeek?.axis === 'x' ? touchSeek.frame : null;
+    const frame = preview ?? pendingFrame ?? Math.min(frames - 1, Math.floor(video.currentTime * fps + .001));
     const time = (frame / fps).toFixed(1) + ' / ' + (frames / fps).toFixed(1) + ' s';
     if (+seek.max !== frames - 1) seek.max = frames - 1;
     if (clock.value !== time) clock.value = time;
@@ -96,22 +97,50 @@
     video.currentTime = (pendingFrame + .1) / fps;
     pendingFrame = null;
   }
-  seek.addEventListener('input', () => {
+  function commit(frame) {
     wanted = false;
     video.pause();
-    pendingFrame = +seek.value;
+    pendingFrame = frame;
     if (!video.readyState) {
       video.preload = 'auto';
       if (video.networkState !== video.NETWORK_LOADING) video.load();
     } else applySeek();
+    position();
+  }
+  // Native range inputs can dispatch input before a vertical scroll cancels
+  // the pointer. Commit taps and horizontal drags only once the finger lifts.
+  seek.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || e.pointerType !== 'touch') return;
+    touchSeek = {id:e.pointerId, x:e.clientX, y:e.clientY, scene, wanted, time:video.currentTime, frame:null};
+  });
+  window.addEventListener('pointermove', e => {
+    const g = touchSeek;
+    if (!g || g.id !== e.pointerId || g.axis) return;
+    const dx = Math.abs(e.clientX-g.x), dy = Math.abs(e.clientY-g.y);
+    if (Math.max(dx,dy) >= 6) g.axis = dx > dy ? 'x' : 'y';
+  }, {passive:true});
+  for (const type of ['pointerup','pointercancel']) window.addEventListener(type, e => {
+    const g = touchSeek;
+    if (!g || g.id !== e.pointerId) return;
+    touchSeek = null;
+    if (type === 'pointerup' && g.axis !== 'y' && g.frame !== null &&
+        g.scene === scene && g.wanted === wanted && (wanted || g.time === video.currentTime)) commit(g.frame);
+    else position();
+  });
+  seek.addEventListener('input', () => {
+    if (!touchSeek) { commit(+seek.value); return; }
+    touchSeek.frame = +seek.value;
     position();
   });
   seek.addEventListener('keydown', e => {
     if (e.key === ' ') { e.preventDefault(); if (!e.repeat) playPause(); }
   });
   speed.onchange = () => { video.defaultPlaybackRate = video.playbackRate = +speed.value; };
-  for (const [i, button] of scenes.entries()) button.onclick = () => {
+  video.loop = false;
+  function showScene(i, explicit) {
+    const button = scenes[i];
     if (i === scene) return;
+    touchSeek = null;
     scene = i;
     scenes.forEach(b => b.setAttribute('aria-pressed', b === button));
     video.pause();
@@ -125,8 +154,12 @@
     video.load();
     layout();
     controls();
-    refresh(true);
-  };
+    refresh(explicit);
+  }
+  scenes.forEach((button, i) => { button.onclick = () => showScene(i, true); });
+  video.addEventListener('ended', () => {
+    if (wanted && video.ended && scenes.length > 1) showScene((scene + 1) % scenes.length, false);
+  });
   for (const [i, button] of baselines.entries()) button.onclick = () => {
     baseline = i;
     baselines.forEach(b => b.setAttribute('aria-pressed', b === button));

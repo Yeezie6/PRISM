@@ -23,33 +23,33 @@
   <meta name="citation_author" content="Yao Mu">
   <meta name="citation_publication_date" content="2026">
   <meta name="citation_language" content="en">
-  <meta name="citation_abstract_html_url" content="https://yeezie6.github.io/MetHoR/">
-  <link rel="canonical" href="https://yeezie6.github.io/MetHoR/">
-  <link rel="alternate" type="application/pdf" href="https://yeezie6.github.io/MetHoR/assets/MetHoR.pdf?v=bed29308" title="MetHoR preprint (PDF)">
-  <meta name="citation_pdf_url" content="https://yeezie6.github.io/MetHoR/assets/MetHoR.pdf?v=bed29308">
-  <meta property="og:url" content="https://yeezie6.github.io/MetHoR/">
+  <meta name="citation_abstract_html_url" content="https://yeezie6.github.io/methor/">
+  <link rel="canonical" href="https://yeezie6.github.io/methor/">
+  <link rel="alternate" type="application/pdf" href="https://yeezie6.github.io/methor/assets/MetHoR.pdf?v=bed29308" title="MetHoR preprint (PDF)">
+  <meta name="citation_pdf_url" content="https://yeezie6.github.io/methor/assets/MetHoR.pdf?v=bed29308">
+  <meta property="og:url" content="https://yeezie6.github.io/methor/">
   <meta property="og:title" content="MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos">
   <meta property="og:description" content="One egocentric video. Two hands moving in a shared 3D world. Explore interactive reconstructions from H2O and OakInk2.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://yeezie6.github.io/MetHoR/assets/teaser-cover.jpg?v=3d3d3365f2">
+  <meta property="og:image" content="https://yeezie6.github.io/methor/assets/teaser-cover.jpg?v=3b7495f8fe">
   <meta property="og:image:width" content="1920">
   <meta property="og:image:height" content="1080">
   <meta property="og:image:alt" content="The MetHoR wordmark over 36 first-person views with reconstructed hand meshes.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos">
   <meta name="twitter:description" content="One egocentric video. Two hands moving in a shared 3D world. Explore interactive reconstructions from H2O and OakInk2.">
-  <meta name="twitter:image" content="https://yeezie6.github.io/MetHoR/assets/teaser-cover.jpg?v=3d3d3365f2">
+  <meta name="twitter:image" content="https://yeezie6.github.io/methor/assets/teaser-cover.jpg?v=3b7495f8fe">
   <meta name="twitter:image:alt" content="The MetHoR wordmark over 36 first-person views with reconstructed hand meshes.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=2180667c8f">
+  <link rel="stylesheet" href="style.css?v=656d3d136b">
   <link rel="stylesheet" href="architecture.css?v=d7df77dea9">
-  <link rel="preload" as="image" href="assets/teaser-poster.webp?v=3bc03e8c59" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/teaser-poster.webp?v=4f98468f33" fetchpriority="high">
   <script defer src="assets/depth.js"></script>
-  <script defer src="page.js?v=6090927d8d"></script>
+  <script defer src="page.js?v=60ae5d50f2"></script>
   <script defer fetchpriority="high" src="assets/motion-data.js?v=2"></script>
   <script defer fetchpriority="high" src="viewer.js?v=a705c14d0a"></script>
-  <script defer src="motion.js?v=8902bf7b81"></script>
-  <script defer src="overlay.js?v=f2d51d15de"></script>
+  <script defer src="motion.js?v=b57405d0e8"></script>
+  <script defer src="overlay.js?v=e2833dd8e0"></script>
   <script defer src="architecture.js?v=64d4fcc3e5"></script>
 </head>
 <body id="top">
@@ -85,11 +85,11 @@
     <h1 id="title"><span class="wordmark">MetHoR</span><span class="visually-hidden">: </span>Metric Hand Motion Reconstruction <span class="subtitle">from Egocentric Videos</span></h1>
   <section id="teaser" aria-label="MetHoR in motion">
     <video id="teaser-video" width="1920" height="1080" controls muted playsinline preload="none"
-      poster="assets/teaser-poster.webp?v=3bc03e8c59" src="assets/MetHoR-teaser.mp4?v=b5dcbe5619"
+      poster="assets/teaser-poster.webp?v=4f98468f33" src="assets/MetHoR-teaser.mp4?v=6049572429"
       aria-label="Thirty-six views surround a hand leaving the frame and returning. The black MetHoR wordmark crosses a purple border, fills with pink and blue meshes, then returns halfway.">
-      <a href="assets/MetHoR-teaser.mp4?v=b5dcbe5619">Watch the 21-second preview</a>
+      <a href="assets/MetHoR-teaser.mp4?v=6049572429">Watch the 21-second preview</a>
     </video>
-    <img id="teaser-still" src="assets/teaser-poster.webp?v=3bc03e8c59" alt="The MetHoR wordmark over a mosaic of 36 hand reconstructions." width="1920" height="1080" hidden>
+    <img id="teaser-still" src="assets/teaser-poster.webp?v=4f98468f33" alt="The MetHoR wordmark over a mosaic of 36 hand reconstructions." width="1920" height="1080" hidden>
     <div class="teaser-bar">
       <div class="teaser-transport" role="group" aria-label="Preview controls" hidden>
         <button type="button" id="teaser-toggle" aria-label="Play preview" title="Play preview">
@@ -180,35 +180,35 @@
             <span class="mc-label"><strong>Out of view and back</strong><span>HOT3D</span></span>
             <time datetime="PT5S">5 s</time>
           </a>
-          <a class="motion-choice" href="assets/recon-01.mp4" data-still="assets/recon-01.webp" data-description="The left hand takes the wooden spoon from the right hand." data-seconds="5">
-            <img src="assets/recon-01.webp" alt="" loading="lazy" width="960" height="540">
-            <span class="mc-label"><strong>Passing a spoon</strong><span>HOT3D</span></span>
-            <time datetime="PT5S">5 s</time>
+          <a class="motion-choice" href="assets/recon-01.mp4" data-still="assets/recon-01.webp" data-description="The left hand holds a mug while the right tips a pitcher toward it and turns it upright again." data-seconds="4">
+            <img src="assets/recon-01.webp" alt="" loading="lazy" width="1408" height="792">
+            <span class="mc-label"><strong>Tilting a pitcher</strong><span>HOT3D</span></span>
+            <time datetime="PT4S">4 s</time>
           </a>
           <a class="motion-choice" href="assets/recon-02.mp4" data-still="assets/recon-02.webp" data-description="The left hand sets down a beaker of beads as the right turns the bottle upright and reaches for its cap." data-seconds="5">
             <img src="assets/recon-02.webp" alt="" loading="lazy" width="848" height="480">
             <span class="mc-label"><strong>After the pour</strong><span>OakInk2</span></span>
             <time datetime="PT5S">5 s</time>
           </a>
-          <a class="motion-choice" href="assets/recon-03.mp4" data-still="assets/recon-03.webp" data-description="The left hand steadies the milk carton while the right hand twists the cap." data-seconds="6">
-            <img src="assets/recon-03.webp" alt="" loading="lazy" width="960" height="540">
+          <a class="motion-choice" href="assets/recon-03.mp4" data-still="assets/recon-03.webp" data-description="The left hand steadies the milk carton while the right hand twists the cap." data-seconds="5">
+            <img src="assets/recon-03.webp" alt="" loading="lazy" width="1280" height="720">
             <span class="mc-label"><strong>Twisting a cap</strong><span>H2O</span></span>
-            <time datetime="PT6S">6 s</time>
-          </a>
-          <a class="motion-choice" href="assets/recon-04.mp4" data-still="assets/recon-04.webp" data-description="The right hand moves a red spatula across the plate while the left steadies the rim." data-seconds="5">
-            <img src="assets/recon-04.webp" alt="" loading="lazy" width="960" height="540">
-            <span class="mc-label"><strong>Using a spatula</strong><span>HOT3D</span></span>
             <time datetime="PT5S">5 s</time>
           </a>
-          <a class="motion-choice" href="assets/recon-05.mp4" data-still="assets/recon-05.webp" data-description="Watch the grip change as the hands bring the plug and power strip together." data-seconds="5">
+          <a class="motion-choice" href="assets/recon-04.mp4" data-still="assets/recon-04.webp" data-description="Both hands lower a small box onto the yellow mat, then release it." data-seconds="4">
+            <img src="assets/recon-04.webp" alt="" loading="lazy" width="1280" height="720">
+            <span class="mc-label"><strong>Setting down a box</strong><span>H2O</span></span>
+            <time datetime="PT4S">4 s</time>
+          </a>
+          <a class="motion-choice" href="assets/recon-05.mp4" data-still="assets/recon-05.webp" data-description="Each hand holds a glass tube. The left hand lifts one tube and tilts it toward the other." data-seconds="5">
             <img src="assets/recon-05.webp" alt="" loading="lazy" width="848" height="480">
-            <span class="mc-label"><strong>Connecting a plug</strong><span>OakInk2</span></span>
+            <span class="mc-label"><strong>Handling glass tubes</strong><span>OakInk2</span></span>
             <time datetime="PT5S">5 s</time>
           </a>
-          <a class="motion-choice" href="assets/recon-06.mp4" data-still="assets/recon-06.webp" data-description="The right hand tips a bottle toward the left palm. The left hand then rubs the right forearm." data-seconds="6">
-            <img src="assets/recon-06.webp" alt="" loading="lazy" width="960" height="540">
+          <a class="motion-choice" href="assets/recon-06.mp4" data-still="assets/recon-06.webp" data-description="The right hand tips a bottle toward the left palm. The left hand then rubs the right forearm." data-seconds="5.5">
+            <img src="assets/recon-06.webp" alt="" loading="lazy" width="1280" height="720">
             <span class="mc-label"><strong>Applying lotion</strong><span>H2O</span></span>
-            <time datetime="PT6S">6 s</time>
+            <time datetime="PT5.5S">5.5 s</time>
           </a>
         </div>
       </div>
@@ -400,9 +400,9 @@
     </div>
   </section>
   <p class="print-only print-links">
-    <a href="https://yeezie6.github.io/MetHoR/">yeezie6.github.io/MetHoR/</a>
-    <a href="https://yeezie6.github.io/MetHoR/assets/MetHoR.pdf?v=bed29308">Read the paper (PDF)</a>
-    <a href="https://yeezie6.github.io/MetHoR/index.html#film">Watch the research film</a>
+    <a href="https://yeezie6.github.io/methor/">yeezie6.github.io/methor/</a>
+    <a href="https://yeezie6.github.io/methor/assets/MetHoR.pdf?v=bed29308">Read the paper (PDF)</a>
+    <a href="https://yeezie6.github.io/methor/index.html#film">Watch the research film</a>
   </p>
   <section id="illusion" class="wrap story" aria-labelledby="illusion-title">
     <div class="section-title">
@@ -1029,7 +1029,7 @@
         <h2 id="film-title">MetHoR in motion</h2></div>
       <p>See a grasp from the wearer’s viewpoint and in 3D. Then follow the wrist as it leaves the frame and comes back into view.</p>
     </div>
-    <p class="print-only print-film"><a href="https://yeezie6.github.io/MetHoR/index.html#film">yeezie6.github.io/MetHoR/#film</a> · <a href="assets/MetHoR-60s.mp4">60-second film</a> · <a href="assets/MetHoR-15s.mp4">15-second vertical cut</a><br>Both films include English and Chinese subtitle options on the project page.</p>
+    <p class="print-only print-film"><a href="https://yeezie6.github.io/methor/index.html#film">yeezie6.github.io/methor/#film</a> · <a href="assets/MetHoR-60s.mp4">60-second film</a> · <a href="assets/MetHoR-15s.mp4">15-second vertical cut</a><br>Both films include English and Chinese subtitle options on the project page.</p>
     <div class="film-grid">
       <video id="research-film" loading="lazy" preload="none" width="1920" height="1080" playsinline controls poster="assets/film-cover.jpg" aria-label="MetHoR in motion, a one-minute research film with music and on-screen text">
         <source src="assets/MetHoR-60s.mp4" type="video/mp4">
@@ -1051,7 +1051,7 @@
     <div class="film-links">
       <a href="assets/MetHoR-60s.mp4" download>Download film · 1080p</a>
       <a href="assets/MetHoR-15s.mp4" id="watch-short">Watch the 15-second vertical cut <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
-      <a href="assets/MetHoR-project-brief.pdf?v=e39a13f6" download>Project brief · 8-page PDF (21 MB)</a>
+      <a href="assets/MetHoR-project-brief.pdf?v=65513cbe" download>Project brief · 8-page PDF (21 MB)</a>
       <a href="#credits">Credits</a>
     </div>
     <details class="film-script">
@@ -1068,7 +1068,7 @@
   <section id="citation" class="wrap story">
     <div class="cite-header">
       <h2>Citation</h2>
-      <div><a href="MetHoR.bib?v=af546567" download>Download .bib</a><button class="btn" id="copy"><svg><use href="#copyIcon"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
+      <div><a href="MetHoR.bib?v=751b9d58" download>Download .bib</a><button class="btn" id="copy"><svg><use href="#copyIcon"/></svg><span aria-live="polite">Copy BibTeX</span></button></div>
     </div>
     <pre><code>@misc{wang2026methor,
   title  = {{MetHoR}: Metric Hand Motion Reconstruction from Egocentric Videos},
@@ -1079,14 +1079,14 @@
             Deng, Zhijie and Mu, Yao},
   year   = {2026},
   note   = {Preprint},
-  url    = {https://yeezie6.github.io/MetHoR/}
+  url    = {https://yeezie6.github.io/methor/}
 }</code></pre>
     <p class="correspondence">Correspondence &nbsp; <a href="mailto:muyao@sjtu.edu.cn">muyao@sjtu.edu.cn</a> &nbsp; <a href="mailto:zhijied@sjtu.edu.cn">zhijied@sjtu.edu.cn</a></p>
     <p class="credits" id="credits">Demo visualizations use excerpts with projected wrist tracks from <a href="https://h2odataset.ethz.ch/">H2O</a> (Kwon et al., ICCV 2021, ETH Zurich) and <a href="https://oakink.net/v2/">OakInk2</a> (Zhan et al., CVPR 2024). The <a href="https://huggingface.co/datasets/kelvin34501/OakInk-v2" aria-label="OakInk2 dataset on Hugging Face">OakInk2</a> excerpt and its annotated adaptation are licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Surface visualizations use <a href="https://mano.is.tue.mpg.de/">MANO</a> (Romero et al., 2017).</p>
     <details class="credits source-list">
       <summary>Figure sources and video credits</summary>
-      <p class="wall-source">The <a href="#teaser">21-second teaser</a> follows the layout of Figure 1. We selected 88 clips from Egocentric-10K, H2O, HOT3D and OakInk2. Each plays at its original speed for at least four seconds. At 10 seconds the wordmark crosses the border and returns halfway. The 36 views freeze at 15 seconds. See the <a href="#results">benchmarks</a> for aggregate performance. <a href="assets/MetHoR-teaser.mp4?v=b5dcbe5619" download="MetHoR-21s.mp4">Download teaser</a></p>
-      <p class="wall-source">At 5 seconds, the purple outline shows the actual camera view. The blue mesh follows the predicted right hand outside the frame. At 10 seconds, the two clips marked “Masked input” use synthetic borders and supplied boxes, as in <a href="#fig-1">Figure 1</a>.</p>
+      <p class="wall-source">The <a href="#teaser">21-second teaser</a> follows the layout of Figure 1. We selected 89 clips from Egocentric-10K, H2O, HOT3D and OakInk2. Each plays at its original speed for at least four seconds. At 10 seconds the wordmark crosses the border and returns halfway. The 36 views freeze at 15 seconds. See the <a href="#results">benchmarks</a> for aggregate performance. <a href="assets/MetHoR-teaser.mp4?v=6049572429" download="MetHoR-21s.mp4">Download teaser</a></p>
+      <p class="wall-source">At 5 seconds, one view expands. Watch the blue mesh follow the right hand beyond the purple camera boundary and back as the tiles settle into place. At 10 seconds, the two clips marked “Masked input” use synthetic borders and supplied boxes, as in <a href="#fig-1">Figure 1</a>.</p>
       <p class="wall-source">H2O, OakInk2 and HOT3D use annotated hand tracks. We used detected hands in Egocentric-10K (Build AI, 2025, <a href="assets/Egocentric-10K-LICENSE.txt">Apache 2.0</a>). We cropped the views, overlaid predicted meshes and composed the music for this preview.</p>
       <p>The research films use the annotated clips and fitted surfaces described above. For each rotating view, the pose is frozen while the viewpoint changes. The short vertical film reports predicted wrist separation on individual frames. The instrumental score was composed for these films.</p>
       <p>In <a href="assets/MetHoR.pdf?v=bed29308#page=2" target="_blank" rel="noopener">Figure 1</a>, we applied synthetic borders and overlaid the predicted hands on 36 selected frames. The <a href="assets/MetHoR.pdf?v=bed29308#page=23" target="_blank" rel="noopener">appendix</a> details the selection procedure and all 13 sources.</p>
