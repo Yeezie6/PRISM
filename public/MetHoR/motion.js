@@ -7,9 +7,10 @@
   const sound=part('sound'), volume=part('volume'), full=part('full'), status=part('status');
   const demo=document.querySelector('#player video');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const visible=el=>{
+  const visible=(el,fraction=.15)=>{
     const box=el.getBoundingClientRect();
-    return box.top<innerHeight && box.bottom>58 && box.height>0;
+    const height=Math.min(innerHeight,box.bottom)-Math.max(58,box.top);
+    return box.height>0&&height>=box.height*fraction;
   };
   const others=()=>[...document.querySelectorAll('video')].filter(el=>el!==video&&!el.paused);
   const label=(button,text)=>{button.title=text;button.setAttribute('aria-label',text)};
@@ -63,6 +64,8 @@
     }
   }
   function begin(){
+    // Recenter a deliberately selected preview if only its control bar is visible.
+    if(!first&&!visible(video.hidden?still:video))root.scrollIntoView({block:'center',behavior:'instant'});
     first=false;
     holdOthers();
     if(video.error)video.load();
@@ -111,7 +114,7 @@
   function release(){
     if(!heldDemo||document.hidden)return;
     heldDemo=false;
-    if(!motion.matches&&visible(demo)&&!demo.error&&!others().length&&!document.querySelector('dialog[open]')){
+    if(!motion.matches&&visible(demo.closest('.screens')||demo,.25)&&!demo.error&&!others().length&&!document.querySelector('dialog[open]')){
       demo.play().catch(()=>{});
     }
   }
@@ -120,7 +123,7 @@
     if(!(next instanceof HTMLVideoElement)||next.paused)return;
     if(next===video){
       holdOthers();
-    }else if(next===demo&&(first||!video.paused)&&visible(root)){
+    }else if(next===demo&&(first||!video.paused)&&visible(video)){
       heldDemo=true;
       next.pause();
     }else{
@@ -145,7 +148,7 @@
   },true);
   function check(){
     if(document.hidden){if(!video.paused)pause();return}
-    if(!visible(root)){
+    if(!visible(video)){
       if(!video.paused)pause();
       release();
     }else if(first&&!others().some(el=>el!==demo)){
@@ -154,7 +157,7 @@
   }
   motion.addEventListener('change',()=>{if(motion.matches){heldDemo=false;pause()}});
   document.addEventListener('visibilitychange',check);
-  if(window.IntersectionObserver)new IntersectionObserver(check,{rootMargin:'-58px 0px 0px'}).observe(root);
+  if(window.IntersectionObserver)new IntersectionObserver(check,{rootMargin:'-58px 0px 0px',threshold:[0,.15]}).observe(video);
   else window.addEventListener('scroll',check,{passive:true});
   video.controls=false;
   root.querySelector('.teaser-transport').hidden=false;
@@ -1125,6 +1128,18 @@
     let shown = null, target = null, visible = false, wanted = auto, broken = false;
     let held = 0, pending = false, requesting = false, serial = 0, timer = 0;
     let frameVideo = null, callback = null;
+    let inspectable = typeof VideoFrame === 'function';
+    function visibleTime(v) {
+      // When requestVideoFrameCallback is missing the playback clock can lag the picture.
+      if (inspectable && !v.seeking && v.readyState >= 2) {
+        try {
+          const frame = new VideoFrame(v), time = frame.timestamp / 1e6;
+          frame.close();
+          if (Number.isFinite(time)) return time;
+        } catch { inspectable = false; }
+      }
+      return v.currentTime;
+    }
     function button() {
       const running = shown && !shown.paused && !shown.ended;
       toggle.classList.toggle('bm-running',!!running);
@@ -1149,7 +1164,7 @@
     function tick(now, metadata) {
       callback = null;
       if (pending || shown !== frameVideo || !shown || broken) return;
-      if (!shown.seeking) position(frameAt(metadata ? metadata.mediaTime : shown.currentTime));
+      if (!shown.seeking) position(frameAt(metadata ? metadata.mediaTime : visibleTime(shown)));
       if (!shown.paused) schedule();
     }
     function schedule() {
@@ -1210,6 +1225,7 @@
       position(held); button(); reconcile();
     }
     function prepare(v, retry = false) {
+      if (!pending && shown && v !== shown && !shown.requestVideoFrameCallback) position(frameAt(visibleTime(shown)));
       pause(); cancelFrame();
       target = v; pending = true; broken = false;
       problem.hidden = true;
@@ -1299,9 +1315,6 @@
 
 ;
 (() => {
-  document.querySelector('.teaser-figure')?.addEventListener('click', () => {
-    document.querySelector('#teaser-video')?.pause();
-  });
   const download = document.querySelector('.wall-download');
   if (location.protocol === 'file:' && download) {
     download.removeAttribute('download');

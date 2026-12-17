@@ -180,6 +180,7 @@
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!dialog.showModal)return;
     e.preventDefault();
     const button=e.currentTarget;
+    if(button.classList.contains('teaser-figure'))document.querySelector('#teaser-video')?.pause();
     const source=button.querySelector('img'),from=source.getBoundingClientRect();
     showPhoto(source);
     large.classList.remove('zoom');
