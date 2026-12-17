@@ -777,8 +777,7 @@ document.addEventListener('DOMContentLoaded', () => {
     main.addEventListener(name, e => { if (e.animationName === 'mhr-rise') end(e.target); });
   }
   document.addEventListener('focusin', e => {
-    if (e.target.matches(':focus-visible')) jump();
-    for (const el of active) if (el.contains(e.target)) end(el);
+    if (e.target.matches(':focus-visible:not(:active)')) jump();
     for (const el of pending) if (el.contains(e.target)) { pending.delete(el); observer.unobserve(el); }
   }, true);
   document.addEventListener('click', e => {

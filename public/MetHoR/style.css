@@ -1649,7 +1649,8 @@ html:not(.page-ready) .wipe img+img{clip-path:inset(0 0 0 31%)}
   [data-mhr-rise="card"] { --mhr-distance: 36px; }
   [data-mhr-step="1"] { animation-delay: 80ms; }
   [data-mhr-step="2"] { animation-delay: 160ms; }
-  [data-mhr-rise]:is(:focus-within, :target, :fullscreen) { animation: none; }
+  [data-mhr-rise]:is(:target, :fullscreen) { animation: none; }
+  [data-mhr-rise]:active { animation-play-state: paused; }
   @keyframes mhr-rise {
     from { opacity: 0; translate: 0 var(--mhr-distance); }
     to { opacity: 1; translate: 0 0; }
