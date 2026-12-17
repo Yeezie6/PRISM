@@ -186,6 +186,26 @@
   let inView = false, scrubbing = false, serial = 0, clockFrame = 0, waitTimer = 0;
   let requested = false, pendingSeek = null, touchSeek = null, failed = false;
   let heldDemo = false, choseDemo = false;
+  let following = false, misses = 0, watchdog = 0;
+  // A stalled automatic transfer must not strand the rest of the reel.
+  // Never move past an explicit choice. Bound failures on an offline connection.
+  function skipMissing() {
+    if (!following || !automatic() || !wanted || !eligible() || scrubbing ||
+        !navigator.onLine || links.length < 2 || misses >= Math.min(2, links.length - 1)) return false;
+    misses++;
+    choose(index + 1, false, true);
+    return true;
+  }
+  function watchTransfer() {
+    clearTimeout(watchdog);
+    if (!following) return;
+    const stamp = serial, at = video.currentTime;
+    watchdog = setTimeout(() => {
+      if (stamp !== serial || !following || !wanted || !eligible() || scrubbing ||
+          video.paused || video.ended || video.readyState >= 3 || video.currentTime > at + .08) return;
+      fail();
+    }, 5500);
+  }
   const current = () => links[index];
   const length = () => Number.isFinite(video.duration) && video.duration > 0
     ? video.duration : Number(current().dataset.seconds);
@@ -244,6 +264,7 @@
     }, 550);
   }
   function suspend() {
+    clearTimeout(watchdog);
     serial++;
     requested = false;
     video.pause();
@@ -251,6 +272,7 @@
     controls();
   }
   function fail() {
+    if (skipMissing()) return;
     failed = true;
     wanted = false;
     pendingSeek = null;
@@ -310,6 +332,7 @@
     const token = ++serial;
     requested = true;
     delayWait();
+    watchTransfer();
     Promise.resolve(video.play()).then(() => {
       if (serial !== token) return;
       requested = false;
@@ -338,6 +361,7 @@
     inView = measure();
   }
   function start() {
+    following = false; misses = 0;
     if (failed || video.error) {
       clearError();
       video.load();
@@ -366,6 +390,8 @@
   if (window.ResizeObserver) new ResizeObserver(followCurrent).observe(list);
   function choose(next, focus = false, follow = false) {
     const i = (next + links.length) % links.length, link = links[i];
+    following = follow;
+    if (!follow) misses = 0;
     if (focus) link.focus({preventScroll:true});
     if (!follow) bringIntoStrip(link, focus);
     if (i === index) {
@@ -496,12 +522,14 @@
   for (const type of ['play','pause','ended']) video.addEventListener(type, controls);
   video.addEventListener('ended', () => {
     if (!video.ended || !wanted || scrubbing || failed) return;
+    misses = 0;
     if (!automatic()) { wanted = false; return; }
     inView = measure();
     updatePlayback();
   });
   for (const type of ['playing','canplay','pause','error']) video.addEventListener(type, clearWait);
-  video.addEventListener('waiting', delayWait);
+  video.addEventListener('waiting', () => { delayWait(); watchTransfer(); });
+  video.addEventListener('playing', () => { clearTimeout(watchdog); });
   video.addEventListener('error', () => { if (video.error) fail(); });
   document.addEventListener('play', event => {
     if (event.target === demo) holdDemo();
