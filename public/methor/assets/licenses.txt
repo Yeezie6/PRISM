@@ -1,0 +1,30 @@
+MetHoR · Data and software licenses
+
+Project page and silent film
+https://yeezie6.github.io/methor/
+
+Adapted clips with hand overlays from H2O, OakInk2 (CC BY-SA 4.0), HOT3D (CC BY-SA 4.0 and BY-NC-SA 4.0), EPIC-KITCHENS-100 (CC BY-NC 4.0), Eidon Tracker POV (CC BY 4.0) and Egocentric-10K (Apache 2.0). Meshes use MANO. DM Sans license.
+
+H2O · Kwon et al., ICCV 2021, ETH Zurich
+OakInk2 · Zhan et al., CVPR 2024
+MANO · Romero et al., 2017
+HOT3D · Banerjee et al., 2024
+
+H2O   https://h2odataset.ethz.ch/
+OakInk2   https://oakink.net/v2/
+CC BY-SA 4.0   https://creativecommons.org/licenses/by-sa/4.0/
+HOT3D   https://facebookresearch.github.io/hot3d/
+CC BY-SA 4.0 and BY-NC-SA 4.0   https://www.projectaria.com/datasets/hot3d/license/
+EPIC-KITCHENS-100   https://epic-kitchens.github.io/2020-100.html
+CC BY-NC 4.0   https://creativecommons.org/licenses/by-nc/4.0/
+Eidon Tracker POV   https://huggingface.co/datasets/eidon-ai/tracker-pov
+CC BY 4.0   https://creativecommons.org/licenses/by/4.0/
+Egocentric-10K   https://huggingface.co/datasets/builddotai/Egocentric-10K
+Apache 2.0   https://yeezie6.github.io/methor/assets/Egocentric-10K-LICENSE.txt
+MANO   https://mano.is.tue.mpg.de/
+DM Sans license   https://yeezie6.github.io/methor/assets/DM-Sans-LICENSE.txt
+
+Videos are cropped excerpts with projected hand meshes. The HOT3D reach uses annotated tracks. Outside the field of view, meshes follow predicted joints using the pose and shape of a nearby visible hand. The synthetic-mask examples use boxes derived from visible annotations.
+
+Inter · Rasmus Andersson, SIL Open Font License 1.1
+https://rsms.me/inter/

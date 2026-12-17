@@ -119,25 +119,6 @@
     },{rootMargin:'420px'});
     warmup.observe($('#box'));
   }
-  choices('crop',value=>{
-    const rect=$('#box .rect'),from=rect.getBoundingClientRect();
-    $('#box').dataset.active=value;
-    rect.getAnimations().forEach(a=>a.cancel());
-    const to=rect.getBoundingClientRect();
-    if(!reduced.matches && to.width){
-      const dx=from.left-to.left,dy=from.top-to.top;
-      rect.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+from.width/to.width+','+from.height/to.height+')'},{transform:'none'}],
-        {duration:320,easing:'cubic-bezier(.2,.9,.25,1)'});
-    }
-    const visible=value==='visible';
-    all('#box .hands img').forEach((img,i)=>img.hidden=i!==(visible?0:1));
-    const scores=visible?[14.4,326.3]:[15.8,115.9];
-    all('#box .meter').forEach((row,i)=>{
-      row.querySelector('strong').textContent=scores[i]+' mm';
-      row.querySelector('i').style.setProperty('--pct',scores[i]/326.3*100+'%');
-    });
-  });
-
   all('.wipe input').forEach(input=>{
     input.oninput=()=>{
       input.parentElement.style.setProperty('--split',input.value+'%');
@@ -426,30 +407,12 @@ for (const group of all('[data-views]')) {
       track.mode=video===film&&source.default?'showing':'disabled';
     }
   }
-  const vtt={"en": "WEBVTT\n\n1\n00:00:21.300 --> 00:00:24.867\nWatch the right hand\nas it reaches past the keyboard.\n\n2\n00:00:25.500 --> 00:00:28.000\nThe camera loses sight of it.\n\n3\n00:00:28.300 --> 00:00:29.867\nWhere does it go?\n\n4\n00:00:30.300 --> 00:00:34.667\nA tight crop can make the hand seem\nfarther away than it really is.\n\n5\n00:00:35.200 --> 00:00:37.167\nOnly the box changed.\n\n6\n00:00:37.567 --> 00:00:39.500\nThe hand never moved.\n\n7\n00:00:40.300 --> 00:00:43.533\nTwinBox trains on two crops\nof the same hand.\n\n8\n00:00:44.200 --> 00:00:47.033\nBoth share one complete 3D target.\n\n9\n00:00:47.500 --> 00:00:50.600\nAt test time, a single crop is enough.\n\n10\n00:00:51.000 --> 00:00:54.000\nCaliFlow uses motion\non both sides of a gap\n\n11\n00:00:54.067 --> 00:00:57.267\nto recover the wrist path in world space.\n\n12\n00:00:58.300 --> 00:01:00.400\nOn unseen H2O videos,\n\n13\n00:01:00.467 --> 00:01:03.967\nboth methods use the same\nground-truth right-hand tracks.\n\n14\n00:01:04.200 --> 00:01:06.733\nMetHoR cuts world-space joint error\n\n15\n00:01:06.800 --> 00:01:09.800\nby fifty-eight percent\ncompared with HaWoR.\n\n16\n00:01:10.500 --> 00:01:13.900\nNow watch the hand\ncome back into view.\n\n17\n00:01:15.500 --> 00:01:19.333\nOne continuous motion,\neven beyond the frame.\n", "zh": "WEBVTT\n\n1\n00:00:21.300 --> 00:00:24.867\n留意右手越过键盘的动作。\n\n2\n00:00:25.500 --> 00:00:28.000\n相机已经看不到这只手。\n\n3\n00:00:28.300 --> 00:00:29.867\n它去了哪里？\n\n4\n00:00:30.300 --> 00:00:34.667\n裁框过紧，模型可能误以为手离相机更远。\n\n5\n00:00:35.200 --> 00:00:37.167\n变化的只有裁框。\n\n6\n00:00:37.567 --> 00:00:39.500\n手的位置并没有变。\n\n7\n00:00:40.300 --> 00:00:43.533\nTwinBox 用同一只手的两种裁剪来训练模型。\n\n8\n00:00:44.200 --> 00:00:47.033\n它们共享同一个完整的三维目标。\n\n9\n00:00:47.500 --> 00:00:50.600\n推理时，只需一次裁剪。\n\n10\n00:00:51.000 --> 00:00:54.000\nCaliFlow 利用缺失区间前后的运动，\n\n11\n00:00:54.067 --> 00:00:57.267\n在世界坐标系中补全手腕轨迹。\n\n12\n00:00:58.300 --> 00:01:00.400\n在训练时未见过的 H2O 视频上，\n\n13\n00:01:00.467 --> 00:01:03.967\n两种方法都使用相同的右手真值轨迹。\n\n14\n00:01:04.200 --> 00:01:06.733\n与 HaWoR 相比，MetHoR 将世界坐标系中的\n\n15\n00:01:06.800 --> 00:01:09.800\n关节位置误差降低了 58%。\n\n16\n00:01:10.500 --> 00:01:13.900\n现在，看看右手是怎样回到画面中的。\n\n17\n00:01:15.500 --> 00:01:19.333\n即使手移出画面，动作依然连贯。\n"};
   const vertical={"en": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHow far apart are these hands?\n\n00:00:02.000 --> 00:00:03.933\nH2O · The right hand lets go.\n\n00:00:03.933 --> 00:00:05.633\nWrist spacing ≈ 43.5 cm.\n\n00:00:05.633 --> 00:00:07.000\nBoth hands reach back.\n\n00:00:07.000 --> 00:00:09.067\nOakInk2 · A toy pear splits.\n\n00:00:09.067 --> 00:00:10.767\nWrist spacing ≈ 16.7 cm.\n\n00:00:10.767 --> 00:00:12.000\nHands move apart.\n\n00:00:12.000 --> 00:00:15.000\nMetHoR · Yiqing Wang et al.\nyeezie6.github.io/methor/\n", "zh": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n这双手相隔多远？\n\n00:00:02.000 --> 00:00:03.933\nH2O · 右手松开瓶子。\n\n00:00:03.933 --> 00:00:05.633\n两腕相距约 43.5 厘米。\n\n00:00:05.633 --> 00:00:07.000\n双手再次靠近瓶子。\n\n00:00:07.000 --> 00:00:09.067\nOakInk2 · 玩具梨分开了。\n\n00:00:09.067 --> 00:00:10.767\n两腕相距约 16.7 厘米。\n\n00:00:10.767 --> 00:00:12.000\n双手逐渐分开。\n\n00:00:12.000 --> 00:00:15.000\nMetHoR · Yiqing Wang 等\nyeezie6.github.io/methor/\n"};
   if(location.protocol==='file:'){
-    if('VTTCue' in window)localTracks(film,vtt);
-    // A local file link can navigate away from the page even with a download
-    // attribute. Use the same VTT bytes as the local player for normal clicks.
-    for(const link of document.querySelectorAll('.film-script a[download]')){
-      const parts=/^MetHoR-(15|80)s[.](en|zh)[.]vtt$/.exec(link.download);
-      if(!parts)continue;
-      const text=(parts[1]==='15'?vertical:vtt)[parts[2]];
-      link.addEventListener('click',event=>{
-        if(event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.button!==0)return;
-        const file=document.createElement('a');
-        file.href=URL.createObjectURL(new Blob([text],{type:'text/vtt;charset=utf-8'}));
-        file.download=link.download;
-        event.preventDefault();
-        file.click();
-        setTimeout(()=>URL.revokeObjectURL(file.href),30000);
-      });
-    }
     // Keep the demo and playback position when a browser
     // opens a bundled file instead of downloading another copy.
     document.querySelector('#citation a[download]').textContent='Open .bib';
-    const fullFile=document.querySelector('.film-links a[download][href$=".mp4"]');
+    const fullFile=document.getElementById('download-film');
     fullFile.textContent='Open film · 1080p';
     fullFile.addEventListener('click',()=>film.pause());
     for(const link of document.querySelectorAll('#citation a[download],.film-links a[download]')){
@@ -519,11 +482,6 @@ for (const group of all('[data-views]')) {
   film.addEventListener('seeking', feedback);
   film.addEventListener('seeked', feedback);
   for(const event of ['play','pause','waiting','canplay','playing','ended'])film.addEventListener(event,feedback);
-  document.querySelectorAll('a[href="#credits"]').forEach(a=>a.addEventListener('click',()=>{
-    document.querySelector('.source-list').open=true;
-  }));
-  if(location.hash==='#credits')document.querySelector('.source-list').open=true;
-  // The browser may restore a stale scroll offset after an expanded summary closes on reload.
   window.addEventListener('pageshow',event=>{
     if(event.persisted)return;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{

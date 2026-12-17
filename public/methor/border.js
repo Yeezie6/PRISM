@@ -1,205 +1,392 @@
 (() => {
   'use strict';
-  const figure=document.getElementById('fig-1');
-  const root=figure?.querySelector('#border-motion[data-border-player="scenes"]');
+
+  const figure = document.getElementById('fig-1');
+  const root = figure?.querySelector('#border-motion[data-border-player="scenes"]');
   if (!root || root.dataset.bound) return;
-  const $=s=>root.querySelector(s);
-  const video=$('video'), frame=$('.bs-frame'), poster=$('.bs-poster');
-  if (!video.canPlayType('video/mp4')) return;
-  root.dataset.bound='1';
-  const grid=figure.querySelector('#border-grid'), failure=$('.bs-failure');
-  const play=$('.bs-play'), position=$('.bs-position'), clock=$('.bs-clock'), expand=$('.bs-expand');
-  const scenes=[...root.querySelectorAll('.bs-scenes button')];
-  const modes=[...figure.querySelectorAll('[data-border]')];
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const saver=!!navigator.connection?.saveData;
-  const fps=30, count=150;
-  let wanted=!reduced.matches&&!saver, visible=false, dragging=false, pending=null;
-  let scene=0, offset=0, timer=0, tick=0, broken=false, fallback=false;
-  let oldInert=[];
-  const other=v=>v instanceof HTMLVideoElement && v!==video && !v.paused && !v.ended && v.isConnected;
-  const allowed=()=>!document.hidden && (visible||figure.classList.contains('bs-full'));
-  const label=()=>{
-    const mode=root.dataset.view==='inside'?'prediction inside the border':'full prediction';
-    video.setAttribute('aria-label',scenes[scene].getAttribute('aria-label')+', '+mode);
-  };
+
+  const frame = root.querySelector('.bs-frame');
+  const videos = [...frame.querySelectorAll('video')];
+  if (videos.length !== 2 || !videos[0].canPlayType('video/mp4')) return;
+  root.dataset.bound = '1';
+
+  const poster = frame.querySelector('.bs-poster');
+  const failure = frame.querySelector('.bs-failure');
+  const play = root.querySelector('.bs-play');
+  const position = root.querySelector('.bs-position');
+  const clock = root.querySelector('.bs-clock');
+  const expand = root.querySelector('.bs-expand');
+  const buttons = [...root.querySelectorAll('.bs-scenes button')];
+  const clips = buttons.map(button => ({
+    file: button.dataset.file,
+    start: Number(button.dataset.start),
+    frames: Number(button.dataset.frames),
+    label: button.getAttribute('aria-label')
+  }));
+  const slots = videos.map(video => ({video, scene: -1, offset: 0, primed: false, failed: false}));
+  const fps = 30;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const saver = !!navigator.connection?.saveData;
+  const grid = figure.querySelector('#border-grid');
+  const stills = figure.querySelector('#border-stills');
+  const modes = [...figure.querySelectorAll('[data-border]')];
+
+  let wanted = !reduced.matches && !saver;
+  let visible = false;
+  let dragging = false;
+  let current = null;
+  let request = null;
+  let scene = 0;
+  let offset = 0;
+  let timer = 0;
+  let tick = 0;
+  let fallback = false;
+  let oldInert = [];
+
+  const upcoming = () => (scene + 1) % clips.length;
+  const spare = () => slots.find(slot => slot !== current);
+  const allowed = () => !document.hidden && !document.querySelector('dialog[open]') &&
+    (visible || figure.classList.contains('bs-full'));
+  const other = video => video instanceof HTMLVideoElement && !frame.contains(video) &&
+    video.isConnected && !video.paused && !video.ended;
+
+  function label() {
+    const view = root.dataset.view === 'inside' ? 'prediction inside the border' : 'full prediction';
+    frame.setAttribute('aria-label', clips[scene].label + ', ' + view);
+  }
+
   function mode(value) {
-    root.dataset.view=value==='inside'?'inside':'all';
-    modes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.border===root.dataset.view)));
+    root.dataset.view = value === 'inside' ? 'inside' : 'all';
+    modes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.border === root.dataset.view)));
     label();
   }
-  modes.forEach(b=>b.addEventListener('click',()=>mode(b.dataset.border)));
-  if (grid) {
-    new MutationObserver(()=>mode(grid.dataset.view)).observe(grid,{attributes:true,attributeFilter:['data-view']});
-    mode(grid.dataset.view);
+
+  function update(index, nextOffset) {
+    scene = index;
+    root.dataset.scene = String(index);
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    position.max = String(clips[index].frames - 1);
+    paintPosition(nextOffset);
+    label();
   }
-  function update(index,n) {
-    if (index!==scene) {
-      scene=index;
-      root.dataset.scene=String(scene);
-      scenes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===scene)));
-      label();
+
+  function progress() {
+    tick = 0;
+    if (!current || request || dragging || current.video.seeking) return;
+    const clip = clips[scene];
+    const passed = current.video.currentTime * fps - clip.start;
+    if (passed >= clip.frames - .5 || current.video.ended) {
+      select(upcoming(), 0);
+      return;
     }
-    offset=n;
-    const t=(n/fps).toFixed(1);
-    position.value=String(n);
-    position.style.setProperty('--pct',(100*n/(count-1))+'%');
-    position.setAttribute('aria-valuetext',t+' of 5 seconds');
-    clock.textContent=t+' / 5.0 s';
+    const next = Math.max(0, Math.floor(passed + .0001));
+    if (next !== offset) paintPosition(next);
+    if (!current.video.paused) tick = requestAnimationFrame(progress);
   }
-  function state() {
-    const playing=!video.paused&&!video.ended&&!broken;
-    play.classList.toggle('is-on',playing);
-    play.setAttribute('aria-label',playing?'Pause clip':'Play clip');
-    if (playing&&!tick) tick=requestAnimationFrame(draw);
-    if (!playing&&tick) {cancelAnimationFrame(tick);tick=0;}
+
+  function paintPosition(next) {
+    offset = next;
+    const count = clips[scene].frames;
+    const elapsed = (offset / fps).toFixed(1);
+    const duration = (count / fps).toFixed(1);
+    position.value = String(offset);
+    position.style.setProperty('--pct', (100 * offset / Math.max(1, count - 1)) + '%');
+    position.setAttribute('aria-valuetext', elapsed + ' of ' + duration + ' seconds');
+    clock.textContent = elapsed + ' / ' + duration + ' s';
   }
-  function sync() {
-    if (broken||pending!==null||video.seeking||video.readyState<2) return;
-    poster.hidden=true;
-    if (dragging) return;
-    const f=Math.min(2*count-1,Math.max(0,Math.floor(video.currentTime*fps+.0001)));
-    if (f!==scene*count+offset) update(Math.floor(f/count),f%count);
+
+  function playbackState() {
+    const playing = current && !current.video.paused && !current.video.ended;
+    const starting = request && wanted && allowed() && failure.hidden;
+    play.classList.toggle('is-on', !!(playing || starting));
+    play.setAttribute('aria-label', playing || starting ? 'Pause clip' : 'Play clip');
+    if (playing && !dragging && !request && !tick) tick = requestAnimationFrame(progress);
+    if ((!playing || dragging || request) && tick) {
+      cancelAnimationFrame(tick);
+      tick = 0;
+    }
   }
-  function draw() {
-    tick=0; sync();
-    if (!video.paused&&!video.ended) tick=requestAnimationFrame(draw);
+
+  function disarm() {
+    clearTimeout(timer);
+    timer = 0;
   }
-  function disarm() {clearTimeout(timer);timer=0;}
-  function fail() {
-    disarm(); broken=true; pending=null; video.pause(); state();
-    failure.hidden=false; poster.hidden=false;
+
+  function fail(slot) {
+    slot.failed = true;
+    if (request?.slot !== slot && current !== slot) return;
+    disarm();
+    slot.video.pause();
+    failure.hidden = false;
+    playbackState();
   }
-  function guard() {
-    if (timer||broken||document.hidden) return;
-    timer=setTimeout(()=>{timer=0;if (allowed()&&(video.readyState<2||video.seeking||(!video.paused&&video.readyState<3))) fail();},12000);
+
+  function guard(slot) {
+    if (timer || !allowed()) return;
+    timer = setTimeout(() => {
+      timer = 0;
+      if (!allowed()) return;
+      if (request?.slot === slot || (current === slot && slot.video.readyState < 3)) fail(slot);
+    }, 12000);
   }
-  function load() {
-    if (video.hasAttribute('src')) return;
-    video.muted=true;
-    video.preload='auto';
-    video.src=video.dataset.file;
-    guard();
+
+  function available(slot) {
+    return slot.primed && !slot.failed && !slot.video.seeking && slot.video.readyState >= 2;
   }
-  function applySeek() {
-    if (pending===null||!video.readyState||broken) return;
-    const target=pending;pending=null;
-    video.currentTime=target/fps;
-    guard();
+
+  function settle(slot) {
+    if (!available(slot) || request?.slot !== slot) return;
+    if (wanted && slot.video.readyState < 3) return;
+    const selection = request;
+    request = null;
+    disarm();
+    failure.hidden = true;
+    current?.video.pause();
+    slots.forEach(item => item.video.classList.toggle('bs-current', item === slot));
+    current = slot;
+    poster.hidden = true;
+    update(slot.scene, slot.offset);
+    reconcile(selection.explicit);
+    warmNext();
   }
-  function seek(index,n) {
-    const switching=index!==scene;
-    update(index,n);
-    if (switching) poster.hidden=false;
-    pending=index*count+n;
-    if (broken) return;
-    load(); applySeek();
+
+  function prepare(slot, index, nextOffset, force = false) {
+    if (!force && slot.scene === index && slot.offset === nextOffset && !slot.failed) {
+      settle(slot);
+      return;
+    }
+    const file = clips[index].file;
+    const reload = force || slot.video.getAttribute('src') !== file || slot.failed;
+    slot.scene = index;
+    slot.offset = nextOffset;
+    slot.primed = false;
+    slot.failed = false;
+    slot.video.preload = 'auto';
+    if (reload) {
+      slot.video.src = file;
+      if (force) slot.video.load();
+    } else {
+      prime(slot);
+    }
   }
-  function reconcile(explicit=false) {
-    if (broken||dragging||!wanted||!allowed()) {video.pause();state();return;}
-    if (!explicit && [...document.querySelectorAll('video')].some(other)) return;
-    load(); applySeek(); guard();
-    if (!video.paused) return;
-    const p=video.play(); state();
-    if (p) p.catch(e=>{
-      if (e.name==='AbortError'||!video.paused) return;
-      if (e.name==='NotAllowedError') {wanted=false;state();}
-      else fail();
-    });
+
+  function prime(slot) {
+    if (slot.scene < 0 || slot.video.readyState < 1 || slot.failed) return;
+    const target = (clips[slot.scene].start + slot.offset) / fps;
+    slot.primed = true;
+    if (Math.abs(slot.video.currentTime - target) > .001) slot.video.currentTime = target;
+    settle(slot);
   }
+
+  function select(index, nextOffset, explicit = false, force = false) {
+    disarm();
+    current?.video.pause();
+    failure.hidden = true;
+    const slot = spare();
+    request = {slot, index, offset: nextOffset, explicit};
+    prepare(slot, index, nextOffset, force);
+    if (request) guard(slot);
+    playbackState();
+  }
+
+  function warmNext() {
+    if (!current || request || !wanted || !allowed()) return;
+    const slot = spare();
+    if (!slot.failed || slot.scene !== upcoming()) prepare(slot, upcoming(), 0);
+  }
+
+  function reconcile(explicit = false) {
+    if (!allowed() || dragging || !wanted || !failure.hidden ||
+        (!explicit && [...document.querySelectorAll('video')].some(other))) {
+      current?.video.pause();
+      if (!wanted) {
+        if (request) settle(request.slot);
+        if (current && !request) disarm();
+      }
+      playbackState();
+      return;
+    }
+    if (request) {
+      guard(request.slot);
+      settle(request.slot);
+    } else if (!current) {
+      select(scene, offset, explicit);
+    } else if (current.video.paused) {
+      const active = current;
+      active.video.play()?.catch(error => {
+        if (current !== active || error.name === 'AbortError' || !active.video.paused) return;
+        if (error.name === 'NotAllowedError') {
+          wanted = false;
+          playbackState();
+        } else fail(active);
+      });
+      warmNext();
+    }
+    playbackState();
+  }
+
   function retry() {
-    failure.hidden=true; broken=false;
-    pending=scene*count+offset;
-    video.removeAttribute('src');
-    video.load();
-    load();wanted=true;visible=true;reconcile(true);
+    const target = request || {index: scene, offset};
+    wanted = true;
+    visible = true;
+    select(target.index, target.offset, true, true);
   }
+
   function toggle() {
-    if (broken) return retry();
-    wanted=video.paused;
-    if (wanted) visible=true;
+    if (!failure.hidden) return retry();
+    wanted = play.getAttribute('aria-label') !== 'Pause clip';
+    if (wanted) visible = true;
     reconcile(true);
   }
-  play.addEventListener('click',toggle);
-  frame.addEventListener('click',e=>{if (!e.target.closest('.bs-failure')) toggle();});
-  $('.bs-retry').addEventListener('click',retry);
-  scenes.forEach((button,index)=>button.addEventListener('click',()=>{
-    if (broken) {update(index,0);retry();return;}
-    visible=true;
-    seek(index,0);
-    reconcile(true);
-  }));
+
   function finishDrag() {
     if (!dragging) return;
-    dragging=false;
+    dragging = false;
     reconcile(true);
+    warmNext();
   }
-  position.addEventListener('pointerdown',e=>{
-    if (e.button!==0) return;
-    dragging=true;video.pause();
+
+  play.addEventListener('click', toggle);
+  frame.addEventListener('click', event => { if (!event.target.closest('.bs-failure')) toggle(); });
+  frame.querySelector('.bs-retry').addEventListener('click', retry);
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    visible = true;
+    select(index, 0, true, !failure.hidden);
+  }));
+  position.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    dragging = true;
+    current?.video.pause();
   });
-  position.addEventListener('input',()=>seek(scene,Number(position.value)));
-  for (const ev of ['pointerup','pointercancel']) window.addEventListener(ev,finishDrag);
-  position.addEventListener('blur',finishDrag);
-  video.addEventListener('loadedmetadata',applySeek);
-  for (const ev of ['loadeddata','canplay','seeked','playing','timeupdate']) {
-    video.addEventListener(ev,()=>{
-      if (video.readyState>=2&&!video.seeking) disarm();
-      sync();
-    });
-  }
-  for (const ev of ['play','playing','pause','ended']) video.addEventListener(ev,state);
-  for (const ev of ['waiting','stalled']) video.addEventListener(ev,guard);
-  video.addEventListener('error',fail);
-  document.addEventListener('play',e=>{if (other(e.target)) video.pause();},true);
-  document.addEventListener('pause',e=>{
-    if (e.target!==video&&e.target instanceof HTMLVideoElement&&allowed()) requestAnimationFrame(()=>reconcile());
-  },true);
-  document.addEventListener('visibilitychange',()=>reconcile());
-  window.addEventListener('pagehide',()=>{disarm();video.pause();});
-  window.addEventListener('pageshow',()=>reconcile());
-  reduced.addEventListener?.('change',()=>{if (reduced.matches) {wanted=false;reconcile();}});
-  const native=()=>document.fullscreenElement===figure||document.webkitFullscreenElement===figure;
-  function fullscreenState() {
-    const on=native()||fallback;
-    figure.classList.toggle('bs-full',on);
-    expand.classList.toggle('is-on',on);
-    expand.setAttribute('aria-label',on?'Exit fullscreen':'Enter fullscreen');
-    if (!on) {
-      oldInert.forEach(el=>el.inert=false);oldInert=[];
+  position.addEventListener('input', () => {
+    const next = Number(position.value);
+    paintPosition(next);
+    if (!current || request) return select(scene, next, true);
+    const media = current.video;
+    media.currentTime = (clips[scene].start + next) / fps;
+    guard(current);
+  });
+  for (const event of ['pointerup', 'pointercancel']) window.addEventListener(event, finishDrag);
+  position.addEventListener('blur', finishDrag);
+
+  for (const slot of slots) {
+    const video = slot.video;
+    video.muted = true;
+    video.addEventListener('loadedmetadata', () => prime(slot));
+    for (const event of ['loadeddata', 'canplay', 'seeked']) {
+      video.addEventListener(event, () => {
+        if (slot === current && !request && !video.seeking && video.readyState >= 2) disarm();
+        settle(slot);
+      });
     }
+    for (const event of ['play', 'playing', 'pause']) {
+      video.addEventListener(event, () => {
+        if (slot === current) playbackState();
+      });
+    }
+    video.addEventListener('ended', () => {
+      if (slot === current && !request && wanted && !dragging) select(upcoming(), 0);
+    });
+    for (const event of ['waiting', 'stalled']) {
+      video.addEventListener(event, () => {
+        if ((slot === current && !request) || slot === request?.slot) guard(slot);
+      });
+    }
+    video.addEventListener('error', () => { if (video.error) fail(slot); });
+    video.addEventListener('playing', () => { if (slot === current) disarm(); });
   }
+
+  modes.forEach(button => button.addEventListener('click', () => mode(button.dataset.border)));
+  if (grid) {
+    new MutationObserver(() => mode(grid.dataset.view)).observe(grid, {attributes: true, attributeFilter: ['data-view']});
+    mode(grid.dataset.view);
+  }
+
+  document.addEventListener('play', event => {
+    if (!other(event.target)) return;
+    if (request) request.explicit = false;
+    reconcile();
+  }, true);
+  document.addEventListener('pause', event => {
+    if (!frame.contains(event.target) && event.target instanceof HTMLVideoElement && allowed()) {
+      requestAnimationFrame(() => reconcile());
+    }
+  }, true);
+  document.addEventListener('visibilitychange', () => reconcile());
+  window.addEventListener('pagehide', () => { disarm(); current?.video.pause(); });
+  window.addEventListener('pageshow', () => reconcile());
+  reduced.addEventListener?.('change', () => {
+    if (reduced.matches) {
+      wanted = false;
+      reconcile();
+    }
+  });
+
+  const native = () => document.fullscreenElement === figure || document.webkitFullscreenElement === figure;
+
+  function fullscreenState() {
+    const on = native() || fallback;
+    figure.classList.toggle('bs-full', on);
+    expand.classList.toggle('is-on', on);
+    expand.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+    if (!on) {
+      oldInert.forEach(el => el.inert = false);
+      oldInert = [];
+    }
+    reconcile();
+  }
+
   function overlay() {
-    fallback=true;
-    for (let el=figure;el&&el!==document.body;el=el.parentElement) {
+    fallback = true;
+    for (let el = figure; el && el !== document.body; el = el.parentElement) {
       for (const sibling of el.parentElement.children) {
-        if (sibling!==el&&!sibling.inert) {sibling.inert=true;oldInert.push(sibling);}
+        if (sibling !== el && !sibling.inert) {
+          sibling.inert = true;
+          oldInert.push(sibling);
+        }
       }
     }
     fullscreenState();
-    expand.focus({preventScroll:true});
+    expand.focus({preventScroll: true});
   }
-  function closeOverlay() {fallback=false;fullscreenState();expand.focus({preventScroll:true});}
-  expand.addEventListener('click',async()=>{
+
+  function closeOverlay() {
+    fallback = false;
+    fullscreenState();
+    expand.focus({preventScroll: true});
+  }
+
+  expand.addEventListener('click', async () => {
     if (fallback) return closeOverlay();
-    if (native()) return (document.exitFullscreen||document.webkitExitFullscreen).call(document);
-    const enter=figure.requestFullscreen||figure.webkitRequestFullscreen;
+    if (native()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    const enter = figure.requestFullscreen || figure.webkitRequestFullscreen;
     if (!enter) return overlay();
-    try {await enter.call(figure);}catch {overlay();}
+    try { await enter.call(figure); } catch { overlay(); }
   });
-  document.addEventListener('keydown',e=>{if (fallback&&e.key==='Escape') closeOverlay();});
-  document.addEventListener('fullscreenchange',fullscreenState);
-  document.addEventListener('webkitfullscreenchange',fullscreenState);
-  root.hidden=false; update(0,0);state();
+  document.addEventListener('keydown', event => {
+    if (fallback && event.key === 'Escape') closeOverlay();
+  });
+  document.addEventListener('fullscreenchange', fullscreenState);
+  document.addEventListener('webkitfullscreenchange', fullscreenState);
+
+  root.hidden = false;
+  if (stills) stills.open = false;
+  update(0, 0);
+  playbackState();
   if ('IntersectionObserver' in window) {
-    const near=new IntersectionObserver(([entry])=>{
-      if (entry.isIntersecting) {if (wanted) load();near.disconnect();}
-    },{rootMargin:'300px 0px'});
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      if (wanted && !current && !request) prepare(slots[0], 0, 0);
+      near.disconnect();
+    }, {rootMargin: '300px 0px'});
     near.observe(frame);
-    new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting&&entry.intersectionRatio>=.20;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= .20;
       if (!visible) disarm();
       reconcile();
-    },{threshold:[0,.20]}).observe(frame);
-  } else {visible=true;wanted=false;}
+    }, {threshold: [0, .20]}).observe(frame);
+  } else {
+    visible = true;
+    wanted = false;
+  }
 })();

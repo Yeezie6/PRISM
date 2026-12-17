@@ -5,7 +5,8 @@
   if (!root || root.hasAttribute('data-mc-ready')) return;
   const get = selector => root.querySelector(selector);
   const list = get('.mc-list'), links = [...root.querySelectorAll('.motion-choice')];
-  const player = get('.mc-player'), video = get('#motion-player');
+  const player = get('.mc-player');
+  let video = get('#motion-player');
   const demo = document.querySelector('#player video'), screens = demo?.closest('.screens');
   const toggle = get('.mc-toggle'), seek = get('.mc-seek'), full = get('.mc-full');
   const caption = get('#mc-caption'), detail = get('#mc-detail');
@@ -46,18 +47,70 @@
   const active = el => el !== video && el instanceof HTMLVideoElement && el.isConnected && !el.paused && !el.ended;
   const others = () => [...document.querySelectorAll('video')].filter(active);
   const eligible = () => !document.hidden && (inView || isFull()) && !document.querySelector('dialog[open]');
-  // Reuse the selected thumbnail while the video element clears its previous
-  // frame. The player stays interactive and we never preload a second movie.
-  const cover = new Image();
-  cover.alt = '';
-  cover.hidden = true;
-  cover.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
-  video.after(cover);
+  // Only the current clip plays. Prepare one detached, muted decoder after
+  // playback starts, then promote that very element without resetting its src.
+  let standby = null, cover = null;
+  function makeClip(link, preload) {
+    const clip = document.createElement('video');
+    clip.width = video.width;
+    clip.height = video.height;
+    clip.muted = clip.defaultMuted = clip.playsInline = true;
+    clip.preload = preload;
+    clip.src = link.href;
+    return clip;
+  }
+  function dispose(clip) {
+    if (!clip) return;
+    clip.remove();
+    clip.removeAttribute('src');
+    clip.load();
+  }
+  function prepare() {
+    if (standby || !automatic() || !eligible() || video.paused || !wanted ||
+        links.length < 2 || video.webkitDisplayingFullscreen) return;
+    standby = makeClip(links[(index + 1) % links.length], 'auto');
+  }
   function uncover() {
-    if (cover.hidden) return;
+    if (!cover) return;
+    const incoming = video;
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (video.readyState >= 2 && video.currentSrc === current().href) cover.hidden = true;
+      if (video !== incoming || video.readyState < 2) return;
+      dispose(cover);
+      cover = null;
     }));
+  }
+  function swap(link, resume) {
+    // iPhone's native fullscreen session belongs to the original element.
+    if (video.webkitDisplayingFullscreen) {
+      dispose(standby);
+      standby = null;
+      video.poster = link.dataset.still;
+      video.src = link.href;
+      return;
+    }
+    const old = video;
+    if (standby?.src !== link.href || standby.error) {
+      dispose(standby);
+      standby = null;
+    }
+    video = standby || makeClip(link, resume ? 'auto' : 'none');
+    standby = null;
+    if (resume && !cover && old.readyState >= 2) {
+      cover = old;
+      old.setAttribute('aria-hidden', 'true');
+      old.style.cssText = 'display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none';
+    } else if (!resume) {
+      dispose(cover);
+      cover = null;
+    }
+    old.removeAttribute('id');
+    video.id = 'motion-player';
+    video.setAttribute('aria-describedby', 'mc-detail');
+    if (!cover && video.readyState < 2) video.poster = link.dataset.still;
+    bindVideo();
+    old.before(video);
+    if (cover !== old) dispose(old);
+    if (video.readyState >= 2) uncover();
   }
   function position() {
     const preview = touchSeek?.axis === 'x' ? touchSeek.value : null;
@@ -93,7 +146,7 @@
   function delayWait() {
     clearWait();
     waitTimer = setTimeout(() => {
-      if (!video.paused && video.readyState < 3 && !failed) waiting.hidden = false;
+      if (!cover && !video.paused && video.readyState < 3 && !failed) waiting.hidden = false;
     }, 550);
   }
   function suspend() {
@@ -243,14 +296,10 @@
     caption.querySelector('span').textContent = link.dataset.dataset;
     detail.textContent = link.dataset.description || '';
     get('.mc-error a').href = link.href;
+    swap(link, resume);
     video.setAttribute('aria-label', link.getAttribute('aria-label'));
     clearError();
     pendingSeek = null; scrubbing = false;
-    cover.src = link.dataset.still;
-    cover.hidden = false;
-    video.poster = link.dataset.still;
-    video.src = link.href;
-    video.load();
     controls();
     if (!follow) reveal();
     wanted = resume;
@@ -274,7 +323,6 @@
   get('.mc-prev').addEventListener('click', () => choose(index - 1));
   get('.mc-next').addEventListener('click', () => choose(index + 1));
   get('.mc-retry').addEventListener('click', start);
-  video.addEventListener('click', () => { if (!video.controls) playPause(); });
   toggle.addEventListener('click', playPause);
 
   function applySeek() {
@@ -347,23 +395,33 @@
     finish();
   });
 
-  for (const type of ['loadedmetadata','durationchange']) video.addEventListener(type, () => {
-    if (video.readyState >= 1) { applySeek(); position(); }
-  });
-  for (const type of ['timeupdate','seeked']) video.addEventListener(type, position);
-  for (const type of ['loadeddata','playing','seeked']) video.addEventListener(type, uncover);
-  for (const type of ['play','pause','ended']) video.addEventListener(type, controls);
-  video.addEventListener('ended', () => {
-    if (!video.ended || !wanted || scrubbing || failed) return;
-    misses = 0;
-    if (!automatic()) { wanted = false; return; }
-    inView = measure();
-    updatePlayback();
-  });
-  for (const type of ['playing','canplay','pause','error']) video.addEventListener(type, clearWait);
-  video.addEventListener('waiting', () => { delayWait(); watchTransfer(); });
-  video.addEventListener('playing', () => { clearTimeout(watchdog); });
-  video.addEventListener('error', () => { if (video.error) fail(); });
+  function bindVideo() {
+    // A retired element can still deliver queued media events after a fast skip.
+    const on = (type, handler) => video.addEventListener(type, event => {
+      if (event.currentTarget === video) handler(event);
+    });
+    on('click', () => { if (!video.controls) playPause(); });
+    for (const type of ['loadedmetadata','durationchange']) on(type, () => {
+      if (video.readyState >= 1) { applySeek(); position(); }
+    });
+    for (const type of ['timeupdate','seeked']) on(type, position);
+    for (const type of ['loadeddata','playing','seeked']) on(type, uncover);
+    for (const type of ['play','pause','ended']) on(type, controls);
+    on('ended', () => {
+      if (!video.ended || !wanted || scrubbing || failed) return;
+      misses = 0;
+      if (!automatic()) { wanted = false; return; }
+      inView = measure();
+      updatePlayback();
+    });
+    for (const type of ['playing','canplay','pause','error']) on(type, clearWait);
+    on('waiting', () => { delayWait(); watchTransfer(); });
+    on('playing', () => { clearTimeout(watchdog); prepare(); });
+    on('error', () => { if (video.error) fail(); });
+    on('webkitbeginfullscreen', fullscreen);
+    on('webkitendfullscreen', fullscreen);
+  }
+  bindVideo();
   document.addEventListener('play', event => {
     if (event.target === demo) holdDemo();
     if (active(event.target) && (!video.paused || requested)) suspend();
@@ -376,7 +434,7 @@
   window.addEventListener('pagehide', suspend);
   window.addEventListener('pageshow', () => { inView = measure(); updatePlayback(); });
   const reduce = () => {
-    if (reduced.matches) { wanted = false; suspend(); }
+    if (reduced.matches) { wanted = false; suspend(); dispose(standby); standby = null; }
   };
   if (reduced.addEventListener) reduced.addEventListener('change', reduce);
   else reduced.addListener(reduce);
@@ -409,8 +467,6 @@
       }
     });
     document.addEventListener('fullscreenchange', fullscreen);
-    video.addEventListener('webkitbeginfullscreen', fullscreen);
-    video.addEventListener('webkitendfullscreen', fullscreen);
   }
   video.muted = true;
   // Leave native single-clip looping intact when enhancement is unavailable.

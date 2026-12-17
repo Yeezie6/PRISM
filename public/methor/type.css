@@ -1,0 +1,134 @@
+@media screen {
+  #in-motion > .gallery-title {
+    margin-bottom: clamp(9px, 1.3vw, 16px);
+  }
+
+  #in-motion > .gallery-title h2 {
+    font-size: clamp(42px, 4.05vw, 59px);
+    line-height: 1.04;
+    letter-spacing: -.04em;
+  }
+
+  #in-motion > .showcase-bar {
+    position: sticky;
+    top: 58px;
+    z-index: 4;
+    padding-block: 4px;
+    background: rgba(255, 255, 255, .96);
+  }
+
+  #in-motion :is(#wall, #hands, #compare, #factory, #demo, #overlays, #projections, #fig-a10, #fig-a11) {
+    scroll-margin-top: 60px;
+  }
+
+  #citation .cite-header { flex-wrap: wrap; gap: 14px 24px; }
+  #citation .cite-header > div { gap: 11px 17px; }
+  #citation .cite-header a { text-underline-offset: .24em; }
+
+  #citation .bibtex {
+    margin-top: 20px;
+    padding: clamp(15px, 3.2vw, 29px);
+    border: 1px solid #dce3ee;
+    border-radius: 15px;
+    background: #f7f9fc;
+    color: #26364a;
+    font: 450 clamp(12px, 1.35vw, 15px)/1.72 "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+    letter-spacing: 0;
+    tab-size: 2;
+  }
+
+  #citation .bibtex code { font: inherit; }
+  #citation .bib-type { color: #1b527f; font-weight: 700; }
+  #citation .bib-key { color: #0f6255; font-weight: 650; }
+  #citation .bib-field { color: #654480; font-weight: 650; }
+
+  #citation .correspondence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin-top: 16px;
+  }
+
+  #citation .film-links {
+    column-gap: 16px;
+    margin: 4px 0 0;
+  }
+
+  #citation .credits {
+    max-width: none;
+    margin-top: 12px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+}
+
+@media screen and (max-width: 940px), screen and (max-height: 845px) {
+  #in-motion > .showcase-bar { top: 52px; }
+}
+
+@media screen and (max-width: 740px) {
+  #in-motion > .gallery-title h2 {
+    font-size: clamp(30px, 7.85vw, 40px);
+    line-height: 1.1;
+  }
+}
+
+@media screen and (max-width: 620px) {
+  #in-motion > .showcase-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 6px;
+    padding-inline: max(8px, calc(var(--gutter) / 2));
+  }
+
+  #in-motion .showcase-modes { width: 100%; max-width: none; }
+
+  #in-motion .showcase-modes button,
+  #in-motion .showcase-modes [data-mode="wall"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 4px clamp(3px, 1.25vw, 12px);
+    font-size: clamp(11px, 3.15vw, 14px);
+    line-height: 1.15;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  #in-motion #wall-toggle {
+    position: static;
+    width: 40px;
+    height: 40px;
+    background: #eeeef0;
+    color: var(--ink);
+  }
+
+  #citation .cite-header { flex-direction: row; align-items: center; }
+  #citation .bibtex { margin-top: 14px; }
+}
+
+@media screen and (forced-colors: active) {
+  #in-motion > .showcase-bar { background: Canvas; }
+}
+
+@media print {
+  #in-motion > .gallery-title { display: none !important; }
+}
+
+@media screen {
+ #citation .bibtex { background:#f7f8fa; border:0; border-radius:18px; padding:24px 30px; }
+ #citation .bibtex code { font:450 clamp(14px,1.18vw,17px)/1.56 DM,system-ui,sans-serif; color:#2e3540; letter-spacing:-.012em; white-space:normal; }
+ #citation .bib-row { display:grid; padding:2px 0 2px 1.5em; grid-template-columns:5.5em minmax(0,1fr); }
+ #citation .bib-row > span:first-child { color:#9197a4; }
+ #citation .bib-row > span:last-child { overflow-wrap:anywhere; }
+ #citation .bibtex :is(.bib-type,.bib-field) { color:#0564b6; font-weight:650; }
+ #citation .bib-key { color:#24272e; font-weight:650; }
+ #citation .film-links { display:flex; flex-wrap:wrap; gap:8px 20px; padding-top:4px; align-items:center; }
+ #citation .film-links a { font-size:14px; font-weight:530; min-height:32px; }
+ #citation #credits { color:#676a72; }
+}
+@media screen and (max-width:650px) {
+ #citation .bibtex { padding:16px; }
+ #citation .bib-row { padding:.25em 0; grid-template-columns:4.45em minmax(0,1fr); }
+ #citation .film-links { gap:3px 15px; }
+}
