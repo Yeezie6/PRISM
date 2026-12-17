@@ -31,21 +31,21 @@
   <meta property="og:title" content="MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos">
   <meta property="og:description" content="One egocentric video. Two hands moving in a shared 3D world. Explore interactive reconstructions from H2O and OakInk2.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://yeezie6.github.io/MetHoR/assets/teaser-cover.jpg?v=a745d9039a">
+  <meta property="og:image" content="https://yeezie6.github.io/MetHoR/assets/teaser-cover.jpg?v=3d3d3365f2">
   <meta property="og:image:width" content="1920">
   <meta property="og:image:height" content="1080">
   <meta property="og:image:alt" content="The MetHoR wordmark over 36 first-person views with reconstructed hand meshes.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MetHoR: Metric Hand Motion Reconstruction from Egocentric Videos">
   <meta name="twitter:description" content="One egocentric video. Two hands moving in a shared 3D world. Explore interactive reconstructions from H2O and OakInk2.">
-  <meta name="twitter:image" content="https://yeezie6.github.io/MetHoR/assets/teaser-cover.jpg?v=a745d9039a">
+  <meta name="twitter:image" content="https://yeezie6.github.io/MetHoR/assets/teaser-cover.jpg?v=3d3d3365f2">
   <meta name="twitter:image:alt" content="The MetHoR wordmark over 36 first-person views with reconstructed hand meshes.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=043a9168bc">
+  <link rel="stylesheet" href="style.css?v=bd716bf277">
   <link rel="stylesheet" href="architecture.css?v=d7df77dea9">
-  <link rel="preload" as="image" href="assets/teaser-poster.webp?v=e821504bd6" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/teaser-poster.webp?v=3bc03e8c59" fetchpriority="high">
   <script defer src="assets/depth.js"></script>
-  <script defer src="page.js?v=6fc0e68f84"></script>
+  <script defer src="page.js?v=5b8ef09043"></script>
   <script defer fetchpriority="high" src="assets/motion-data.js?v=2"></script>
   <script defer fetchpriority="high" src="viewer.js?v=a705c14d0a"></script>
   <script defer src="motion.js?v=8902bf7b81"></script>
@@ -53,7 +53,7 @@
   <script defer src="architecture.js?v=64d4fcc3e5"></script>
 </head>
 <body id="top">
-<a class="skip" href="#demo">Skip to the interactive demo</a>
+<a class="skip" href="#in-motion">Skip to the interactive clips</a>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
   <symbol id="paper" viewBox="0 0 24 24"><path d="M6 2h8l5 5v14H5V2zM14 2v6h5M9 12h6M9 16h6"/></symbol>
@@ -73,7 +73,7 @@
   <div class="wrap bar">
     <a href="#top" class="brand" aria-label="MetHoR home"><img src="assets/wordmark.png" alt="MetHoR" width="2400" height="768"></a>
     <nav id="sections" aria-label="Main">
-      <a href="#demo">Compare</a><a href="#illusion">Box Illusion</a><a href="#method">Method</a><a href="#results">Results</a><a href="#fig-a10">Gallery</a><a href="#citation">BibTeX</a>
+      <a href="#in-motion">Motion</a><a href="#compare">Compare</a><a href="#illusion">Box Illusion</a><a href="#method">Method</a><a href="#results">Results</a><a href="#factory">Factory</a><a href="#citation">BibTeX</a>
     </nav>
     <a class="film-jump" href="#film" aria-label="Watch the one-minute research film"><svg aria-hidden="true"><use href="#playIcon"/></svg>Film <span class="duration">1:00</span></a>
     <a class="btn solid" href="assets/MetHoR.pdf?v=bed29308" target="_blank" rel="noopener" aria-label="Read the paper (PDF)">Paper <svg class="arrow"><use href="#arrow"/></svg></a>
@@ -85,11 +85,11 @@
     <h1 id="title"><span class="wordmark">MetHoR</span><span class="visually-hidden">: </span>Metric Hand Motion Reconstruction <span class="subtitle">from Egocentric Videos</span></h1>
   <section id="teaser" aria-label="MetHoR in motion">
     <video id="teaser-video" width="1920" height="1080" controls muted playsinline preload="none"
-      poster="assets/teaser-poster.webp?v=e821504bd6" src="assets/MetHoR-teaser.mp4?v=8908e9bd7b"
-      aria-label="Thirty-six clips surround a hand that leaves the camera view and returns. Pink meshes mark left hands and blue meshes mark right hands.">
-      <a href="assets/MetHoR-teaser.mp4?v=8908e9bd7b">Watch the 21-second preview</a>
+      poster="assets/teaser-poster.webp?v=3bc03e8c59" src="assets/MetHoR-teaser.mp4?v=b5dcbe5619"
+      aria-label="Thirty-six views surround a hand leaving the frame and returning. The black MetHoR wordmark crosses a purple border, fills with pink and blue meshes, then returns halfway.">
+      <a href="assets/MetHoR-teaser.mp4?v=b5dcbe5619">Watch the 21-second preview</a>
     </video>
-    <img id="teaser-still" src="assets/teaser-poster.webp?v=e821504bd6" alt="The MetHoR wordmark over a mosaic of 36 hand reconstructions." width="1920" height="1080" hidden>
+    <img id="teaser-still" src="assets/teaser-poster.webp?v=3bc03e8c59" alt="The MetHoR wordmark over a mosaic of 36 hand reconstructions." width="1920" height="1080" hidden>
     <div class="teaser-bar">
       <div class="teaser-transport" role="group" aria-label="Preview controls" hidden>
         <button type="button" id="teaser-toggle" aria-label="Play preview" title="Play preview">
@@ -116,8 +116,8 @@
         <img src="assets/truncation.webp?v=3cee637572" srcset="assets/truncation-thumb.webp?v=0a6c890663 192w, assets/truncation.webp?v=3cee637572 2400w" sizes="48px" width="2400" height="1459" alt="Figure 1. MetHoR reconstructs hands crossing synthetic borders in 36 selected frames.">
         Fig. 1 <svg aria-hidden="true"><use href="#expand"/></svg>
       </a>
-      <a href="#demo" class="teaser-demo" aria-label="Compare 3D hand reconstructions">
-        <svg aria-hidden="true"><use href="#cube"/></svg><span>Compare<span class="teaser-long"> in 3D</span></span>
+      <a href="#in-motion" class="teaser-demo" aria-label="Watch hands leave and return to the camera view">
+        <svg aria-hidden="true"><use href="#playIcon"/></svg><span>Clips<span class="teaser-long"> in motion</span></span>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
       </a>
     </div>
@@ -143,11 +143,87 @@
     <p class="institutions"><span><sup>1</sup>Shanghai Jiao Tong University</span> <span><sup>2</sup>Sharpa Robotics</span></p>
 
   </section>
-  <figure id="demo" class="wrap">
-    <div class="compare-heading">
-      <h2>Compare in 3D</h2>
-      <a href="#overlays">Mesh overlays ↓</a>
+  <section id="in-motion" class="wrap" aria-labelledby="motion-title">
+    <div class="compare-heading"><h2 id="motion-title">Hands in motion</h2><a href="#compare">Compare in 3D ↓</a></div>
+    <figure id="motion-clips" aria-labelledby="mc-heading" style="--mc-ratio:1.77778">
+      <div class="mc-player">
+        <div class="mc-picture">
+          <video id="motion-player" src="assets/outside.mp4" poster="assets/outside.webp" width="1600" height="900" muted playsinline loop controls preload="none" loading="lazy" aria-label="Out of view and back, HOT3D" aria-describedby="mc-caption">
+            <a href="assets/outside.mp4">Open the first clip</a>
+          </video>
+          <span class="mc-buffer" role="status" hidden>Loading clip…</span>
+        </div>
+        <div class="mc-controls" role="group" aria-label="Clip playback" hidden>
+          <button type="button" class="mc-toggle" aria-label="Play clip" aria-controls="motion-player">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path class="mc-play" d="M6 4.8v14.4L19 12z"/><path class="mc-pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <input class="mc-seek" type="range" min="0" max="5" step="0.01" value="0" aria-label="Clip position" aria-controls="motion-player">
+          <span class="mc-clock" aria-hidden="true"><span>0:00</span> / <span>5 s</span></span>
+          <button type="button" class="mc-full" aria-label="Full screen" aria-controls="motion-player" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path class="mc-expand" d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/><path class="mc-shrink" d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>
+          </button>
+        </div>
+        <div class="mc-error" hidden><span role="status">The clip couldn’t load.</span> <button type="button" class="mc-retry">Retry</button> <a href="assets/outside.mp4">Open MP4</a></div>
+      </div>
+      <div class="mc-browser">
+        <div class="mc-head">
+          <h3 id="mc-heading">Clips</h3>
+          <div class="mc-steps" hidden>
+            <span class="mc-index" aria-hidden="true">1 / 7</span>
+            <button type="button" class="mc-prev" aria-label="Previous clip" aria-controls="motion-player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></button>
+            <button type="button" class="mc-next" aria-label="Next clip" aria-controls="motion-player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></button>
+          </div>
+        </div>
+        <div class="mc-list" role="group" aria-labelledby="mc-heading">
+          <a class="motion-choice" href="assets/outside.mp4" data-still="assets/outside.webp" data-description="The purple outlines mark the camera views. Watch one hand cross the left edge and both hands drop below the bottom edge." data-seconds="5" aria-current="true">
+            <img src="assets/outside.webp" alt="" loading="lazy" width="1600" height="900">
+            <span class="mc-label"><strong>Out of view and back</strong><span>HOT3D</span></span>
+            <time datetime="PT5S">5 s</time>
+          </a>
+          <a class="motion-choice" href="assets/recon-01.mp4" data-still="assets/recon-01.webp" data-description="The left hand takes the wooden spoon from the right hand." data-seconds="5">
+            <img src="assets/recon-01.webp" alt="" loading="lazy" width="960" height="540">
+            <span class="mc-label"><strong>Passing a spoon</strong><span>HOT3D</span></span>
+            <time datetime="PT5S">5 s</time>
+          </a>
+          <a class="motion-choice" href="assets/recon-02.mp4" data-still="assets/recon-02.webp" data-description="The left hand sets down a beaker of beads as the right turns the bottle upright and reaches for its cap." data-seconds="5">
+            <img src="assets/recon-02.webp" alt="" loading="lazy" width="848" height="480">
+            <span class="mc-label"><strong>After the pour</strong><span>OakInk2</span></span>
+            <time datetime="PT5S">5 s</time>
+          </a>
+          <a class="motion-choice" href="assets/recon-03.mp4" data-still="assets/recon-03.webp" data-description="The left hand steadies the milk carton while the right hand twists the cap." data-seconds="6">
+            <img src="assets/recon-03.webp" alt="" loading="lazy" width="960" height="540">
+            <span class="mc-label"><strong>Twisting a cap</strong><span>H2O</span></span>
+            <time datetime="PT6S">6 s</time>
+          </a>
+          <a class="motion-choice" href="assets/recon-04.mp4" data-still="assets/recon-04.webp" data-description="The right hand moves a red spatula across the plate while the left steadies the rim." data-seconds="5">
+            <img src="assets/recon-04.webp" alt="" loading="lazy" width="960" height="540">
+            <span class="mc-label"><strong>Using a spatula</strong><span>HOT3D</span></span>
+            <time datetime="PT5S">5 s</time>
+          </a>
+          <a class="motion-choice" href="assets/recon-05.mp4" data-still="assets/recon-05.webp" data-description="Watch the grip change as the hands bring the plug and power strip together." data-seconds="5">
+            <img src="assets/recon-05.webp" alt="" loading="lazy" width="848" height="480">
+            <span class="mc-label"><strong>Connecting a plug</strong><span>OakInk2</span></span>
+            <time datetime="PT5S">5 s</time>
+          </a>
+          <a class="motion-choice" href="assets/recon-06.mp4" data-still="assets/recon-06.webp" data-description="The right hand tips a bottle toward the left palm. The left hand then rubs the right forearm." data-seconds="6">
+            <img src="assets/recon-06.webp" alt="" loading="lazy" width="960" height="540">
+            <span class="mc-label"><strong>Applying lotion</strong><span>H2O</span></span>
+            <time datetime="PT6S">6 s</time>
+          </a>
+        </div>
+      </div>
+      <figcaption id="mc-caption" aria-live="polite" aria-atomic="true"><strong>Out of view and back.</strong> <span>The purple outlines mark the camera views. Watch one hand cross the left edge and both hands drop below the bottom edge.</span></figcaption>
+    </figure>
+    <p class="mc-note">We use annotated tracks. Outside the frame, we fit the nearest visible hand shape and pose to the 3D joints predicted by MetHoR.</p>
+  </section>
+  <section id="compare" class="wrap" aria-labelledby="compare-title">
+    <div class="compare-heading"><h2 data-view-title id="compare-title">Compare in 3D</h2>
+<div class="switch" role="group" aria-label="Comparison view" data-views hidden>
+        <button type="button" data-panel="demo" aria-controls="demo" aria-pressed="true" data-title="Compare in 3D">3D views</button>
+        <button type="button" data-panel="projections" aria-controls="projections" aria-pressed="false" data-title="From pixels to hand meshes">Input vs. mesh</button>
+      </div>
     </div>
+    <figure id="demo" aria-label="Synchronized 3D reconstructions">
     <div id="player" data-preview>
       <div class="compare-tools">
         <div class="switch model-switch" role="group" aria-label="Models to display">
@@ -245,129 +321,83 @@
     </div>
   </figure>
 
-  <section id="overlays" class="wrap" aria-labelledby="ov-heading">
-    <div class="ov-heading">
-      <h2 id="ov-heading">Mesh overlays</h2>
-      <div class="switch ov-scenes" role="group" aria-label="Factory scene" hidden>
-        <button type="button" aria-pressed="true" data-ov-scene="fabric" aria-controls="ov-video">Fabric</button>
-        <button type="button" aria-pressed="false" data-ov-scene="parts" aria-controls="ov-video">Parts</button>
+    <div class="qual" id="projections">
+      <h3>From pixels to hand meshes.</h3>
+      <div id="mesh-comparison" hidden>
+        <div class="mp-tabs" role="group" aria-label="Mesh comparisons">
+          <button type="button" aria-pressed="true" data-mp-mode="clips" aria-controls="mp-movies">Video clips</button>
+          <button type="button" aria-pressed="false" data-mp-mode="paper">Paper frames</button>
+        </div>
+        <p class="mp-intro">Drag each divider to compare the input on the left with the projected meshes on the right in the same frame. Both clips use ground-truth hand tracks. MetHoR estimates the hand meshes and camera motion.</p>
+        <div class="mp-movies" id="mp-movies">
+          <figure class="mp-card">
+            <div class="mp-view" style="--mp-split:42%">
+              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-file="assets/compare-h2o.mp4"></video>
+              <canvas id="mp-h2o" width="960" height="540" role="img" aria-label="H2O. A person pulls a packet from an orange box. The right side shows the estimated hands."></canvas>
+              <span class="mp-line" aria-hidden="true"></span>
+              <span class="mp-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span>
+              <input class="mp-divider" type="range" min="0" max="100" value="42" aria-label="H2O input visibility" aria-controls="mp-h2o">
+              <span class="mp-loading" role="status">Loading clip…</span>
+              <div class="mp-failure" hidden><span role="status">Couldn’t load the H2O clip.</span><button type="button">Retry</button></div>
+            </div>
+            <figcaption>
+              <strong>H2O</strong>
+              <button type="button" class="mp-play" aria-label="Play H2O" aria-controls="mp-h2o" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.8v14.4L19 12z"/><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+              <input class="mp-time" type="range" min="0" max="1" value="0" step="0.01" aria-label="H2O video position" aria-controls="mp-h2o" disabled>
+              <span class="mp-clock" aria-hidden="true"></span>
+            </figcaption>
+          </figure>
+          <figure class="mp-card">
+            <div class="mp-view" style="--mp-split:42%">
+              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-file="assets/compare-oak.mp4"></video>
+              <canvas id="mp-oak" width="848" height="480" role="img" aria-label="OakInk2. A person cuts a toy pear in half. The right side shows the estimated hands."></canvas>
+              <span class="mp-line" aria-hidden="true"></span>
+              <span class="mp-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span>
+              <input class="mp-divider" type="range" min="0" max="100" value="42" aria-label="OakInk2 input visibility" aria-controls="mp-oak">
+              <span class="mp-loading" role="status">Loading clip…</span>
+              <div class="mp-failure" hidden><span role="status">Couldn’t load the OakInk2 clip.</span><button type="button">Retry</button></div>
+            </div>
+            <figcaption>
+              <strong>OakInk2</strong>
+              <button type="button" class="mp-play" aria-label="Play OakInk2" aria-controls="mp-oak" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.8v14.4L19 12z"/><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+              <input class="mp-time" type="range" min="0" max="1" value="0" step="0.01" aria-label="OakInk2 video position" aria-controls="mp-oak" disabled>
+              <span class="mp-clock" aria-hidden="true"></span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <p><span class="when-ready">Drag the divider to compare the input with MetHoR’s projection on each frame.</span><span class="print-only">Each input appears above its projected hand meshes.</span><span class="when-static">Each frame shows the original image on the left and MetHoR’s projection on the right.</span> All three examples use ground-truth boxes. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=8" target="_blank" rel="noopener">Fig. 6</a> · <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=26" target="_blank" rel="noopener">More SHOW3D examples in Fig. A5</a></p>
+      <div class="image-grid">
+        <figure>
+          <div class="wipe" style="--split:31%">
+            <img src="assets/aria-plain.webp" width="504" height="297" loading="lazy" alt="HOT3D Aria egocentric input">
+            <img src="assets/aria-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
+            <span aria-hidden="true"></span>
+            <input type="range" min="0" max="100" value="31" aria-label="HOT3D Aria input visibility">
+          </div><figcaption>HOT3D Aria</figcaption>
+        </figure>
+        <figure>
+          <div class="wipe" style="--split:31%">
+            <img src="assets/quest-plain.webp" width="504" height="297" loading="lazy" alt="HOT3D Quest3 egocentric input">
+            <img src="assets/quest-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
+            <span aria-hidden="true"></span>
+            <input type="range" min="0" max="100" value="31" aria-label="HOT3D Quest3 input visibility">
+          </div><figcaption>HOT3D Quest3</figcaption>
+        </figure>
+        <figure>
+          <div class="wipe" style="--split:31%">
+            <img src="assets/show-plain.webp" width="504" height="297" loading="lazy" alt="SHOW3D egocentric input">
+            <img src="assets/show-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
+            <span aria-hidden="true"></span>
+            <input type="range" min="0" max="100" value="31" aria-label="SHOW3D input visibility">
+          </div><figcaption>SHOW3D</figcaption>
+        </figure>
       </div>
     </div>
-    <figure>
-      <div class="ov-player">
-        <div class="ov-frame">
-          <div class="ov-models">
-            <strong>MetHoR</strong><span>HaWoR</span><span>WiLoR</span>
-            <div class="switch ov-baselines" role="group" aria-label="Compare MetHoR with">
-              <button type="button" aria-pressed="true" aria-controls="ov-pair">HaWoR</button>
-              <button type="button" aria-pressed="false" aria-controls="ov-pair">WiLoR</button>
-            </div>
-          </div>
-          <div class="ov-picture">
-            <video id="ov-video" width="1728" height="576" muted playsinline loop controls preload="none"
-              aria-label="Aligning fabric. Hand meshes from MetHoR, HaWoR and WiLoR, from left to right."
-              src="assets/models-fabric.mp4" poster="assets/models-fabric.webp"></video>
-            <canvas id="ov-pair" width="1152" height="576" aria-hidden="true"></canvas>
-            <span class="ov-wait" role="status" hidden>Loading clip…</span>
-          </div>
-        </div>
-        <div class="ov-controls" role="group" aria-label="Mesh comparison playback" hidden>
-          <button type="button" class="ov-toggle" aria-label="Play comparison" aria-controls="ov-video">
-            <svg aria-hidden="true"><use href="#playIcon"/></svg>
-          </button>
-          <input id="ov-seek" type="range" min="0" max="113" value="0" step="1" aria-label="Comparison frame" aria-controls="ov-video">
-          <output for="ov-seek" aria-live="off">0.0 / 3.8 s</output>
-          <div class="ov-speed">
-            <select aria-label="Playback speed" aria-controls="ov-video">
-              <option value="0.25">0.25×</option>
-              <option value="0.5">0.5×</option>
-              <option value="1" selected>1×</option>
-              <option value="2">2×</option>
-            </select>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-          </div>
-          <button type="button" class="ov-full" aria-label="Full screen" hidden>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#expand"/><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg>
-          </button>
-        </div>
-        <p class="ov-error" role="status" hidden>Clip unavailable. <button type="button">Retry</button> or <a href="assets/models-fabric.mp4">open the video</a>.</p>
-      </div>
-      <p class="ov-files"><a href="assets/models-fabric.mp4">Fabric video</a> · <a href="assets/models-parts.mp4">Parts video</a></p>
-      <figcaption>Each column shows the same frame and crop. WiLoR uses HaWoR’s boxes. These Egocentric-10K clips have no 3D ground truth. <a class="ref" href="#fig-a11">Wrist depth traces ↓</a></figcaption>
-    </figure>
-  </section>
-
-  <section id="in-motion" class="wrap" aria-labelledby="mc-heading">
-    <figure id="motion-clips" aria-labelledby="mc-heading" style="--mc-ratio:1.77778">
-      <div class="mc-player">
-        <div class="mc-picture">
-          <video id="motion-player" src="assets/outside.mp4" poster="assets/outside.webp" width="1600" height="900" muted playsinline loop controls preload="none" loading="lazy" aria-label="Out of view and back, HOT3D" aria-describedby="mc-caption">
-            <a href="assets/outside.mp4">Open the first clip</a>
-          </video>
-          <span class="mc-buffer" role="status" hidden>Loading clip…</span>
-        </div>
-        <div class="mc-controls" role="group" aria-label="Clip playback" hidden>
-          <button type="button" class="mc-toggle" aria-label="Play clip" aria-controls="motion-player">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path class="mc-play" d="M6 4.8v14.4L19 12z"/><path class="mc-pause" d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-          </button>
-          <input class="mc-seek" type="range" min="0" max="5" step="0.01" value="0" aria-label="Clip position" aria-controls="motion-player">
-          <span class="mc-clock" aria-hidden="true"><span>0:00</span> / <span>5 s</span></span>
-          <button type="button" class="mc-full" aria-label="Full screen" aria-controls="motion-player" hidden>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path class="mc-expand" d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/><path class="mc-shrink" d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>
-          </button>
-        </div>
-        <div class="mc-error" hidden><span role="status">The clip couldn’t load.</span> <button type="button" class="mc-retry">Retry</button> <a href="assets/outside.mp4">Open MP4</a></div>
-      </div>
-      <div class="mc-browser">
-        <div class="mc-head">
-          <h3 id="mc-heading">Selected clips</h3>
-          <div class="mc-steps" hidden>
-            <span class="mc-index" aria-hidden="true">1 / 7</span>
-            <button type="button" class="mc-prev" aria-label="Previous clip" aria-controls="motion-player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></button>
-            <button type="button" class="mc-next" aria-label="Next clip" aria-controls="motion-player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6.5 5.5 5.5-5.5 5.5"/></svg></button>
-          </div>
-        </div>
-        <div class="mc-list" role="group" aria-labelledby="mc-heading">
-          <a class="motion-choice" href="assets/outside.mp4" data-still="assets/outside.webp" data-description="The purple outlines mark the camera views. On the left, one hand moves past the left edge. On the right, both hands slip below the frame. MetHoR predicts their motion until they reappear." data-seconds="5" aria-current="true">
-            <img src="assets/outside.webp" alt="" loading="lazy" width="1600" height="900">
-            <span class="mc-label"><strong>Out of view and back</strong><span>HOT3D</span></span>
-            <time datetime="PT5S">5 s</time>
-          </a>
-          <a class="motion-choice" href="assets/recon-01.mp4" data-still="assets/recon-01.webp" data-description="The left hand takes the wooden spoon from the right hand." data-seconds="5">
-            <img src="assets/recon-01.webp" alt="" loading="lazy" width="960" height="540">
-            <span class="mc-label"><strong>Passing a spoon</strong><span>HOT3D</span></span>
-            <time datetime="PT5S">5 s</time>
-          </a>
-          <a class="motion-choice" href="assets/recon-02.mp4" data-still="assets/recon-02.webp" data-description="The left hand sets down a beaker of beads as the right turns the bottle upright and reaches for its cap." data-seconds="5">
-            <img src="assets/recon-02.webp" alt="" loading="lazy" width="848" height="480">
-            <span class="mc-label"><strong>After the pour</strong><span>OakInk2</span></span>
-            <time datetime="PT5S">5 s</time>
-          </a>
-          <a class="motion-choice" href="assets/recon-03.mp4" data-still="assets/recon-03.webp" data-description="The left hand steadies the milk carton while the right hand twists the cap." data-seconds="6">
-            <img src="assets/recon-03.webp" alt="" loading="lazy" width="960" height="540">
-            <span class="mc-label"><strong>Twisting a cap</strong><span>H2O</span></span>
-            <time datetime="PT6S">6 s</time>
-          </a>
-          <a class="motion-choice" href="assets/recon-04.mp4" data-still="assets/recon-04.webp" data-description="The right hand moves a red spatula across the plate while the left steadies the rim." data-seconds="5">
-            <img src="assets/recon-04.webp" alt="" loading="lazy" width="960" height="540">
-            <span class="mc-label"><strong>Using a spatula</strong><span>HOT3D</span></span>
-            <time datetime="PT5S">5 s</time>
-          </a>
-          <a class="motion-choice" href="assets/recon-05.mp4" data-still="assets/recon-05.webp" data-description="Watch the grip change as the hands bring the plug and power strip together." data-seconds="5">
-            <img src="assets/recon-05.webp" alt="" loading="lazy" width="848" height="480">
-            <span class="mc-label"><strong>Connecting a plug</strong><span>OakInk2</span></span>
-            <time datetime="PT5S">5 s</time>
-          </a>
-          <a class="motion-choice" href="assets/recon-06.mp4" data-still="assets/recon-06.webp" data-description="The right hand tips a bottle toward the left palm. The left hand then rubs the right forearm." data-seconds="6">
-            <img src="assets/recon-06.webp" alt="" loading="lazy" width="960" height="540">
-            <span class="mc-label"><strong>Applying lotion</strong><span>H2O</span></span>
-            <time datetime="PT6S">6 s</time>
-          </a>
-        </div>
-      </div>
-      <figcaption id="mc-caption" aria-live="polite" aria-atomic="true"><strong>Out of view and back.</strong> <span>The purple outlines mark the camera views. On the left, one hand moves past the left edge. On the right, both hands slip below the frame. MetHoR predicts their motion until they reappear.</span></figcaption>
-    </figure>
-    <p class="mc-note">These selected clips use dataset hand tracks. In the first pair, MetHoR predicts 3D joints during gaps. We fit the nearest observed hand shape and pose to those joints to show the mesh outside each camera view.</p>
   </section>
   <p class="print-only print-links">
     <a href="https://yeezie6.github.io/MetHoR/">yeezie6.github.io/MetHoR/</a>
@@ -376,9 +406,47 @@
   </p>
   <section id="illusion" class="wrap story" aria-labelledby="illusion-title">
     <div class="section-title">
-      <div><p class="eyebrow">The Box Illusion</p>
-        <h2 id="illusion-title">Where is<br> the wrist?</h2></div>
-      <p>A small box can mean the hand is far away or that part of it lies outside the frame. Confusing the two can put the wrist at the wrong depth even when the fingers line up in the image.</p>
+      <div><p class="eyebrow">The Box Illusion</p><h2 id="illusion-title">Same hand,<br> two boxes.</h2></div>
+      <p>A small box can mean the hand is far away or partly outside the frame. How far does the predicted wrist move when only the box changes?</p>
+    </div>
+    <p class="box-hint">Try both boxes on this OakInk2 frame.</p>
+    <div id="box" data-active="visible">
+      <div class="source">
+        <img src="assets/crop-source.webp?v=17a" width="768" height="1248" loading="lazy" alt="An OakInk2 hand holds a tray. The gray mesh shows its true position beyond the bottom edge of the frame.">
+        <span class="rect" aria-hidden="true"></span><span class="outside">Outside the frame</span>
+      </div>
+      <div class="compare">
+        <div class="switch" role="group" aria-label="Change the crop of the OakInk2 hand">
+          <button type="button" data-crop="visible" aria-pressed="true">Visible-part box</button>
+          <button type="button" data-crop="full" aria-pressed="false">Full-joint box</button>
+        </div>
+        <div class="hands">
+          <img src="assets/crop-visible.webp?v=17a" width="1480" height="532" loading="lazy" alt="Visible-part box. The blue MetHoR prediction nearly matches the outline. The red EgoHand prediction is much farther away.">
+          <img loading="lazy" fetchpriority="low" src="assets/crop-full.webp?v=17a" width="1480" height="532" alt="Full-joint box. The blue MetHoR hand stays close to the outline. The yellow EgoHand prediction moves closer." hidden>
+        </div>
+        <div class="print-only print-comparison">
+          <p><b>Visible-part box</b> · 3D wrist error<br>MetHoR 14.4 mm · EgoHand 326.3 mm</p>
+          <p><b>Full-joint box</b> · 3D wrist error<br>MetHoR 15.8 mm · EgoHand 115.9 mm</p>
+        </div>
+        <div class="bars" aria-live="polite" aria-atomic="true">
+          <div class="metric-label">3D wrist error <span>Lower is better ↓</span></div>
+          <div class="meter"><b>MetHoR</b><i style="--pct:4.41%"></i><strong>14.4 mm</strong></div>
+          <div class="meter"><b>EgoHand</b><i style="--pct:100%"></i><strong>326.3 mm</strong></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">The outline marks ground truth. Switching boxes changes 3D wrist error by <b>1.4&nbsp;mm</b> for MetHoR and <b>210.4&nbsp;mm</b> for EgoHand in this frame. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=3" target="_blank" rel="noopener">Fig. 2a</a></p>
+    <div class="examples print-pairs">
+      <div>
+        <h3>How often do hands leave the frame?</h3>
+        <p>On average, <b>27% of annotated hand-frames</b> show a hand partly or entirely outside the image. We weight the seven benchmark splits equally. The share approaches half on OakInk2 and HO-Cap. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=3" target="_blank" rel="noopener">Fig. 3</a></p>
+        <p>These <b>six selected examples</b> come from those two datasets. Both methods use the same visible-part box and share a viewpoint in each comparison. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=3" target="_blank" rel="noopener">Fig. 2b</a></p>
+        <div class="pair-stats">
+          <span>MetHoR <b>12.8 mm</b></span><span>EgoHand <b>238.5 mm</b></span>
+        </div>
+        <p class="fine">Mean 3D wrist error on these six frames, measured in camera space before temporal refinement.</p>
+      </div>
+      <a href="assets/teaser-pairs.webp?v=ceb16940ec" class="diagram" data-figure="pairs" aria-label="Enlarge the six comparisons from Figure 2b"><img src="assets/teaser-pairs.webp?v=ceb16940ec" width="1632" height="1014" loading="lazy" alt="Three OakInk2 and three HO-Cap examples. Blue MetHoR hands overlap the ground-truth outlines more closely than red EgoHand hands."><span><svg><use href="#expand"/></svg></span></a>
     </div>
     <figure id="fig-1" aria-label="Reconstructing hands across synthetic borders">
       <div class="border-tools">
@@ -389,11 +457,11 @@
         </div>
         <a href="assets/truncation.webp?v=3cee637572" class="border-all" data-figure="truncation" aria-label="View all 36 selected examples from 13 datasets in Figure 1">
           <img src="assets/truncation.webp?v=3cee637572" srcset="assets/truncation-thumb.webp?v=0a6c890663 192w, assets/truncation-small.webp?v=fbda45c66c 1200w, assets/truncation.webp?v=3cee637572 2400w" sizes="56px" width="2400" height="1459" loading="lazy" alt="36 selected frames from 13 datasets. Pink and blue meshes extend across synthetic borders.">
-          All 36 examples <svg aria-hidden="true"><use href="#expand"/></svg>
+          Fig. 1 · 36 examples <svg aria-hidden="true"><use href="#expand"/></svg>
         </a>
       </div>
       <div id="border-motion" hidden>
-        <p id="bm-note"><strong>Two HOT3D clips.</strong> We placed a synthetic border along each purple line and hid the faded area from the hand network. We supplied boxes from the visible hand annotations and estimated each frame independently.</p>
+        <p id="bm-note"><strong>Artificial borders.</strong> We masked each HOT3D frame at the purple line and supplied boxes from visible hand annotations. Toggle the mesh to see the per-frame prediction beyond the mask.</p>
         <div class="bm-grid">
           <div class="bm-card" role="group" aria-label="HOT3D, the remote control clip">
             <div class="bm-screen" style="aspect-ratio:640/640">
@@ -456,62 +524,17 @@
     </figure>
     <details class="visibility-panel">
       <summary>How much does the field of view matter?</summary>
+        <p>On average, <b>27% of annotated hand-frames</b> show a hand partly or entirely outside the image. We weight the seven benchmark splits equally. The share approaches half on OakInk2 and HO-Cap. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=3" target="_blank" rel="noopener">Fig. 3</a></p>
       <p>On the same HOT3D Aria frames, the share of fully visible hands falls from 82% in the original fisheye view to 20% after rectification to 60°. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=3" target="_blank" rel="noopener">Fig. 3</a></p>
       <a href="assets/visibility.webp?v=226fe48137" class="diagram" data-figure="visibility" aria-label="Enlarge the visibility breakdown"><img loading="lazy" src="assets/visibility.webp?v=226fe48137" width="2188" height="757" alt="Hand visibility across seven dataset splits and six camera fields of view. Wider fields keep more joints inside the image."><span><svg><use href="#expand"/></svg></span></a>
       <p data-paper-depth>Across 280 tracks in 219 HOT3D clips, we compared frames with all 21 joints in view to frames with only one to ten visible. We used frames where both methods tracked the hand. Median absolute wrist depth error rose to <b>2.11×</b> its full-view value for HaWoR and <b>1.87×</b> for MINT. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=8" target="_blank" rel="noopener">Depth analysis</a></p>
     </details>
-    <div class="box-heading">
-      <h3>Same hand, two boxes</h3>
-      <p>In this OakInk2 frame, the wrist lies beyond the original image border. <span class="when-ready">Switch between a box around the visible pixels and one around all projected joints.</span><span class="when-static">The example shows the visible-part box. <a class="ref" href="assets/crop-full.webp?v=17a">See the full-joint crop ↗</a></span> The hand and camera stay fixed.</p>
-    </div>
-    <div id="box" data-active="visible">
-      <div class="source">
-        <img src="assets/crop-source.webp?v=17a" width="768" height="1248" loading="lazy" alt="An OakInk2 hand holds a tray. The gray mesh shows its true position beyond the bottom edge of the frame.">
-        <span class="rect" aria-hidden="true"></span><span class="outside">Outside the frame</span>
-      </div>
-      <div class="compare">
-        <div class="switch" role="group" aria-label="Change the crop of the OakInk2 hand">
-          <button type="button" data-crop="visible" aria-pressed="true">Visible-part box</button>
-          <button type="button" data-crop="full" aria-pressed="false">Full-joint box</button>
-        </div>
-        <div class="hands">
-          <img src="assets/crop-visible.webp?v=17a" width="1480" height="532" loading="lazy" alt="Visible-part box. The blue MetHoR prediction nearly matches the outline. The red EgoHand prediction is much farther away.">
-          <img loading="lazy" fetchpriority="low" src="assets/crop-full.webp?v=17a" width="1480" height="532" alt="Full-joint box. The blue MetHoR hand stays close to the outline. The yellow EgoHand prediction moves closer." hidden>
-        </div>
-        <div class="print-only print-comparison">
-          <p><b>Visible-part box</b> · 3D wrist error<br>MetHoR 14.4 mm · EgoHand 326.3 mm</p>
-          <p><b>Full-joint box</b> · 3D wrist error<br>MetHoR 15.8 mm · EgoHand 115.9 mm</p>
-        </div>
-        <div class="bars" aria-live="polite" aria-atomic="true">
-          <div class="metric-label">3D wrist error <span>Lower is better ↓</span></div>
-          <div class="meter"><b>MetHoR</b><i style="--pct:4.41%"></i><strong>14.4 mm</strong></div>
-          <div class="meter"><b>EgoHand</b><i style="--pct:100%"></i><strong>326.3 mm</strong></div>
-        </div>
-      </div>
-    </div>
-    <p class="caption">The outline shows ground truth. Tightening the box decreases wrist error by <b>1.4&nbsp;mm</b> for MetHoR and increases it by <b>210.4&nbsp;mm</b> for EgoHand on this frame. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=3" target="_blank" rel="noopener">Fig. 2a</a></p>
-    <div class="examples">
-      <div>
-        <h3>How often do hands leave the frame?</h3>
-        <p>On average, <b>27% of annotated hand-frames</b> show a hand partly or entirely outside the image. We weight the seven benchmark splits equally. The share approaches half on OakInk2 and HO-Cap. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=3" target="_blank" rel="noopener">Fig. 3</a></p>
-        <p>These <b>six selected examples</b> come from those two datasets. Both methods use the same visible-part box and share a viewpoint in each comparison. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=3" target="_blank" rel="noopener">Fig. 2b</a></p>
-        <div class="pair-stats">
-          <span>MetHoR <b>12.8 mm</b></span><span>EgoHand <b>238.5 mm</b></span>
-        </div>
-        <p class="fine">Mean 3D wrist error on these six frames, measured in camera space before temporal refinement.</p>
-      </div>
-      <a href="assets/teaser-pairs.webp?v=ceb16940ec" class="diagram" data-figure="pairs" aria-label="Enlarge the six comparisons from Figure 2b"><img src="assets/teaser-pairs.webp?v=ceb16940ec" width="1632" height="1014" loading="lazy" alt="Three OakInk2 and three HO-Cap examples. Blue MetHoR hands overlap the ground-truth outlines more closely than red EgoHand hands."><span><svg><use href="#expand"/></svg></span></a>
-    </div>
   </section>
   <section id="method" class="wrap story">
     <div class="section-title">
       <div><p class="eyebrow">Method</p>
         <h2>Beyond the <br>image border.</h2></div>
-      <p>MetHoR learns where the wrist is when only part of the hand is visible. When the whole hand disappears, the motion on either side of the gap guides the reconstruction.</p>
-    </div>
-    <div class="fig-tabs switch" role="group" aria-label="Method figures">
-      <button data-method="architecture" aria-pressed="true">System overview</button>
-      <button data-method="califlow" aria-pressed="false">CaliFlow examples</button>
+      <p>TwinBox estimates the full hand from a partial view. When the hand disappears, CaliFlow reconstructs the path it took.</p>
     </div>
     <figure id="system-overview" data-method-view="architecture">
       <div id="architecture-motion" hidden role="group" aria-label="Animated MetHoR system overview">
@@ -639,7 +662,7 @@
       <a href="assets/architecture.webp?v=17a" data-figure="architecture" class="diagram" aria-label="Enlarge the full paper figure of the system overview"><img src="assets/architecture.webp?v=17a" width="2650" height="1324" loading="lazy" alt="The complete pipeline with bimanual tracking, hand reconstruction, metric lifting and CaliFlow. Training diagrams below show the hand network and the motion prior."><span class="ar-original-text">Full paper figure</span><span><svg><use href="#expand"/></svg></span></a>
       <figcaption>This HOT3D example uses ground-truth boxes.<span class="ar-motion-note"> The clip plays at 0.6× speed. Shading marks missing wrist observations. Feature tokens are illustrative.</span> On unannotated videos, we link WiLoR detections and recover missed hands with SAM 3.1. MegaSaM estimates camera motion from the background and MoGe-2 supplies metric scale. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=5" target="_blank" rel="noopener">Fig. 4</a></figcaption>
     </figure>
-    <figure data-method-view="califlow">
+    <figure class="print-gaps" data-method-view="califlow">
       <a href="assets/califlow.webp?v=17a" data-figure="califlow" class="diagram" aria-label="Enlarge CaliFlow examples"><img src="assets/califlow.webp?v=17a" width="2350" height="1465" loading="lazy" alt="Three HOT3D Aria sequences showing a partially visible hand, a curved excursion out of view, and a hand entering the frame. Blue traces show lower joint errors with CaliFlow."><span><svg><use href="#expand"/></svg></span></a>
       <figcaption>Each comparison starts with identical per-frame predictions and camera estimates. In the middle example, the wrist follows a curved path that linear interpolation misses while the hand is out of view. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=19" target="_blank" rel="noopener">Fig. A1</a></figcaption>
     </figure>
@@ -692,7 +715,7 @@
             </div>
           </div>
         </div>
-        <p>During training, we pair both crops of a partially visible hand with the same complete 3D hand, including the joints outside the image. The network learns to use anatomy and camera rays to infer depth. At test time it needs just one crop.</p>
+        <p>We train on two crops of the same hand, one tight and one padded. Both must predict the same complete 3D hand. At test time, MetHoR needs only one crop.</p>
         <p class="note">On unseen truncated hands in SHOW3D, switching the box shifts mean range bias by <b>4.0 percentage points</b> for MetHoR, compared with 53.5 for WiLoR. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=10" target="_blank" rel="noopener">Table 4</a></p>
       </article>
       <article>
@@ -756,8 +779,8 @@
             </div>
           </div>
         </div>
-        <p>After estimating camera motion from the background, we place both hands in a common world frame. CaliFlow learns from trajectories with simulated dropouts and growing errors near the frame edge. It corrects the observations on either side of a gap and infers the motion between them.</p>
-        <p class="note">With smoothed endpoints held fixed, CaliFlow lowers mean camera-frame joint error by <b>28.0 mm</b> relative to linear interpolation across 30 curved gaps in HOT3D. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=19" target="_blank" rel="noopener">Table A10</a></p>
+        <p>CaliFlow uses motion on both sides of a gap to recover the missing trajectory in world space. During training, we simulate tracking gaps and errors near the image edge.</p>
+        <p class="note">With smoothed endpoints held fixed, CaliFlow lowers mean camera-frame joint error by <b>28.0 mm</b> relative to linear interpolation across 30 curved gaps in HOT3D. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=19" target="_blank" rel="noopener">Table A10</a> · <a class="ref" href="assets/califlow.webp?v=17a" data-figure="califlow" aria-label="Enlarge CaliFlow trajectories from Figure A1"><img hidden alt="Three HOT3D gaps with the same per-frame observations and camera motion. CaliFlow captures a curved path missed by interpolation." loading="lazy" src="assets/califlow.webp?v=17a">Fig. A1</a></p>
       </article>
     </div>
   </section>
@@ -820,55 +843,8 @@
       </table></div>
       <p class="caption">Each system detects its own hands. We weight both HOT3D splits equally and score hand presence per frame. MPJPE-p measures wrist-relative joint error with a penalty for missed hands. For each one-second segment, we score the motion of visible hands in the camera coordinates of its first frame. Both errors are in millimeters. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=9" target="_blank" rel="noopener">Table 3b</a> · <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=20" target="_blank" rel="noopener">Table A13</a> · <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=21" target="_blank" rel="noopener">Table A14</a></p>
     </article>
-    <div class="qual">
+    <div class="qual print-mesh">
       <h3>From pixels to hand meshes.</h3>
-      <div id="mesh-comparison" hidden>
-        <div class="mp-tabs" role="group" aria-label="Mesh comparisons">
-          <button type="button" aria-pressed="true" data-mp-mode="clips" aria-controls="mp-movies">Video clips</button>
-          <button type="button" aria-pressed="false" data-mp-mode="paper">Paper frames</button>
-        </div>
-        <p class="mp-intro">Drag each divider to compare the input on the left with the projected meshes on the right in the same frame. Both clips use ground-truth hand tracks. MetHoR estimates the hand meshes and camera motion.</p>
-        <div class="mp-movies" id="mp-movies">
-          <figure class="mp-card">
-            <div class="mp-view" style="--mp-split:42%">
-              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-file="assets/compare-h2o.mp4"></video>
-              <canvas id="mp-h2o" width="960" height="540" role="img" aria-label="H2O. A person pulls a packet from an orange box. The right side shows the estimated hands."></canvas>
-              <span class="mp-line" aria-hidden="true"></span>
-              <span class="mp-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span>
-              <input class="mp-divider" type="range" min="0" max="100" value="42" aria-label="H2O input visibility" aria-controls="mp-h2o">
-              <span class="mp-loading" role="status">Loading clip…</span>
-              <div class="mp-failure" hidden><span role="status">Couldn’t load the H2O clip.</span><button type="button">Retry</button></div>
-            </div>
-            <figcaption>
-              <strong>H2O</strong>
-              <button type="button" class="mp-play" aria-label="Play H2O" aria-controls="mp-h2o" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.8v14.4L19 12z"/><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-              </button>
-              <input class="mp-time" type="range" min="0" max="1" value="0" step="0.01" aria-label="H2O video position" aria-controls="mp-h2o" disabled>
-              <span class="mp-clock" aria-hidden="true"></span>
-            </figcaption>
-          </figure>
-          <figure class="mp-card">
-            <div class="mp-view" style="--mp-split:42%">
-              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-file="assets/compare-oak.mp4"></video>
-              <canvas id="mp-oak" width="848" height="480" role="img" aria-label="OakInk2. A person cuts a toy pear in half. The right side shows the estimated hands."></canvas>
-              <span class="mp-line" aria-hidden="true"></span>
-              <span class="mp-knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span>
-              <input class="mp-divider" type="range" min="0" max="100" value="42" aria-label="OakInk2 input visibility" aria-controls="mp-oak">
-              <span class="mp-loading" role="status">Loading clip…</span>
-              <div class="mp-failure" hidden><span role="status">Couldn’t load the OakInk2 clip.</span><button type="button">Retry</button></div>
-            </div>
-            <figcaption>
-              <strong>OakInk2</strong>
-              <button type="button" class="mp-play" aria-label="Play OakInk2" aria-controls="mp-oak" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.8v14.4L19 12z"/><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-              </button>
-              <input class="mp-time" type="range" min="0" max="1" value="0" step="0.01" aria-label="OakInk2 video position" aria-controls="mp-oak" disabled>
-              <span class="mp-clock" aria-hidden="true"></span>
-            </figcaption>
-          </figure>
-        </div>
-      </div>
       <p><span class="when-ready">Drag the divider to compare the input with MetHoR’s projection on each frame.</span><span class="print-only">Each input appears above its projected hand meshes.</span><span class="when-static">Each frame shows the original image on the left and MetHoR’s projection on the right.</span> All three examples use ground-truth boxes. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=8" target="_blank" rel="noopener">Fig. 6</a> · <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=26" target="_blank" rel="noopener">More SHOW3D examples in Fig. A5</a></p>
       <div class="image-grid">
         <figure>
@@ -876,7 +852,6 @@
             <img src="assets/aria-plain.webp" width="504" height="297" loading="lazy" alt="HOT3D Aria egocentric input">
             <img src="assets/aria-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
             <span aria-hidden="true"></span>
-            <input type="range" min="0" max="100" value="31" aria-label="HOT3D Aria input visibility">
           </div><figcaption>HOT3D Aria</figcaption>
         </figure>
         <figure>
@@ -884,7 +859,6 @@
             <img src="assets/quest-plain.webp" width="504" height="297" loading="lazy" alt="HOT3D Quest3 egocentric input">
             <img src="assets/quest-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
             <span aria-hidden="true"></span>
-            <input type="range" min="0" max="100" value="31" aria-label="HOT3D Quest3 input visibility">
           </div><figcaption>HOT3D Quest3</figcaption>
         </figure>
         <figure>
@@ -892,11 +866,69 @@
             <img src="assets/show-plain.webp" width="504" height="297" loading="lazy" alt="SHOW3D egocentric input">
             <img src="assets/show-mesh.webp" width="504" height="297" loading="lazy" alt="MetHoR meshes projected onto the same frame">
             <span aria-hidden="true"></span>
-            <input type="range" min="0" max="100" value="31" aria-label="SHOW3D input visibility">
           </div><figcaption>SHOW3D</figcaption>
         </figure>
       </div>
     </div>
+    <section id="factory" aria-labelledby="factory-heading">
+      <div class="compare-heading"><h2 id="factory-heading">On the factory floor</h2>
+<div class="switch" role="group" aria-label="Factory view" data-views hidden>
+        <button type="button" data-panel="overlays" aria-controls="overlays" aria-pressed="true" data-title="On the factory floor">Meshes</button>
+        <button type="button" data-panel="fig-a11" aria-controls="fig-a11" aria-pressed="false" data-title="On the factory floor">Wrist depth</button>
+        <button type="button" data-panel="fig-a10" aria-controls="fig-a10" aria-pressed="false" data-title="On the factory floor">More clips</button>
+      </div>
+      </div>
+  <section id="overlays" aria-labelledby="ov-heading">
+    <div class="ov-heading">
+      <h2 id="ov-heading">Mesh overlays</h2>
+      <div class="switch ov-scenes" role="group" aria-label="Factory scene" hidden>
+        <button type="button" aria-pressed="true" data-ov-scene="fabric" aria-controls="ov-video">Fabric</button>
+        <button type="button" aria-pressed="false" data-ov-scene="parts" aria-controls="ov-video">Parts</button>
+      </div>
+    </div>
+    <figure>
+      <div class="ov-player">
+        <div class="ov-frame">
+          <div class="ov-models">
+            <strong>MetHoR</strong><span>HaWoR</span><span>WiLoR</span>
+            <div class="switch ov-baselines" role="group" aria-label="Compare MetHoR with">
+              <button type="button" aria-pressed="true" aria-controls="ov-pair">HaWoR</button>
+              <button type="button" aria-pressed="false" aria-controls="ov-pair">WiLoR</button>
+            </div>
+          </div>
+          <div class="ov-picture">
+            <video id="ov-video" width="1728" height="576" muted playsinline loop controls preload="none"
+              aria-label="Aligning fabric. Hand meshes from MetHoR, HaWoR and WiLoR, from left to right."
+              src="assets/models-fabric.mp4" poster="assets/models-fabric.webp"></video>
+            <canvas id="ov-pair" width="1152" height="576" aria-hidden="true"></canvas>
+            <span class="ov-wait" role="status" hidden>Loading clip…</span>
+          </div>
+        </div>
+        <div class="ov-controls" role="group" aria-label="Mesh comparison playback" hidden>
+          <button type="button" class="ov-toggle" aria-label="Play comparison" aria-controls="ov-video">
+            <svg aria-hidden="true"><use href="#playIcon"/></svg>
+          </button>
+          <input id="ov-seek" type="range" min="0" max="113" value="0" step="1" aria-label="Comparison frame" aria-controls="ov-video">
+          <output for="ov-seek" aria-live="off">0.0 / 3.8 s</output>
+          <div class="ov-speed">
+            <select aria-label="Playback speed" aria-controls="ov-video">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+          </div>
+          <button type="button" class="ov-full" aria-label="Full screen" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#expand"/><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg>
+          </button>
+        </div>
+        <p class="ov-error" role="status" hidden>Clip unavailable. <button type="button">Retry</button> or <a href="assets/models-fabric.mp4">open the video</a>.</p>
+      </div>
+      <p class="ov-files"><a href="assets/models-fabric.mp4">Fabric video</a> · <a href="assets/models-parts.mp4">Parts video</a></p>
+      <figcaption>Same frame, same crop. WiLoR uses HaWoR’s boxes. Egocentric-10K has no 3D ground truth. <a class="ref" href="#fig-a11">View wrist depth →</a></figcaption>
+    </figure>
+  </section>
     <div class="qual" id="fig-a10">
       <p class="eyebrow">Egocentric-10K</p>
       <h3>On the factory floor.</h3>
@@ -946,8 +978,8 @@
 
     <div class="qual" id="fig-a11">
       <h3>How steady is the wrist in depth?</h3>
-      <p>In the first clip, all four methods capture the reach for a part at 7.6 seconds. <span class="plot-only">Compare how much their estimates fluctuate before the reach.</span> We selected these three 10-second clips for continuous tracking and a clear stability advantage for MetHoR. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=30" target="_blank" rel="noopener">Fig. A11</a></p>
-      <div class="depth-explain"><span class="plot-only">Play a clip or drag across a plot to compare wrist distances at the same instant. Each plot spans 30 cm vertically.</span><span class="print-only">Each plot spans 30 cm vertically.</span> The value in mm is the median frame-to-frame step along the viewing ray. <span class="plot-only">Select the blue timestamp to return to the pictured frame.</span></div>
+      <p>Watch the wrist before the reach at 7.6 seconds. We chose three 10-second clips with continuous tracking and a clear stability advantage for MetHoR. <a class="ref" href="assets/MetHoR.pdf?v=bed29308#page=30" target="_blank" rel="noopener">Fig. A11</a></p>
+      <div class="depth-explain"><span class="plot-only">Drag a plot to compare methods at one instant. </span>Each plot spans 30 cm. The numbers show the median frame-to-frame step along the viewing ray.</div>
       <div class="depth-grid">
         <figure class="depth-case" data-moment="228">
           <a href="assets/parts.webp?v=3" data-figure="parts" class="diagram" aria-label="Enlarge Picking up a part with the left hand highlighted"><img src="assets/parts.webp?v=3" width="576" height="324" loading="lazy" alt="Picking up a part with the left hand highlighted"><span><svg><use href="#expand"/></svg></span></a>
@@ -988,6 +1020,7 @@
       </div>
       <p class="caption">Across <b>100 clips</b> and <b>119,412</b> shared frame pairs, the median step was <b>1.29 mm</b> for MetHoR, 4.33 mm for HaWoR, 4.25 mm for MINT and 3.30 mm for WiLoR using HaWoR boxes. MetHoR had the smallest median in <b>603 of 608</b> eligible windows. This measure includes real motion. These clips have no 3D ground truth.</p>
     </div>
+    </section>
     <aside><h3>Scope and limitations</h3><p>MetHoR needs known camera intrinsics and perspective rectification for fisheye video. The full pipeline estimates camera motion offline. Hands entering the frame provide little motion history, and unfamiliar hand sizes can make scale ambiguous. We evaluated short windows, leaving long-term drift and loop closure untested.</p></aside>
   </section>
   <section id="film" class="wrap story" aria-labelledby="film-title">
@@ -1017,7 +1050,6 @@
     <p id="film-loading" role="status" aria-atomic="true"></p>
     <div class="film-links">
       <a href="assets/MetHoR-60s.mp4" download>Download film · 1080p</a>
-      <a class="wall-download" href="assets/MetHoR-teaser.mp4?v=8908e9bd7b" download="MetHoR-21s.mp4">Download 21-second teaser</a>
       <a href="assets/MetHoR-15s.mp4" id="watch-short">Watch the 15-second vertical cut <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
       <a href="assets/MetHoR-project-brief.pdf?v=e39a13f6" download>Project brief · 8-page PDF (21 MB)</a>
       <a href="#credits">Credits</a>
@@ -1053,7 +1085,7 @@
     <p class="credits" id="credits">Demo visualizations use excerpts with projected wrist tracks from <a href="https://h2odataset.ethz.ch/">H2O</a> (Kwon et al., ICCV 2021, ETH Zurich) and <a href="https://oakink.net/v2/">OakInk2</a> (Zhan et al., CVPR 2024). The <a href="https://huggingface.co/datasets/kelvin34501/OakInk-v2" aria-label="OakInk2 dataset on Hugging Face">OakInk2</a> excerpt and its annotated adaptation are licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Surface visualizations use <a href="https://mano.is.tue.mpg.de/">MANO</a> (Romero et al., 2017).</p>
     <details class="credits source-list">
       <summary>Figure sources and video credits</summary>
-      <p class="wall-source">The <a href="#teaser">21-second teaser</a> follows the layout of Figure 1. We selected 88 clips from Egocentric-10K, H2O, HOT3D and OakInk2. Each plays at its original speed for at least four seconds. The 36 views freeze at 15 seconds. See the <a href="#results">benchmarks</a> for aggregate performance.</p>
+      <p class="wall-source">The <a href="#teaser">21-second teaser</a> follows the layout of Figure 1. We selected 88 clips from Egocentric-10K, H2O, HOT3D and OakInk2. Each plays at its original speed for at least four seconds. At 10 seconds the wordmark crosses the border and returns halfway. The 36 views freeze at 15 seconds. See the <a href="#results">benchmarks</a> for aggregate performance. <a href="assets/MetHoR-teaser.mp4?v=b5dcbe5619" download="MetHoR-21s.mp4">Download teaser</a></p>
       <p class="wall-source">At 5 seconds, the purple outline shows the actual camera view. The blue mesh follows the predicted right hand outside the frame. At 10 seconds, the two clips marked “Masked input” use synthetic borders and supplied boxes, as in <a href="#fig-1">Figure 1</a>.</p>
       <p class="wall-source">H2O, OakInk2 and HOT3D use annotated hand tracks. We used detected hands in Egocentric-10K (Build AI, 2025, <a href="assets/Egocentric-10K-LICENSE.txt">Apache 2.0</a>). We cropped the views, overlaid predicted meshes and composed the music for this preview.</p>
       <p>The research films use the annotated clips and fitted surfaces described above. For each rotating view, the pose is frozen while the viewpoint changes. The short vertical film reports predicted wrist separation on individual frames. The instrumental score was composed for these films.</p>

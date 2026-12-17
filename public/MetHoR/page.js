@@ -1,6 +1,12 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s), all = s => Array.from(document.querySelectorAll(s));
+  if (location.hash) {
+    document.documentElement.classList.add('initial-anchor');
+    addEventListener('pageshow', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.documentElement.classList.remove('initial-anchor');
+    })), {once:true});
+  }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // Exact critically damped response. A new target retains the current velocity.
   function spring(initial,render,settled){
@@ -131,7 +137,7 @@
       row.querySelector('i').style.setProperty('--pct',scores[i]/326.3*100+'%');
     });
   });
-  choices('method',name=>all('[data-method-view]').forEach(el=>el.hidden=el.dataset.methodView!==name));
+
   choices('test',name=>all('[data-result]').forEach(el=>el.hidden=el.dataset.result!==name));
   all('.wipe input').forEach(input=>{
     input.oninput=()=>{
@@ -181,7 +187,7 @@
     e.preventDefault();
     const button=e.currentTarget;
     if(button.classList.contains('teaser-figure'))document.querySelector('#teaser-video')?.pause();
-    const source=button.querySelector('img'),from=source.getBoundingClientRect();
+    const source=button.querySelector('img'),from=(source.hidden ? button : source).getBoundingClientRect();
     showPhoto(source);
     large.classList.remove('zoom');
     large.setAttribute('aria-pressed',false);
@@ -336,12 +342,57 @@
     });
   };
   window.addEventListener('scroll',highlight,{passive:true});
-  // Without this script both method figures and all three tables remain readable.
-  for(const key of ['method','test']){
-    const selected=$('[data-'+key+'][aria-pressed=true]').dataset[key];
-    const attr=key==='test'?'data-result':'data-method-view';
-    all('['+attr+']').forEach(panel=>panel.hidden=panel.getAttribute(attr)!==selected);
+  // Without JavaScript all three tables and all views remain readable.
+  const initialTest = $('[data-test][aria-pressed=true]').dataset.test;
+  all('[data-result]').forEach(el => el.hidden = el.dataset.result !== initialTest);
+  // Views that share a subject also share a position on the page.
+// Hash links to an individual demo still open the corresponding view.
+for (const group of all('[data-views]')) {
+  const buttons = [...group.querySelectorAll('button[data-panel]')];
+  const panels = buttons.map(b => document.getElementById(b.dataset.panel));
+  if (!buttons.length || panels.some(p => !p)) continue;
+  const title = group.parentElement.querySelector('[data-view-title]');
+  function select(i) {
+    panels.forEach((p,j) => {
+      if (i !== j && !p.classList.contains('other-view')) {
+        for (const video of p.querySelectorAll('video')) if (!video.paused) video.pause();
+      }
+      p.classList.toggle('other-view',i !== j);
+      buttons[j].setAttribute('aria-pressed',String(i === j));
+    });
+    if (title) title.textContent = buttons[i].dataset.title;
   }
+  function follow(fragment) {
+    let id;
+    try { id = decodeURIComponent(fragment.slice(1)); } catch { return false; }
+    const target = document.getElementById(id);
+    if (!target) return false;
+    const i = panels.findIndex(p => p.contains(target));
+    if (i < 0) return false;
+    const collapsed = panels[i].classList.contains('other-view');
+    select(i);
+    return collapsed;
+  }
+  buttons.forEach((b,i) => b.addEventListener('click', () => {
+    select(i);
+    // If a deep link referred to a different view, keep it shareable.
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && panels.some(p => p.contains(target))) {
+      try { history.replaceState(history.state,'','#'+panels[i].id); } catch {}
+    }
+  }));
+  select(0);
+  group.hidden = false;
+  follow(location.hash);
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#"]');
+    if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) follow(a.hash);
+  });
+  addEventListener('hashchange', () => {
+    if (follow(location.hash)) document.querySelector(':target')?.scrollIntoView({block:'start',behavior:'instant'});
+  });
+}
+
   document.documentElement.classList.add('page-ready');
   window.addEventListener('resize',highlight);highlight();
 })();
@@ -611,3 +662,141 @@
   film.addEventListener('play',()=>{if(shortDialog?.open)film.pause();else demo.pause();});
   update();
 })();
+
+;
+document.addEventListener('DOMContentLoaded', () => {
+// Deferred, after the media controls. No changes to focus, scrolling, or playback.
+(() => {
+  'use strict';
+  const motion = matchMedia('screen and (prefers-reduced-motion: no-preference)');
+  const main = document.querySelector('main');
+  if (!main || main.hasAttribute('data-mhr-once') || !motion.matches ||
+      !motion.addEventListener || !window.IntersectionObserver ||
+      !window.CSS?.supports('translate: 0 1px')) return;
+
+  // Use groups, not the controls, drawings or individual frames inside them.
+  const group = 'main > :is(section,figure,article):not(.intro,#teaser)';
+  const units = [
+    '.intro > :is(.authors,.institutions)',
+    group + ' > :not(.steps,.qual,#factory)',
+    group + ' > .qual:not(#factory,#projections) > *',
+    '#compare > #projections',
+    '#factory > *',
+    'main [data-reveal]'
+  ].join(',');
+  const exclude = '#teaser,dialog,template,style,script,[hidden],.print-only,' +
+    '[data-reveal="off"],.other-view,#system-overview,.steps,.tr-study,#architecture-motion';
+  const cards = 'article,aside,figure,#demo,#projections,#overlays,#fig-a11,#fig-a10,' +
+    '#player,#box,#mesh-comparison,.film-grid,.image-grid,' +
+    '.depth-cases,[data-reveal="card"]';
+  const pending = new Set(), active = new Set();
+  const fold = innerHeight;
+  for (const el of main.querySelectorAll(units)) {
+    if (el.closest(exclude) || el.parentElement.closest(units) ||
+        el.querySelector('#architecture-motion,.tr-study')) continue;
+    const rect = el.getBoundingClientRect();
+    if (rect.width && rect.height && rect.top >= fold && !el.contains(document.activeElement)) pending.add(el);
+  }
+  if (!pending.size) return;
+
+  let last = Math.max(0, scrollY), quiet = false, timer = 0;
+  function end(el) {
+    if (!active.delete(el)) return;
+    el.removeAttribute('data-mhr-rise');
+    el.removeAttribute('data-mhr-step');
+  }
+  const finish = () => active.forEach(end);
+  function jump() {
+    finish();
+    quiet = true;
+    clearTimeout(timer);
+    timer = setTimeout(() => { quiet = false; }, 180);
+  }
+  function anchor() {
+    jump();
+    // Initial fragment navigation can be deferred until late poster/font loads.
+    let key = location.hash.slice(1);
+    try { key = decodeURIComponent(key); } catch { /* Literal fragment. */ }
+    let target = document.getElementById(key) || document.querySelector(':target');
+    if (!target || !main.contains(target) || target === main) return;
+    while (target.parentElement !== main) target = target.parentElement;
+    for (const el of pending) {
+      if (target.contains(el) || (el.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        pending.delete(el);
+        observer.unobserve(el);
+      }
+    }
+  }
+  function stop() {
+    pending.clear();
+    finish();
+    observer.disconnect();
+    window.removeEventListener('scroll', onScroll);
+  }
+  // Layout changes, restored pages and reverse scrolling consume any newly
+  // visible group without styling it. An absent or failed script hides nothing.
+  const observer = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (e.isIntersecting && e.intersectionRect.height > 0 && pending.delete(e.target)) {
+        observer.unobserve(e.target);
+      }
+    }
+  });
+  function onScroll() {
+    const y = Math.max(0, scrollY), delta = y - last;
+    last = y;
+    if (delta < 0) finish();
+    if (quiet) jump();
+    if (!delta || !pending.size) return;
+    const height = innerHeight, batch = [];
+    const allowed = delta > 0 && !quiet && motion.matches && !document.hidden &&
+      !document.fullscreenElement && !document.querySelector('dialog[open]');
+    // Read before writing, in the scroll event before the browser paints a new edge.
+    for (const el of pending) {
+      const box = el.getBoundingClientRect();
+      if (box.top >= height || !box.width || !box.height) continue;
+      pending.delete(el);
+      observer.unobserve(el);
+      if (allowed && box.top >= Math.max(0, height - delta - 2) &&
+          !el.matches(':focus-within,:target') && !el.closest('[hidden],.other-view')) batch.push(el);
+    }
+    batch.forEach((el,i) => {
+      active.add(el);
+      const card = el.matches(cards);
+      el.dataset.mhrRise = card ? 'card' : 'text';
+      const step = Math.min(2, Math.max(i, card ? 1 : 0));
+      if (step) el.dataset.mhrStep = String(step);
+      setTimeout(() => end(el), 1200);
+    });
+    if (!pending.size) observer.disconnect();
+  }
+
+  pending.forEach(el => observer.observe(el));
+  main.setAttribute('data-mhr-once', '');
+  for (const name of ['animationend','animationcancel']) {
+    main.addEventListener(name, e => { if (e.animationName === 'mhr-rise') end(e.target); });
+  }
+  document.addEventListener('focusin', e => {
+    if (e.target.matches(':focus-visible')) jump();
+    for (const el of active) if (el.contains(e.target)) end(el);
+    for (const el of pending) if (el.contains(e.target)) { pending.delete(el); observer.unobserve(el); }
+  }, true);
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('a[href^="#"],.film-jump')) jump();
+  }, true);
+  document.addEventListener('beforematch', jump, true);
+  document.addEventListener('fullscreenchange', jump);
+  window.addEventListener('hashchange', anchor);
+  window.addEventListener('popstate', jump);
+  window.addEventListener('pagehide', finish);
+  window.addEventListener('pageshow', e => { if (e.persisted) stop(); });
+  window.addEventListener('beforeprint', finish);
+  motion.addEventListener('change', () => { if (!motion.matches) stop(); });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  if (location.hash) {
+    anchor();
+    if (document.readyState !== 'complete') window.addEventListener('load', anchor, { once: true });
+  }
+})();
+
+}, {once:true});
