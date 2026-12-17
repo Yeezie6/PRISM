@@ -269,21 +269,43 @@
     card.classList.add('has-plot');
   });
   if($('.depth-case.has-plot'))$('#fig-a11').classList.add('has-plots');
-  let timer;
-  $('#copy').onclick=async()=>{
-    const code=$('#citation code'),label=$('#copy span');
+  const copy = $('#copy');
+  const code = $('#citation code');
+  const copyLabel = copy.querySelector('span');
+  let copyTimer;
+  copy.addEventListener('click', async () => {
+    const citation = code.textContent;
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(code.textContent);
-      label.textContent='Copied!';
+      await navigator.clipboard.writeText(citation);
+      copied = true;
     } catch {
-      const selection=window.getSelection(),r=document.createRange();
-      r.selectNodeContents(code);selection.removeAllRanges();selection.addRange(r);
-      if(document.execCommand?.('copy')){label.textContent='Copied!';selection.removeAllRanges();}
-      else label.textContent='Select and copy';
+      const input = document.createElement('textarea');
+      input.value = citation;
+      input.readOnly = true;
+      input.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+      document.body.append(input);
+      input.select();
+      try {
+        copied = Boolean(document.execCommand?.('copy'));
+      } catch {
+        // Select the visible BibTeX if the clipboard is unavailable.
+      } finally {
+        input.remove();
+        copy.focus({preventScroll:true});
+      }
     }
-    clearTimeout(timer);
-    timer=setTimeout(()=>label.textContent='Copy BibTeX',2400);
-  };
+    const selection = window.getSelection();
+    if (!copied && selection) {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    copyLabel.textContent = copied ? 'Copied!' : 'Select and copy';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { copyLabel.textContent = 'Copy BibTeX'; }, 2400);
+  });
   const bar=$('.bar'),menu=$('#menu'),sections=$('#sections');
   function nav(open){
     bar.classList.toggle('open',open);
@@ -389,36 +411,11 @@ for (const group of all('[data-views]')) {
 // Keep captions available on the website and in the offline copy.
 (() => {
   const film=document.getElementById('research-film');
-  // Some browsers treat file: URLs as distinct origins and block local subtitle files.
-  function localTracks(video,vtt){
-    const seconds=stamp=>stamp.split(':').reduce((v,n)=>60*v+Number(n),0);
-    for(const source of [...video.querySelectorAll('track')]){
-      const data=vtt[source.srclang.split('-')[0]];
-      if(!data)continue;
-      const track=video.addTextTrack('subtitles',source.label,source.srclang);
-      source.remove();
-      for(const block of data.trim().split(/\r?\n\r?\n/)){
-        const match=/([\d:.]+) --> ([\d:.]+)[^\n]*\n([\s\S]+)/.exec(block);
-        if(!match)continue;
-        const cue=new VTTCue(seconds(match[1]),seconds(match[2]),match[3]);
-        if(video!==film){cue.snapToLines=false;cue.line=0;}
-        track.addCue(cue);
-      }
-      track.mode=video===film&&source.default?'showing':'disabled';
-    }
-  }
-  const vertical={"en": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHow far apart are these hands?\n\n00:00:02.000 --> 00:00:03.933\nH2O · The right hand lets go.\n\n00:00:03.933 --> 00:00:05.633\nWrist spacing ≈ 43.5 cm.\n\n00:00:05.633 --> 00:00:07.000\nBoth hands reach back.\n\n00:00:07.000 --> 00:00:09.067\nOakInk2 · A toy pear splits.\n\n00:00:09.067 --> 00:00:10.767\nWrist spacing ≈ 16.7 cm.\n\n00:00:10.767 --> 00:00:12.000\nHands move apart.\n\n00:00:12.000 --> 00:00:15.000\nMetHoR · Yiqing Wang et al.\nyeezie6.github.io/methor/\n", "zh": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n这双手相隔多远？\n\n00:00:02.000 --> 00:00:03.933\nH2O · 右手松开瓶子。\n\n00:00:03.933 --> 00:00:05.633\n两腕相距约 43.5 厘米。\n\n00:00:05.633 --> 00:00:07.000\n双手再次靠近瓶子。\n\n00:00:07.000 --> 00:00:09.067\nOakInk2 · 玩具梨分开了。\n\n00:00:09.067 --> 00:00:10.767\n两腕相距约 16.7 厘米。\n\n00:00:10.767 --> 00:00:12.000\n双手逐渐分开。\n\n00:00:12.000 --> 00:00:15.000\nMetHoR · Yiqing Wang 等\nyeezie6.github.io/methor/\n"};
-  if(location.protocol==='file:'){
-    // Keep the demo and playback position when a browser
-    // opens a bundled file instead of downloading another copy.
-    document.querySelector('#citation a[download]').textContent='Open .bib';
-    const fullFile=document.getElementById('download-film');
-    fullFile.textContent='Open film · 1080p';
-    fullFile.addEventListener('click',()=>film.pause());
-    for(const link of document.querySelectorAll('#citation a[download],.film-links a[download]')){
-      link.target='_blank';
-      link.rel='noopener';
-    }
+  if (location.protocol === 'file:') {
+    const bibLink = document.querySelector('#citation a[download]');
+    bibLink.textContent = 'Open .bib';
+    bibLink.target = '_blank';
+    bibLink.rel = 'noopener';
   }
   // Keep the native caption menu, language preference and fullscreen controls.
   const compactCaptions = window.matchMedia('(max-width:875px)');
@@ -500,88 +497,8 @@ for (const group of all('[data-views]')) {
     }
   }
   const demo=document.querySelector('#player video');
-  const shortLink=document.getElementById('watch-short');
-  let shortDialog=null;
-  function makeShortPlayer(){
-    const dialog=document.getElementById('short-player').content.firstElementChild.cloneNode(true);
-    const movie=dialog.querySelector('video'), choice=dialog.querySelector('select');
-    const error=dialog.querySelector('.short-error');
-    dialog.querySelector('a').href=movie.src=shortLink.href;
-    if(location.protocol==='file:'){
-      const file=dialog.querySelector('a');
-      file.target='_blank';
-      file.rel='noopener';
-      file.title='Open local MP4';
-      file.setAttribute('aria-label','Open the vertical cut in a new tab');
-      file.replaceChildren(shortLink.querySelector('svg').cloneNode(true));
-      file.addEventListener('click',()=>movie.pause());
-    }
-    if(location.protocol==='file:' && 'VTTCue' in window){
-      localTracks(movie,vertical);
-    }
-    // Keep captions above the controls and the two wrist measurements, even while paused.
-    for(const el of movie.querySelectorAll('track'))el.addEventListener('load',()=>{
-      for(const cue of el.track.cues||[]){cue.snapToLines=false;cue.line=0;}
-    });
-    movie.textTracks.addEventListener('change',()=>{
-      const active=[...movie.textTracks].find(t=>t.mode==='showing');
-      choice.value=active?.language||'';
-    });
-    choice.onchange=()=>{
-      for(const track of movie.textTracks)track.mode=track.language===choice.value?'showing':'disabled';
-    };
-    dialog.querySelector('.close-short').onclick=()=>dialog.close();
-    dialog.onclick=e=>{
-      if(e.target!==dialog)return;
-      const box=dialog.getBoundingClientRect();
-      if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();
-    };
-    dialog.oncancel=event=>{
-      // Some players pass Escape to the dialog while the video is fullscreen.
-      if(document.fullscreenElement!==movie)return;
-      event.preventDefault();
-      document.exitFullscreen().then(()=>{
-        if(dialog.open)movie.focus({preventScroll:true});
-      }).catch(()=>dialog.close());
-    };
-    dialog.onclose=()=>{
-      if(dialog.open)return;
-      movie.pause();
-      shortLink.focus({preventScroll:true});
-    };
-    movie.onerror=()=>{error.hidden=false;};
-    movie.onplay=()=>{
-      if(!dialog.open){movie.pause();return;}
-      demo.pause();film.pause();
-    };
-    movie.onloadedmetadata=movie.onplaying=()=>{error.hidden=true;};
-    error.querySelector('button').onclick=()=>{
-      error.hidden=true;movie.load();movie.play().catch(()=>{});
-      movie.focus({preventScroll:true});
-    };
-    document.body.append(dialog);
-    return dialog;
-  }
-  // Keep the direct MP4 link for new tabs, non-scripted pages and older browsers.
-  if(window.HTMLDialogElement?.prototype.showModal){
-    shortLink.setAttribute('aria-haspopup','dialog');
-    shortLink.addEventListener('click',e=>{
-      if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return;
-      if(!shortDialog)shortDialog=makeShortPlayer();
-      const movie=shortDialog.querySelector('video');
-      shortDialog.showModal();
-      e.preventDefault();
-      demo.pause();film.pause();
-      if(movie.error){
-        shortDialog.querySelector('.short-error').hidden=true;
-        movie.load();
-      }
-      else if(movie.readyState)movie.currentTime=0;
-      movie.play().catch(()=>{});
-    });
-  }
-  demo.addEventListener('play',()=>{if(shortDialog?.open)demo.pause();else film.pause();});
-  film.addEventListener('play',()=>{if(shortDialog?.open)film.pause();else demo.pause();});
+  demo?.addEventListener('play', () => film.pause());
+  film.addEventListener('play', () => demo?.pause());
   feedback();
 })();
 

@@ -28,3 +28,8 @@ Videos are cropped excerpts with projected hand meshes. The HOT3D reach uses ann
 
 Inter · Rasmus Andersson, SIL Open Font License 1.1
 https://rsms.me/inter/
+
+Still examples from Figure 1 of MetHoR
+HOT3D · Open-AoE · H2O · OakInk2 · EPIC-KITCHENS-100 · SHOW3D · Eidon Tracker POV · Gen-HumanEgo · HO-Cap · Egocentric-10K · ARCTIC · TACO
+Boxes come from dataset annotations for eight stills and from full-frame estimates for Open-AoE, EPIC-KITCHENS-100, Eidon Tracker POV and Egocentric-10K.
+The paired views show the same prediction clipped to a synthetic border or shown in full. The original frames remain credited to their datasets.

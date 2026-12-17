@@ -42,22 +42,23 @@
   <meta name="twitter:image:alt" content="The MetHoR wordmark over 36 first-person views with reconstructed hand meshes.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=99efb26899">
-  <link rel="stylesheet" href="architecture.css?v=ffa773dfb7">
-  <link rel="preload" as="image" href="assets/teaser-poster.webp?v=82c13c0536" fetchpriority="high">
+  <link rel="stylesheet" href="architecture.css?v=8a792f6862">
+  <link rel="preload" as="image" href="assets/teaser-poster.webp?v=1c9df2a0a4" fetchpriority="high">
   <script defer src="assets/depth.js"></script>
-  <script defer src="page.js?v=9dc99492e3"></script>
+  <script defer src="page.js?v=de4a1feeb4"></script>
   <script defer fetchpriority="high" src="assets/motion-data.js?v=2"></script>
   <script defer fetchpriority="high" src="viewer.js?v=a0f0f2893b"></script>
   <script defer src="motion.js?v=c46dd0dd88"></script>
   <script defer src="overlay.js?v=e2833dd8e0"></script>
   <script defer src="architecture.js?v=9829387f3a"></script>
-  <link rel="stylesheet" href="border.css?v=5539de49ae">
-  <script defer src="border.js?v=aa456489b7"></script>
+  <link rel="stylesheet" href="border.css?v=be3a95c015">
+  <script defer src="border.js?v=b2e7c3e952"></script>
   <link rel="stylesheet" href="gallery.css?v=d937ebd7bf">
   <script defer src="gallery.js?v=6a3d64a12e"></script>
   <link rel="stylesheet" href="type.css?v=53fd7edae6">
   <link rel="stylesheet" href="illusion.css?v=c6c4be2637">
   <script defer src="illusion.js?v=50370d5b39"></script>
+  <link rel="stylesheet" href="mast.css?v=cc07159ffb">
 </head>
 <body id="top">
 <a class="skip" href="#in-motion">Skip to the interactive clips</a>
@@ -83,7 +84,6 @@
       <a href="#in-motion">Gallery</a>
       <a href="#illusion">Box Illusion</a>
       <a href="#method">Method</a>
-      <a href="#results">Results</a>
       <a href="#citation">Cite</a>
     </nav>
     <a class="btn solid" href="assets/MetHoR.pdf?v=bed29308" target="_blank" rel="noopener" aria-label="Read the paper (PDF)">Paper <svg class="arrow"><use href="#arrow"/></svg></a>
@@ -111,17 +111,23 @@
       <span>Yao Mu<sup>1</sup></span>
     </div>
     <p class="institutions" data-reveal="off"><span><sup>1</sup>Shanghai Jiao Tong University</span> <span><sup>2</sup>Sharpa Robotics</span></p>
-    <p class="print-only print-film"><a href="https://yeezie6.github.io/methor/index.html#film">yeezie6.github.io/methor/#film</a> · <a href="assets/MetHoR-one-minute.mp4?v=979f37d2d0">60-second film</a> · <a href="assets/MetHoR-15s.mp4">15-second vertical cut</a></p>
+    <!-- Brand glyphs from Simple Icons (CC0). -->
+    <ul class="hero-resources" role="list" aria-label="Project platforms">
+      <li><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg><span>arXiv</span></li>
+      <li><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></li>
+      <li><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M12.025 1.13c-5.77 0-10.449 4.647-10.449 10.378 0 1.112.178 2.181.503 3.185.064-.222.203-.444.416-.577a.96.96 0 0 1 .524-.15c.293 0 .584.124.84.284.278.173.48.408.71.694.226.282.458.611.684.951v-.014c.017-.324.106-.622.264-.874s.403-.487.762-.543c.3-.047.596.06.787.203s.31.313.4.467c.15.257.212.468.233.542.01.026.653 1.552 1.657 2.54.616.605 1.01 1.223 1.082 1.912.055.537-.096 1.059-.38 1.572.637.121 1.294.187 1.967.187.657 0 1.298-.063 1.921-.178-.287-.517-.44-1.041-.384-1.581.07-.69.465-1.307 1.081-1.913 1.004-.987 1.647-2.513 1.657-2.539.021-.074.083-.285.233-.542.09-.154.208-.323.4-.467a1.08 1.08 0 0 1 .787-.203c.359.056.604.29.762.543s.247.55.265.874v.015c.225-.34.457-.67.683-.952.23-.286.432-.52.71-.694.257-.16.547-.284.84-.285a.97.97 0 0 1 .524.151c.228.143.373.388.43.625l.006.04a10.3 10.3 0 0 0 .534-3.273c0-5.731-4.678-10.378-10.449-10.378M8.327 6.583a1.5 1.5 0 0 1 .713.174 1.487 1.487 0 0 1 .617 2.013c-.183.343-.762-.214-1.102-.094-.38.134-.532.914-.917.71a1.487 1.487 0 0 1 .69-2.803m7.486 0a1.487 1.487 0 0 1 .689 2.803c-.385.204-.536-.576-.916-.71-.34-.12-.92.437-1.103.094a1.487 1.487 0 0 1 .617-2.013 1.5 1.5 0 0 1 .713-.174m-10.68 1.55a.96.96 0 1 1 0 1.921.96.96 0 0 1 0-1.92m13.838 0a.96.96 0 1 1 0 1.92.96.96 0 0 1 0-1.92M8.489 11.458c.588.01 1.965 1.157 3.572 1.164 1.607-.007 2.984-1.155 3.572-1.164.196-.003.305.12.305.454 0 .886-.424 2.328-1.563 3.202-.22-.756-1.396-1.366-1.63-1.32q-.011.001-.02.006l-.044.026-.01.008-.03.024q-.018.017-.035.036l-.032.04a1 1 0 0 0-.058.09l-.014.025q-.049.088-.11.19a1 1 0 0 1-.083.116 1.2 1.2 0 0 1-.173.18q-.035.029-.075.058a1.3 1.3 0 0 1-.251-.243 1 1 0 0 1-.076-.107c-.124-.193-.177-.363-.337-.444-.034-.016-.104-.008-.2.022q-.094.03-.216.087-.06.028-.125.063l-.13.074q-.067.04-.136.086a3 3 0 0 0-.135.096 3 3 0 0 0-.26.219 2 2 0 0 0-.12.121 2 2 0 0 0-.106.128l-.002.002a2 2 0 0 0-.09.132l-.001.001a1.2 1.2 0 0 0-.105.212q-.013.036-.024.073c-1.139-.875-1.563-2.317-1.563-3.203 0-.334.109-.457.305-.454m.836 10.354c.824-1.19.766-2.082-.365-3.194-1.13-1.112-1.789-2.738-1.789-2.738s-.246-.945-.806-.858-.97 1.499.202 2.362c1.173.864-.233 1.45-.685.64-.45-.812-1.683-2.896-2.322-3.295s-1.089-.175-.938.647 2.822 2.813 2.562 3.244-1.176-.506-1.176-.506-2.866-2.567-3.49-1.898.473 1.23 2.037 2.16c1.564.932 1.686 1.178 1.464 1.53s-3.675-2.511-4-1.297c-.323 1.214 3.524 1.567 3.287 2.405-.238.839-2.71-1.587-3.216-.642-.506.946 3.49 2.056 3.522 2.064 1.29.33 4.568 1.028 5.713-.624m5.349 0c-.824-1.19-.766-2.082.365-3.194 1.13-1.112 1.789-2.738 1.789-2.738s.246-.945.806-.858.97 1.499-.202 2.362c-1.173.864.233 1.45.685.64.451-.812 1.683-2.896 2.322-3.295s1.089-.175.938.647-2.822 2.813-2.562 3.244 1.176-.506 1.176-.506 2.866-2.567 3.49-1.898-.473 1.23-2.037 2.16c-1.564.932-1.686 1.178-1.464 1.53s3.675-2.511 4-1.297c.323 1.214-3.524 1.567-3.287 2.405.238.839 2.71-1.587 3.216-.642.506.946-3.49 2.056-3.522 2.064-1.29.33-4.568 1.028-5.713-.624"/></svg><span>Hugging Face</span></li>
+    </ul>
+    <p class="print-only print-film"><a href="https://yeezie6.github.io/methor/index.html#film">yeezie6.github.io/methor/#film</a> · <a href="assets/MetHoR-one-minute.mp4?v=5f950c54eb">60-second film</a> · <a href="assets/MetHoR-15s.mp4">15-second vertical cut</a></p>
     <section id="teaser" class="hero-feature" aria-label="Research film">
       <div id="film">
-        <video id="research-film" preload="metadata" width="1920" height="1080" playsinline controls poster="assets/teaser-poster.webp?v=82c13c0536" aria-label="MetHoR in motion, a silent one-minute film about tracking hands beyond the image border">
-          <source src="assets/MetHoR-one-minute.mp4?v=979f37d2d0" type="video/mp4">
-          <a href="assets/MetHoR-one-minute.mp4?v=979f37d2d0">Open the research film</a>
+        <video id="research-film" preload="metadata" width="1920" height="1080" playsinline controls poster="assets/teaser-poster.webp?v=1c9df2a0a4" aria-label="MetHoR in motion, a silent one-minute film about tracking hands beyond the image border">
+          <source src="assets/MetHoR-one-minute.mp4?v=5f950c54eb" type="video/mp4">
+          <a href="assets/MetHoR-one-minute.mp4?v=5f950c54eb">Open the research film</a>
         </video>
         <div id="film-error" hidden>
           <span role="status">The film couldn’t load.</span>
           <button type="button" class="hero-film-retry">Retry</button>
-          <a href="assets/MetHoR-one-minute.mp4?v=979f37d2d0">Open MP4</a>
+          <a href="assets/MetHoR-one-minute.mp4?v=5f950c54eb">Open MP4</a>
         </div>
         <p id="film-loading" role="status" aria-atomic="true"></p>
       </div>
@@ -625,17 +631,13 @@
       </div>
       <a href="assets/teaser-pairs.webp?v=ceb16940ec" class="diagram" data-figure="pairs" aria-label="Enlarge the six comparisons from Figure 2b"><img src="assets/teaser-pairs.webp?v=ceb16940ec" width="1632" height="1014" loading="lazy" alt="Three OakInk2 and three HO-Cap examples. Blue MetHoR hands overlap the ground-truth outlines more closely than red EgoHand hands."><span><svg><use href="#expand"/></svg></span></a>
     </div>
-    <figure id="fig-1" aria-label="Reconstructing hands across synthetic borders">
+    <figure id="fig-1" aria-label="Reconstructing hands beyond the visible image">
       <div class="border-tools">
         <div class="border-key"><span>Left hand</span><span>Right hand</span></div>
-        <div class="switch" role="group" aria-label="Show or hide predictions beyond the synthetic borders">
+        <div class="switch" role="group" aria-label="Show or hide predictions beyond the visible image">
           <button type="button" data-border="inside" aria-controls="border-grid border-motion" aria-pressed="false">Inside the border</button>
           <button type="button" data-border="all" aria-controls="border-grid border-motion" aria-pressed="true">Full prediction</button>
         </div>
-        <a href="assets/truncation.webp?v=3cee637572" class="border-all" data-figure="truncation" aria-label="View all 36 selected examples from 13 datasets in Figure 1">
-          <img src="assets/truncation.webp?v=3cee637572" srcset="assets/truncation-thumb.webp?v=0a6c890663 192w, assets/truncation-small.webp?v=fbda45c66c 1200w, assets/truncation.webp?v=3cee637572 2400w" sizes="56px" width="2400" height="1459" loading="lazy" alt="36 selected frames from 13 datasets. Pink and blue meshes extend across synthetic borders.">
-          Fig. 1 <svg aria-hidden="true"><use href="#expand"/></svg>
-        </a>
       </div>
       <div id="border-motion" data-border-player="scenes" data-ready="silk" data-view="all" data-scene="0" hidden>
         <div class="bs-frame" role="group" aria-label="Turning a remote, full prediction" aria-describedby="bm-note">
@@ -656,43 +658,153 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/><path d="M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6"/></svg>
           </button>
         </div>
-        <div class="bs-scenes" role="group" aria-label="Synthetic border clips">
-          <button type="button" aria-pressed="true" data-scene="0" data-file="assets/stable-01.mp4" data-start="0" data-frames="60" aria-label="Turning a remote">
-            <span><img src="assets/stable-01.webp" width="1664" height="576" alt="" loading="lazy"></span>Remote
+        <div class="bs-scenes" role="group" aria-label="Hand reconstruction clips">
+          <button type="button" aria-pressed="true" data-scene="0" data-file="assets/stable-01.mp4" data-start="0" data-frames="60" data-fps="30" data-title="Turning a remote" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Turning a remote, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-01.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Remote</span>
           </button>
-          <button type="button" aria-pressed="false" data-scene="1" data-file="assets/stable-02.mp4" data-start="0" data-frames="90" aria-label="Rotating a mug">
-            <span><img src="assets/stable-02.webp" width="1664" height="576" alt="" loading="lazy"></span>Mug
+          <button type="button" aria-pressed="false" data-scene="1" data-file="assets/stable-02.mp4" data-start="0" data-frames="90" data-fps="30" data-title="Rotating a mug" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Rotating a mug, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-02.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Mug</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="2" data-file="assets/stable-03.mp4" data-start="0" data-frames="60" data-fps="30" data-title="Tilting a milk carton" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Tilting a milk carton, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-03.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Milk</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="3" data-file="assets/stable-04.mp4" data-start="0" data-frames="72" data-fps="30" data-title="Lifting a flask" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Lifting a flask, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-04.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Flask</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="4" data-file="assets/stable-05.mp4" data-start="0" data-frames="84" data-fps="30" data-title="Turning a sauce bottle" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Turning a sauce bottle, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-05.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Sauce</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="5" data-file="assets/stable-06.mp4" data-start="0" data-frames="60" data-fps="30" data-title="Typing on a keyboard" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Typing on a keyboard, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-06.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Keyboard</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="6" data-file="assets/stable-07.mp4" data-start="0" data-frames="72" data-fps="30" data-title="Rotating a phone" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Rotating a phone, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-07.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Phone</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="7" data-file="assets/stable-08.mp4" data-start="0" data-frames="72" data-fps="30" data-title="Holding a juice carton" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Holding a juice carton, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-08.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Juice</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="8" data-file="assets/stable-09.mp4" data-start="0" data-frames="60" data-fps="30" data-title="Turning a model house" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Turning a model house, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-09.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">House</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="9" data-file="assets/stable-10.mp4" data-start="0" data-frames="60" data-fps="30" data-title="Inspecting a box" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Inspecting a box, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-10.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Box</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="10" data-file="assets/stable-11.mp4" data-start="0" data-frames="72" data-fps="30" data-title="Reaching for a slotted spoon" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Reaching for a slotted spoon, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-11.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Spoon</span>
+          </button>
+          <button type="button" aria-pressed="false" data-scene="11" data-file="assets/stable-12.mp4" data-start="0" data-frames="72" data-fps="30" data-title="Holding a fruit bowl" data-dataset="HOT3D" data-kind="Synthetic border" data-description="MetHoR sees only the clear region. We show the selected hand or hands." aria-label="Holding a fruit bowl, HOT3D, Synthetic border">
+            <span class="bs-thumb"><img src="assets/stable-12.webp" alt="" loading="lazy" decoding="async"></span>
+            <span class="bs-thumb-label">Fruit bowl</span>
           </button>
         </div>
-        <p id="bm-note">MetHoR cannot see the faded region. We use annotated boxes for the visible parts.</p>
-      </div>
-      <details id="border-stills" open>
-        <summary>Four still examples across datasets</summary>
-      <div id="border-grid" data-view="all">
-        <div class="border-strip">
-          <div style="--mask:polygon(100% 61.662852%, 100% 100%, 0% 100%, 0% 65.803498%)">
-            <img src="assets/border-hot3d.webp?v=18a9152fb7" loading="lazy" width="673" height="375" alt="Both hands above a kitchen counter. The border cuts across the palms.">
-            <span>HOT3D</span>
-          </div>
-          <div style="--mask:polygon(0% 0%, 100% 0%, 100% 4.77501%, 0% 70.203285%)">
-            <img src="assets/border-oakink2.webp?v=e3e7438571" loading="lazy" width="351" height="375" alt="A right hand above a green mat. The diagonal border hides the fingertips.">
-            <span>OakInk2</span>
-          </div>
-        </div>
-        <div class="border-strip">
-          <div style="--mask:polygon(0% 0%, 55.004093% 0%, 37.749915% 100%, 0% 100%)">
-            <img src="assets/border-genhumanego.webp?v=73e3d1aab8" loading="lazy" width="412" height="375" alt="A left hand reaches to the right. The wrist extends past a steeply sloping border.">
-            <span>Gen-HumanEgo</span>
-          </div>
-          <div style="--mask:polygon(100% 54.818022%, 100% 100%, 0% 100%, 0% 66.830478%)">
-            <img src="assets/border-h2o.webp?v=b88f1b9ca4" loading="lazy" width="670" height="375" alt="Two hands reach for a carton. Both wrists fall below the border.">
-            <span>H2O</span>
-          </div>
+        <div id="bm-note">
+          <p class="bs-meta"><strong class="bs-title">Turning a remote</strong><span class="bs-dataset">HOT3D</span><span class="bs-kind">Synthetic border</span></p>
+          <p class="bs-context">MetHoR sees only the clear region. We show the selected hand or hands.</p>
         </div>
       </div>
+      <details id="border-stills">
+        <summary>Still examples</summary>
+        <p class="bs-still-intro">The faded region is hidden. Boxes come from annotations or full-frame estimates.</p>
+        <div id="border-grid" class="bs-still-grid" data-view="all">
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-hot3d.webp" width="1200" height="420" alt="Hands over the counter" loading="lazy" decoding="async">
+            </div>
+            <p><strong>HOT3D</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Hands over the counter</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-open-aoe.webp" width="1200" height="420" alt="Handling a circuit board" loading="lazy" decoding="async">
+            </div>
+            <p><strong>Open-AoE</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Handling a circuit board</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-h2o.webp" width="1200" height="420" alt="Holding a drink carton" loading="lazy" decoding="async">
+            </div>
+            <p><strong>H2O</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Holding a drink carton</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-oakink2.webp" width="1200" height="420" alt="An open palm on a work mat" loading="lazy" decoding="async">
+            </div>
+            <p><strong>OakInk2</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">An open palm on a work mat</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-epic-kitchens.webp" width="1200" height="420" alt="Preparing cherry tomatoes" loading="lazy" decoding="async">
+            </div>
+            <p><strong>EPIC-KITCHENS-100</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Preparing cherry tomatoes</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-show3d.webp" width="1200" height="420" alt="Giving a thumbs-up" loading="lazy" decoding="async">
+            </div>
+            <p><strong>SHOW3D</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Giving a thumbs-up</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-eidon.webp" width="1200" height="420" alt="Drawing a sketch" loading="lazy" decoding="async">
+            </div>
+            <p><strong>Eidon Tracker POV</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Drawing a sketch</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-gen-humanego.webp" width="1200" height="420" alt="Pinching a small part" loading="lazy" decoding="async">
+            </div>
+            <p><strong>Gen-HumanEgo</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Pinching a small part</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-ho-cap.webp" width="1200" height="420" alt="Grasping a yellow object" loading="lazy" decoding="async">
+            </div>
+            <p><strong>HO-Cap</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Grasping a yellow object</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-egocentric-10k.webp" width="1200" height="420" alt="Handling a part at a workstation" loading="lazy" decoding="async">
+            </div>
+            <p><strong>Egocentric-10K</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Handling a part at a workstation</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-arctic.webp" width="1200" height="420" alt="Reaching for scissors" loading="lazy" decoding="async">
+            </div>
+            <p><strong>ARCTIC</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Reaching for scissors</p>
+          </div>
+          <div class="bs-still">
+            <div class="bs-still-image">
+              <img src="assets/arc-synthetic-taco.webp" width="1200" height="420" alt="Opening a hand over the worktop" loading="lazy" decoding="async">
+            </div>
+            <p><strong>TACO</strong><span>Synthetic border</span></p>
+            <p class="bs-still-context">Opening a hand over the worktop</p>
+          </div>
+        </div>
       </details>
-      <a class="paper-gallery print-only" href="assets/truncation.webp?v=3cee637572"><img src="assets/truncation.webp?v=3cee637572" width="2400" height="1459" loading="lazy" alt="Figure 1. Complete 3D hand estimates across synthetic borders in 36 selected frames from 13 datasets."></a>
-      <figcaption><span class="on-screen-caption">Purple lines mark synthetic borders. The four selected frames use boxes from annotations.</span><span class="print-only">Synthetic borders on 36 selected frames from 13 datasets. Boxes come from annotations for 17 frames and full-frame estimates for 19.</span></figcaption>
+      <div class="paper-gallery print-only"><img src="assets/truncation.webp?v=3cee637572" width="2400" height="1459" loading="lazy" alt="Figure 1. Complete 3D hand estimates across synthetic borders in 36 selected frames from 13 datasets."></div>
+      <figcaption><span class="print-only">Synthetic borders on 36 selected frames from 13 datasets. Boxes come from annotations for 17 frames and full-frame estimates for 19.</span></figcaption>
     </figure>
     <details class="visibility-panel">
       <summary>How much does the field of view matter?</summary>
@@ -848,35 +960,35 @@
             <div class="tr-panel" aria-hidden="true">
               <svg class="tr-art" viewBox="0 0 524 180" focusable="false">
                 <defs>
-                  <marker id="tr-vis-tip" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#8959e8"/></marker>
-                  <marker id="tr-full-tip" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#df820f"/></marker>
+                  <marker id="tr-vis-tip" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#D6533E"/></marker>
+                  <marker id="tr-full-tip" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#DC8B0A"/></marker>
                   <marker id="tr-same-tip" viewBox="0 0 10 10" markerWidth="5" markerHeight="5" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5b8529"/></marker>
                 </defs>
                 <image href="assets/arch-plane.png" x="6" y="2" width="108" height="175.5"/>
-                <rect data-tr-fade="1.22 .33" x="16" y="52.9" width="94.8" height="94.8" fill="none" stroke="#df820f" stroke-width="2.7" stroke-dasharray="5 4" stroke-linecap="butt"/>
-                <rect data-tr-fade=".03 .33" x="30.6" y="55.4" width="27.8" height="27.8" fill="none" stroke="#8959e8" stroke-width="2.7"/>
+                <rect data-tr-fade="1.22 .33" x="16" y="52.9" width="94.8" height="94.8" fill="none" stroke="#DC8B0A" stroke-width="2.7" stroke-dasharray="5 4" stroke-linecap="butt"/>
+                <rect data-tr-fade=".03 .33" x="30.6" y="55.4" width="27.8" height="27.8" fill="none" stroke="#D6533E" stroke-width="2.7"/>
                 <g data-tr-fade=".28 .45">
                   <path d="M59 69.3 H94 C117 69.3 117 42 142 42 H202" stroke="white" stroke-width="4.4"/>
-                  <path data-tr-flow=".28 1.03" d="M59 69.3 H94 C117 69.3 117 42 142 42 H202" stroke="#8959e8" stroke-width="2" marker-end="url(#tr-vis-tip)"/>
+                  <path data-tr-flow=".28 1.03" d="M59 69.3 H94 C117 69.3 117 42 142 42 H202" stroke="#D6533E" stroke-width="2" marker-end="url(#tr-vis-tip)"/>
                 </g>
                 <g data-tr-fade="1.49 .45">
-                  <path data-tr-flow="1.49 .93" d="M111 123 C132 123 134 138 159 138 H202" stroke="#df820f" stroke-width="2" marker-end="url(#tr-full-tip)"/>
+                  <path data-tr-flow="1.49 .93" d="M111 123 C132 123 134 138 159 138 H202" stroke="#DC8B0A" stroke-width="2" marker-end="url(#tr-full-tip)"/>
                 </g>
                 <g transform="translate(214 3)">
                   <g data-tr-crop=".50 .98 -183.4 52.4 .357">
                     <image href="assets/arch-visible.png" width="78" height="78"/>
-                    <rect width="78" height="78" stroke="#8959e8" stroke-width="2.7"/>
+                    <rect width="78" height="78" stroke="#D6533E" stroke-width="2.7"/>
                   </g>
                 </g>
                 <g transform="translate(214 99)">
                   <g data-tr-crop="1.67 .97 -198 -46.1 1.215">
                     <image href="assets/arch-full.png" width="78" height="78"/>
-                    <rect width="78" height="78" stroke="#df820f" stroke-width="2.7" stroke-dasharray="5 4" stroke-linecap="butt"/>
+                    <rect width="78" height="78" stroke="#DC8B0A" stroke-width="2.7" stroke-dasharray="5 4" stroke-linecap="butt"/>
                   </g>
                 </g>
                 <g data-tr-fade="2.60 .5" stroke-width="2">
-                  <path data-tr-flow="2.62 1.05" d="M298 42 C335 42 330 90 368 90" stroke="#8959e8"/>
-                  <path data-tr-flow="2.62 1.05" d="M298 138 C335 138 330 90 368 90" stroke="#df820f"/>
+                  <path data-tr-flow="2.62 1.05" d="M298 42 C335 42 330 90 368 90" stroke="#D6533E"/>
+                  <path data-tr-flow="2.62 1.05" d="M298 138 C335 138 330 90 368 90" stroke="#DC8B0A"/>
                   <path data-tr-flow="3.55 .53" d="M368 90 H404" stroke="#5b8529" marker-end="url(#tr-same-tip)"/>
                   <circle cx="368" cy="90" r="4.3" fill="#5b8529" stroke="white" stroke-width="1"/>
                 </g>
@@ -959,7 +1071,9 @@
     <details class="result-disclosure">
       <summary id="result-finding">How accurate is world-space hand reconstruction?</summary>
       <div class="result-evidence">
-        <p>On H2O, MetHoR reduces world-space joint error by <strong>58%</strong> over HaWoR with identical ground-truth right-hand tracks.</p>
+        <p><strong>World-space motion.</strong> With shared ground-truth right-hand tracks, MetHoR lowers joint error (W-MPJPE) from HaWoR’s 37.4 mm to 15.7 mm on held-out H2O, and from 42.9 mm to 25.0 mm on held-out OakInk2.</p>
+        <p><strong>Camera-frame wrists.</strong> With shared boxes and camera intrinsics, wrist translation error falls from 60.38 mm for HaWoR to 49.38 mm for MetHoR on SHOW3D hands with fewer than half their joints visible.</p>
+        <p><strong>End-to-end motion.</strong> When each method detects its own hands on HOT3D, MetHoR lowers one-second hand motion error (Action MPJPE) from HaWoR’s 49.8 mm to 19.7 mm.</p>
         <p>MetHoR uses known camera intrinsics and offline camera estimates. Short tracks and unfamiliar hand sizes can make scale ambiguous. Long-term drift remains untested.</p>
       </div>
     </details>
@@ -1011,13 +1125,7 @@
 </span></span><span class="bib-row"><span>  <span class="bib-field">url</span>    = </span><span>{https://yeezie6.github.io/methor/}
 </span></span>}</code></pre>
     <p class="correspondence"><span>Correspondence</span> <a href="mailto:muyao@sjtu.edu.cn">muyao@sjtu.edu.cn</a> <a href="mailto:zhijied@sjtu.edu.cn">zhijied@sjtu.edu.cn</a></p>
-    <div class="film-links">
-      <a href="assets/MetHoR-one-minute.mp4?v=979f37d2d0" id="download-film" download>Film · 1080p</a>
-      <a href="assets/MetHoR-15s.mp4" id="watch-short">Vertical cut <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
-      <a href="assets/MetHoR-project-brief.pdf?v=65513cbe" download>Project brief</a>
-      <a href="assets/MetHoR-teaser.mp4?v=7387fe2890" download="MetHoR-21s.mp4">Teaser</a>
-      <a id="credits" href="assets/licenses.txt">Licenses</a>
-    </div>
+    <a id="credits" class="citation-license" href="assets/licenses.txt?v=713b8c7c52">Licenses</a>
 
   </section>
 </main>
@@ -1026,24 +1134,5 @@
   <div class="dialog-head"><a target="_blank" rel="noopener">Open original <svg class="arrow"><use href="#arrow"/></svg></a><button type="button" hidden class="change-surface">Show outlines</button><button aria-label="Close" autofocus><svg><use href="#closeIcon"/></svg></button></div>
   <div class="large"><img alt="" role="button" aria-label="Zoom image" aria-pressed="false" tabindex="0"></div>
 </dialog>
-<template id="short-player">
-  <dialog id="short-film" aria-label="MetHoR · 15-second vertical cut">
-    <div class="short-bar">
-      <span>Vertical cut</span>
-      <select aria-label="Vertical cut subtitles">
-        <option value="">CC off</option>
-        <option value="en">English</option>
-        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
-      </select>
-      <a download aria-label="Download the vertical cut" title="Download MP4"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
-      <button type="button" class="close-short" aria-label="Close vertical cut" autofocus><svg aria-hidden="true"><use href="#closeIcon"/></svg></button>
-    </div>
-    <video preload="none" width="1080" height="1920" playsinline controls aria-label="Two hands in 3D and their estimated wrist separation">
-      <track src="assets/MetHoR-15s.en.vtt" kind="subtitles" srclang="en" label="English">
-      <track src="assets/MetHoR-15s.zh.vtt" kind="subtitles" srclang="zh-Hans" label="简体中文">
-    </video>
-    <div class="short-error" role="status" hidden>Couldn't load the film. <button type="button">Retry</button></div>
-  </dialog>
-</template>
 </body>
 </html>

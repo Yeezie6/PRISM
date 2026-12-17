@@ -1,0 +1,103 @@
+@media screen {
+  .hero-intro .hero-wordmark {
+    width: clamp(232px, 24vw, 368px);
+  }
+
+  .hero-intro h1#title {
+    font-size: clamp(27px, 2.9vw, 43px);
+  }
+
+  .intro.hero-intro .authors {
+    max-width: min(1050px, 95%);
+    font-size: clamp(15.5px, 1.29vw, 19px);
+    line-height: 1.43;
+  }
+
+  .intro.hero-intro .institutions {
+    font-size: clamp(14px, 1.14vw, 16.5px);
+  }
+
+  .intro.hero-intro .authors a {
+    color: #15171b;
+  }
+
+  .hero-resources {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px clamp(15px, 3vw, 26px);
+    margin: 12px auto 0;
+    padding: 0 10px;
+    list-style: none;
+    color: #686d76;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.35;
+  }
+
+  .hero-resources li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .hero-resources svg {
+    flex: none;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  #citation .citation-license {
+    display: inline-block;
+    margin-top: 4px;
+    color: #626873;
+    font-size: 14px;
+    text-underline-offset: .21em;
+  }
+
+  #citation .citation-license:hover {
+    text-decoration: underline;
+  }
+}
+
+@media screen and (min-width: 941px) {
+  #teaser.hero-feature {
+    max-width: max(680px, calc((100svh - clamp(329px, 24svh + 141px, 376px)) * 16 / 9));
+  }
+}
+
+@media screen and (min-width: 941px) and (max-height: 820px) {
+  .hero-intro .hero-wordmark {
+    width: clamp(232px, 36svh, 289px);
+  }
+}
+
+@media screen and (max-width: 940px) {
+  .hero-intro .hero-wordmark {
+    width: clamp(232px, 36vw, 294px);
+  }
+}
+
+@media screen and (max-width: 650px) {
+  .hero-intro h1#title {
+    font-size: clamp(22px, 5.75vw, 31px);
+  }
+
+  .intro.hero-intro .authors {
+    max-width: min(625px, 99%);
+    font-size: clamp(13.6px, 3.64vw, 16.5px);
+    line-height: 1.4;
+  }
+
+  .hero-resources {
+    margin-top: 11px;
+  }
+}
+
+@media print {
+  .hero-resources,
+  .citation-license {
+    display: none;
+  }
+}

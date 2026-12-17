@@ -6,6 +6,7 @@
     --bs-size:min(100%,832px,max(480px,(100svh - 294px)*13/9));
     width:100%; padding:0; margin:0; border:none;
   }
+  #fig-1 .border-tools {width:min(100%,832px);margin-inline:auto}
   #border-motion:not([hidden])~:is(#border-grid,figcaption) {display:none}
   #border-motion .bs-frame,#border-motion .bs-controls {
     width:min(100%,832px);width:var(--bs-size);margin-inline:auto
@@ -14,7 +15,7 @@
     position:relative;isolation:isolate;overflow:hidden;aspect-ratio:13/9;
     background:#f2f2f4;border-radius:clamp(12px,1.4vw,20px);cursor:pointer;touch-action:manipulation
   }
-  #border-motion .bs-frame :is(video,img),#border-motion .bs-scenes img {
+  #border-motion .bs-frame :is(video,img),#border-motion .bs-thumb img {
     position:absolute;display:block;max-width:none;width:200%;height:100%;
     left:-100%;top:0;pointer-events:none;user-select:none;object-fit:fill
   }
@@ -22,8 +23,6 @@
   #border-motion .bs-frame video.bs-current {opacity:1;z-index:1}
   #border-motion .bs-poster {z-index:2}
   #border-motion[data-view="inside"] .bs-frame :is(video,img) {left:0}
-  #border-motion .bs-frame img[data-row],#border-motion .bs-scenes img[data-row] {height:200%}
-  #border-motion .bs-frame img[data-row="1"],#border-motion .bs-scenes img[data-row="1"] {top:-100%}
   #border-motion .bs-failure {
     position:absolute;z-index:3;inset:auto 0 0;display:flex;align-items:center;justify-content:center;
     gap:12px;padding:8px;color:white;background:#15171fd9;font-size:14px
@@ -53,42 +52,75 @@
     background:var(--bs-blue);border:0;width:14px;height:14px;border-radius:50%
   }
   #border-motion .bs-clock {color:var(--bs-muted);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
-  #border-motion .bs-scenes {display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  #border-motion .bs-scenes {
+    display:flex;gap:8px;width:min(100%,832px);width:var(--bs-size);
+    margin-inline:auto;overflow-x:auto;overscroll-behavior-x:contain;
+    padding:5px 5px 8px;scroll-padding-inline:5px;scrollbar-width:thin
+  }
   #border-motion .bs-scenes button {
-    display:flex;align-items:center;gap:10px;border:2px solid transparent;border-radius:13px;color:var(--bs-muted);
-    font-weight:550;font-size:15px;letter-spacing:-.01em;background:var(--bs-paper);padding:4px 16px 4px 4px;
-    min-height:48px;min-width:136px
+    display:flex;flex:0 0 clamp(88px,13vw,116px);flex-direction:column;align-items:stretch;gap:4px;
+    border:2px solid transparent;border-radius:11px;color:var(--bs-muted);padding:3px;
+    background:var(--bs-paper);min-width:0;text-align:left
   }
-  #border-motion .bs-scenes button:hover {color:var(--bs-blue)}
+  #border-motion .bs-scenes button:hover {border-color:#c0c2c9;color:var(--bs-blue)}
   #border-motion .bs-scenes button[aria-pressed=true] {border-color:var(--bs-blue);background:#f2f7ff;color:var(--bs-blue)}
-  #border-motion .bs-scenes span {display:block;position:relative;width:58px;aspect-ratio:13/9;overflow:hidden;border-radius:7px}
-  #fig-1 #border-motion #bm-note {
-    margin:16px auto 0;max-width:740px;color:var(--bs-muted);font-size:15px;line-height:1.5;text-align:center;text-wrap:balance
+  #border-motion .bs-scenes button:focus-visible {outline-offset:1px}
+  #border-motion .bs-thumb {display:block;position:relative;aspect-ratio:13/8;overflow:hidden;border-radius:6px}
+  #border-motion .bs-thumb-label {
+    padding-inline:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:12px;font-weight:630;line-height:1.45
   }
-  #fig-1 #border-stills {margin:10px auto 0;width:min(100%,832px)}
+  #fig-1 #border-motion #bm-note {
+    margin:9px auto 0;width:var(--bs-size);color:var(--bs-muted);font-size:15px;line-height:1.45
+  }
+  #border-motion .bs-meta {display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
+  #border-motion .bs-title {color:var(--bs-ink);font-weight:650}
+  #border-motion .bs-meta span {font-size:.9em}
+  #border-motion .bs-context {margin-top:2px}
+  #fig-1 #border-stills {margin:12px auto 0;width:min(100%,832px)}
   #fig-1 #border-stills summary {
     width:max-content;max-width:100%;margin-inline:auto;padding:10px 6px;
     color:var(--muted,#5c5c63);font-size:14px;cursor:pointer
   }
   #fig-1 #border-stills summary:hover {color:var(--blue,#0066cc)}
+  #fig-1 #border-stills .bs-still-intro {
+    color:var(--muted,#5c5c63);font-size:14px;line-height:1.45;margin:4px 0 10px
+  }
   #fig-1 #border-stills #border-grid {margin-top:8px}
+  #fig-1 #border-grid.bs-still-grid {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px
+  }
+  #border-grid .bs-still {min-width:0;color:var(--muted,#5c5c63)}
+  #border-grid .bs-still-image {overflow:hidden;border-radius:10px;background:#f2f2f4}
+  #border-grid .bs-still-image img {
+    display:block;max-width:none;width:200%;height:auto;transform:translateX(-50%)
+  }
+  #border-grid[data-view=inside] .bs-still-image img {transform:none}
+  #border-grid .bs-still p {
+    display:flex;gap:0 8px;flex-wrap:wrap;margin:4px 0 0;font-size:13px;line-height:1.4
+  }
+  #border-grid .bs-still strong {color:var(--ink,#1d1d1f)}
+  #border-grid .bs-still p.bs-still-context {display:block;font-size:12px}
   #fig-1.bs-full {
     position:fixed;inset:0;z-index:9999;margin:0!important;width:100%;height:100%;max-width:none;
     padding:10px 16px;overflow:auto;background:#fff;display:flex;flex-direction:column;justify-content:safe center
   }
   #fig-1.bs-full .border-tools {display:flex;justify-content:center;flex:none;margin:0 auto 8px}
-  #fig-1.bs-full :is(.border-key,.border-all,#bm-note,#border-stills) {display:none}
+  #fig-1.bs-full :is(.border-key,#bm-note,#border-stills) {display:none}
   #fig-1.bs-full #border-motion[data-border-player] {
     --bs-size:min(100%,max(190px,(100dvh - 198px)*13/9));flex:none
   }
   body:has(#fig-1.bs-full) {overflow:hidden}
+  @media (max-width:680px) {
+    #fig-1 .border-tools {grid-template-columns:1fr}
+    #fig-1 .border-tools .border-key {justify-content:center}
+    #fig-1 #border-grid.bs-still-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
   @media (max-width:480px) {
     #border-motion .bs-controls {gap:7px;margin-block:3px 5px}
     #border-motion .bs-clock {font-size:12px}
     #border-motion .bs-scenes {gap:6px}
-    #border-motion .bs-scenes button {font-size:14px;min-width:0;gap:7px;padding-right:12px}
-    #border-motion .bs-scenes span {width:46px}
-    #fig-1 #border-motion #bm-note {font-size:14px;text-wrap:pretty;text-align:left}
+    #fig-1 #border-motion #bm-note {font-size:14px}
   }
   @media (forced-colors:active) {
     #border-motion .bs-scenes button[aria-pressed=true] {outline:2px solid Highlight}

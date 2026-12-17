@@ -173,7 +173,7 @@
 .tr-panel{position:relative}
 svg.tr-art{display:block;width:100%;height:auto;stroke:none;stroke-width:1.8;fill:none}
 .tr-vis-name,.tr-full-name,.tr-equation{position:absolute;left:30.5%;transform:translate(-50%,-50%);font-weight:570}
-.tr-vis-name{top:14.2%;color:#7341c9}
+.tr-vis-name{top:14.2%;color:#AB3E2F}
 .tr-full-name{top:65%;color:#a65c00}
 .tr-equation{left:88.8%;top:66%;font:italic 18px/1.2 Georgia,serif;font-size:clamp(14px,3.45cqw,19px);color:#955104;white-space:nowrap}
 .tr-key{position:absolute;bottom:1%;left:0;right:0;display:flex;align-items:center;justify-content:space-evenly;font-size:clamp(11px,2.65cqw,14px);font-weight:510}

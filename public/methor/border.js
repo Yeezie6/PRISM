@@ -16,15 +16,23 @@
   const position = root.querySelector('.bs-position');
   const clock = root.querySelector('.bs-clock');
   const expand = root.querySelector('.bs-expand');
-  const buttons = [...root.querySelectorAll('.bs-scenes button')];
+  const strip = root.querySelector('.bs-scenes');
+  const buttons = [...strip.querySelectorAll('button')];
+  const title = root.querySelector('.bs-title');
+  const dataset = root.querySelector('.bs-dataset');
+  const kind = root.querySelector('.bs-kind');
+  const context = root.querySelector('.bs-context');
   const clips = buttons.map(button => ({
     file: button.dataset.file,
     start: Number(button.dataset.start),
     frames: Number(button.dataset.frames),
-    label: button.getAttribute('aria-label')
+    fps: Number(button.dataset.fps),
+    title: button.dataset.title,
+    dataset: button.dataset.dataset,
+    kind: button.dataset.kind,
+    description: button.dataset.description
   }));
   const slots = videos.map(video => ({video, scene: -1, offset: 0, primed: false, failed: false}));
-  const fps = 30;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saver = !!navigator.connection?.saveData;
   const grid = figure.querySelector('#border-grid');
@@ -52,29 +60,46 @@
 
   function label() {
     const view = root.dataset.view === 'inside' ? 'prediction inside the border' : 'full prediction';
-    frame.setAttribute('aria-label', clips[scene].label + ', ' + view);
+    frame.setAttribute('aria-label', clips[scene].title + ', ' + view);
   }
 
   function mode(value) {
     root.dataset.view = value === 'inside' ? 'inside' : 'all';
+    if (grid && grid.dataset.view !== root.dataset.view) grid.dataset.view = root.dataset.view;
     modes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.border === root.dataset.view)));
     label();
+  }
+
+  function reveal(button) {
+    const item = button.getBoundingClientRect();
+    const viewport = strip.getBoundingClientRect();
+    const inset = 6;
+    if (item.left < viewport.left + inset || item.right > viewport.right - inset) {
+      const left = strip.scrollLeft + item.left - viewport.left + (item.width - viewport.width) / 2;
+      strip.scrollLeft = left;
+    }
   }
 
   function update(index, nextOffset) {
     scene = index;
     root.dataset.scene = String(index);
     buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-    position.max = String(clips[index].frames - 1);
+    const clip = clips[index];
+    title.textContent = clip.title;
+    dataset.textContent = clip.dataset;
+    kind.textContent = clip.kind;
+    context.textContent = clip.description;
+    position.max = String(clip.frames - 1);
     paintPosition(nextOffset);
     label();
+    reveal(buttons[index]);
   }
 
   function progress() {
     tick = 0;
     if (!current || request || dragging || current.video.seeking) return;
     const clip = clips[scene];
-    const passed = current.video.currentTime * fps - clip.start;
+    const passed = current.video.currentTime * clip.fps - clip.start;
     if (passed >= clip.frames - .5 || current.video.ended) {
       select(upcoming(), 0);
       return;
@@ -86,7 +111,7 @@
 
   function paintPosition(next) {
     offset = next;
-    const count = clips[scene].frames;
+    const {frames: count, fps} = clips[scene];
     const elapsed = (offset / fps).toFixed(1);
     const duration = (count / fps).toFixed(1);
     position.value = String(offset);
@@ -151,11 +176,14 @@
   }
 
   function prepare(slot, index, nextOffset, force = false) {
-    if (!force && slot.scene === index && slot.offset === nextOffset && !slot.failed) {
+    const clip = clips[index];
+    const target = (clip.start + nextOffset) / clip.fps;
+    if (!force && slot.scene === index && slot.offset === nextOffset && !slot.failed &&
+        (!slot.primed || Math.abs(slot.video.currentTime - target) <= .001)) {
       settle(slot);
       return;
     }
-    const file = clips[index].file;
+    const file = clip.file;
     const reload = force || slot.video.getAttribute('src') !== file || slot.failed;
     slot.scene = index;
     slot.offset = nextOffset;
@@ -172,7 +200,8 @@
 
   function prime(slot) {
     if (slot.scene < 0 || slot.video.readyState < 1 || slot.failed) return;
-    const target = (clips[slot.scene].start + slot.offset) / fps;
+    const clip = clips[slot.scene];
+    const target = (clip.start + slot.offset) / clip.fps;
     slot.primed = true;
     if (Math.abs(slot.video.currentTime - target) > .001) slot.video.currentTime = target;
     settle(slot);
@@ -190,7 +219,7 @@
   }
 
   function warmNext() {
-    if (!current || request || !wanted || !allowed()) return;
+    if (!current || request || clips.length < 2 || saver || !allowed()) return;
     const slot = spare();
     if (!slot.failed || slot.scene !== upcoming()) prepare(slot, upcoming(), 0);
   }
@@ -253,6 +282,22 @@
     visible = true;
     select(index, 0, true, !failure.hidden);
   }));
+  strip.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const index = buttons.indexOf(event.target);
+    if (index < 0) return;
+    const next = {
+      ArrowLeft: (index + buttons.length - 1) % buttons.length,
+      ArrowRight: (index + 1) % buttons.length,
+      Home: 0,
+      End: buttons.length - 1
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    buttons[next].focus({preventScroll: true});
+    reveal(buttons[next]);
+    buttons[next].click();
+  });
   position.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
     dragging = true;
@@ -263,7 +308,8 @@
     paintPosition(next);
     if (!current || request) return select(scene, next, true);
     const media = current.video;
-    media.currentTime = (clips[scene].start + next) / fps;
+    const clip = clips[scene];
+    media.currentTime = (clip.start + next) / clip.fps;
     guard(current);
   });
   for (const event of ['pointerup', 'pointercancel']) window.addEventListener(event, finishDrag);
