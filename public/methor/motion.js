@@ -173,17 +173,19 @@
   const get = selector => root.querySelector(selector);
   const list = get('.mc-list'), links = [...root.querySelectorAll('.motion-choice')];
   const player = get('.mc-player'), video = get('#motion-player');
+  const demo = document.querySelector('#player video'), screens = demo?.closest('.screens');
   const toggle = get('.mc-toggle'), seek = get('.mc-seek'), full = get('.mc-full');
-  const elapsed = get('.mc-clock span'), duration = get('.mc-clock span:last-child');
+  const caption = get('#mc-caption'), detail = get('#mc-detail');
   const error = get('.mc-error'), waiting = get('.mc-buffer');
   if (!video || !video.canPlayType('video/mp4') || !links.length || !list || !player ||
-      !toggle || !seek || !full || !elapsed || !duration || !error || !waiting) return;
+      !toggle || !seek || !full || !caption || !detail || !error || !waiting) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saveData = !!navigator.connection?.saveData;
   const automatic = () => !reduced.matches && !saveData && 'IntersectionObserver' in window;
   let index = 0, wanted = !video.paused || (automatic() && !video.played.length);
   let inView = false, scrubbing = false, serial = 0, clockFrame = 0, waitTimer = 0;
   let requested = false, pendingSeek = null, touchSeek = null, failed = false;
+  let heldDemo = false, choseDemo = false;
   const current = () => links[index];
   const length = () => Number.isFinite(video.duration) && video.duration > 0
     ? video.duration : Number(current().dataset.seconds);
@@ -191,7 +193,6 @@
   const active = el => el !== video && el instanceof HTMLVideoElement && el.isConnected && !el.paused && !el.ended;
   const others = () => [...document.querySelectorAll('video')].filter(active);
   const eligible = () => !document.hidden && (inView || isFull()) && !document.querySelector('dialog[open]');
-  const title = link => link.querySelector('strong').textContent;
   // Reuse the selected thumbnail while the video element clears its previous
   // frame. The player stays interactive and we never preload a second movie.
   const cover = new Image();
@@ -205,19 +206,10 @@
       if (video.readyState >= 2 && video.currentSrc === current().href) cover.hidden = true;
     }));
   }
-  const stamp = n => {
-    const t = Math.max(0, Math.round(n * 10)), s = Math.floor(t % 600 / 10);
-    return Math.floor(t / 600) + ':' + String(s).padStart(2, '0') + '.' + (t % 10);
-  };
-
   function position() {
     const preview = touchSeek?.axis === 'x' ? touchSeek.value : null;
     const d = length(), t = Math.min(preview ?? pendingSeek ?? video.currentTime, d);
     if (!Number.isFinite(d) || d <= 0 || !Number.isFinite(t)) return;
-    const value = d < 60 ? t.toFixed(1) : stamp(t);
-    const end = d < 60 ? d.toFixed(1) + ' s' : stamp(d);
-    if (elapsed.textContent !== value) elapsed.textContent = value;
-    if (duration.textContent !== end) duration.textContent = end;
     if (+seek.max !== d) seek.max = d;
     if (!scrubbing) seek.value = t;
     const voiced = t.toFixed(1) + ' seconds of ' + d.toFixed(1) + ' seconds';
@@ -271,11 +263,41 @@
     error.hidden = true;
     seek.disabled = false;
   }
+  // A tall phone can show both players. Hold only an automatic start in the
+  // following section. An explicit action in either player takes precedence.
+  function holdDemo() {
+    if (!demo || demo.paused || choseDemo || !wanted || failed || scrubbing ||
+        !eligible() || !measure() || (document.fullscreenElement && !isFull())) return;
+    heldDemo = true;
+    demo.pause();
+  }
+  function releaseDemo() {
+    if (!heldDemo || !screens || inView || isFull() || document.hidden) return;
+    heldDemo = false;
+    if (!automatic() || demo.error || others().length || document.querySelector('dialog[open]')) return;
+    const box = screens.getBoundingClientRect();
+    const top = document.querySelector('.site-head')?.getBoundingClientRect().bottom || 0;
+    const visible = Math.min(innerHeight, box.bottom) - Math.max(top, box.top);
+    if (box.width && visible >= .25 * Math.min(box.height, innerHeight - top)) demo.play().catch(() => {});
+  }
+  function preferDemo(e) {
+    if (e.target.closest?.('#player, #demo [data-clip], #figureTime, [data-panel="demo"], a[href="#compare"], a[href="#demo"]')) {
+      choseDemo = true;
+      heldDemo = false;
+    } else if (e.target.closest?.('#motion-clips, a[href="#in-motion"]')) choseDemo = false;
+  }
+  document.addEventListener('click', preferDemo, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') preferDemo(e);
+  }, true);
   function updatePlayback(deliberate = false) {
+    if (deliberate) choseDemo = false;
     if (!wanted || failed || scrubbing || !eligible()) {
       if (!video.paused || requested) suspend();
+      releaseDemo();
       return;
     }
+    holdDemo();
     const playing = others();
     if (playing.length && !deliberate) return;
     if (deliberate) for (const el of playing) el.pause();
@@ -328,16 +350,24 @@
     if (video.paused && !requested) { scrubbing = false; start(); }
     else { wanted = false; suspend(); }
   }
-  function bringIntoStrip(link) {
-    if (list.scrollWidth <= list.clientWidth + 1) return;
+  function bringIntoStrip(link, immediate = false) {
+    if (list.scrollWidth <= list.clientWidth + 1 || isFull()) return;
     const box = list.getBoundingClientRect(), item = link.getBoundingClientRect();
-    if (item.left < box.left || item.right > box.right)
-      list.scrollLeft += item.left + item.width / 2 - box.left - box.width / 2;
+    if (item.left < box.left + 3 || item.right > box.right - 3) {
+      // Only move this row. Selection must never scroll the document vertically.
+      const left = list.scrollLeft + item.left + item.width / 2 - box.left - box.width / 2;
+      list.scrollTo({left, behavior: immediate || reduced.matches ? 'instant' : 'smooth'});
+    }
   }
+  function followCurrent() {
+    if (!list.matches(':active') && !list.querySelector(':focus-visible')) bringIntoStrip(current());
+  }
+  list.addEventListener('focusout', () => requestAnimationFrame(followCurrent));
+  if (window.ResizeObserver) new ResizeObserver(followCurrent).observe(list);
   function choose(next, focus = false, follow = false) {
     const i = (next + links.length) % links.length, link = links[i];
     if (focus) link.focus({preventScroll:true});
-    if (!follow || (!list.matches(':active') && !list.querySelector(':focus-visible'))) bringIntoStrip(link);
+    if (!follow) bringIntoStrip(link, focus);
     if (i === index) {
       if (failed) start();
       return;
@@ -347,13 +377,14 @@
     current().removeAttribute('aria-current');
     index = i;
     link.setAttribute('aria-current', 'true');
-    get('.mc-index').textContent = (i + 1) + ' / ' + links.length;
+    if (follow) followCurrent();
     // Only announce selections made by the reader, not every playlist item.
-    get('#mc-caption').setAttribute('aria-live', follow ? 'off' : 'polite');
-    get('#mc-caption strong').textContent = title(link) + '.';
-    get('#mc-caption span').textContent = link.dataset.description;
+    caption.setAttribute('aria-live', follow ? 'off' : 'polite');
+    caption.querySelector('strong').textContent = link.dataset.title;
+    caption.querySelector('span').textContent = link.dataset.dataset;
+    detail.textContent = link.dataset.description || '';
     get('.mc-error a').href = link.href;
-    video.setAttribute('aria-label', title(link) + ', ' + link.querySelector('.mc-label span').textContent);
+    video.setAttribute('aria-label', link.getAttribute('aria-label'));
     clearError();
     pendingSeek = null; scrubbing = false;
     cover.src = link.dataset.still;
@@ -473,6 +504,7 @@
   video.addEventListener('waiting', delayWait);
   video.addEventListener('error', () => { if (video.error) fail(); });
   document.addEventListener('play', event => {
+    if (event.target === demo) holdDemo();
     if (active(event.target) && (!video.paused || requested)) suspend();
   }, true);
   document.addEventListener('pause', event => {
@@ -497,6 +529,7 @@
   }
   function fullscreen() {
     const on = isFull();
+    if (!on) requestAnimationFrame(followCurrent);
     full.classList.toggle('mc-expanded', on);
     label(full, on ? 'Exit full screen' : 'Full screen');
     inView = measure();
@@ -523,7 +556,6 @@
   video.loop = false;
   video.controls = false;
   get('.mc-controls').hidden = false;
-  get('.mc-steps').hidden = false;
   root.setAttribute('data-mc-ready', '');
   if (video.error) fail();
   else controls();
@@ -1163,212 +1195,7 @@
 })();
 
 ;
-// The Fig. 1 buttons retain their existing behavior. The movies follow #border-grid.
-;(() => {
-  'use strict';
-  const root = document.getElementById('border-motion'), grid = document.getElementById('border-grid');
-  if (!root || !grid || root.dataset.ready || !('IntersectionObserver' in window) ||
-      !document.createElement('video').canPlayType('video/mp4')) return;
-  const mode = () => grid.dataset.view === 'inside' ? 'inside' : 'all';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const auto = !reduce.matches && !navigator.connection?.saveData;
-  const external = el => el instanceof HTMLVideoElement && el.isConnected && !root.contains(el);
-  const active = el => external(el) && !el.paused && !el.ended;
-  const fps = 30, frames = 150;
-  const frameAt = time => Math.max(0,Math.min(frames-1,Math.floor(time*fps+.001)));
-  function make(card) {
-    const get = selector => card.querySelector(selector);
-    const screen = get('.bm-screen'), videos = [...card.querySelectorAll('video')];
-    const toggle = get('.bm-toggle'), seek = get('.bm-time'), clock = get('.bm-clock');
-    const wait = get('.bm-wait'), problem = get('.bm-error'), name = toggle.getAttribute('aria-label').replace(/^Play /,'');
-    const selected = () => get('[data-bm-mode="'+mode()+'"]');
-    let shown = null, target = null, visible = false, wanted = auto, broken = false;
-    let held = 0, pending = false, requesting = false, serial = 0, timer = 0;
-    let frameVideo = null, callback = null;
-    let inspectable = typeof VideoFrame === 'function';
-    function visibleTime(v) {
-      // When requestVideoFrameCallback is missing the playback clock can lag the picture.
-      if (inspectable && !v.seeking && v.readyState >= 2) {
-        try {
-          const frame = new VideoFrame(v), time = frame.timestamp / 1e6;
-          frame.close();
-          if (Number.isFinite(time)) return time;
-        } catch { inspectable = false; }
-      }
-      return v.currentTime;
-    }
-    function button() {
-      const running = shown && !shown.paused && !shown.ended;
-      toggle.classList.toggle('bm-running',!!running);
-      toggle.title = (running ? 'Pause ' : 'Play ') + name;
-      toggle.setAttribute('aria-label',toggle.title);
-    }
-    function position(frame) {
-      held = frame;
-      const t = frame / fps, text = t.toFixed(1);
-      seek.value = t;
-      if (clock.textContent !== text+' / 5.0 s') {
-        clock.textContent = text+' / 5.0 s';
-        seek.setAttribute('aria-valuetext',text+' seconds of 5 seconds');
-      }
-    }
-    function cancelFrame() {
-      if (callback === null) return;
-      if (frameVideo.requestVideoFrameCallback) frameVideo.cancelVideoFrameCallback(callback);
-      else cancelAnimationFrame(callback);
-      callback = null;
-    }
-    function tick(now, metadata) {
-      callback = null;
-      if (pending || shown !== frameVideo || !shown || broken) return;
-      if (!shown.seeking) position(frameAt(metadata ? metadata.mediaTime : visibleTime(shown)));
-      if (!shown.paused) schedule();
-    }
-    function schedule() {
-      if (callback !== null || !shown || pending || broken) return;
-      frameVideo = shown;
-      callback = shown.requestVideoFrameCallback ? shown.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
-    }
-    function pause() {
-      serial++; requesting = false;
-      for (const v of videos) if (!v.paused) v.pause();
-      button();
-    }
-    function stopWait() {
-      clearTimeout(timer);
-      wait.hidden = true;
-      screen.removeAttribute('aria-busy');
-    }
-    function fail() {
-      broken = true; pending = false;
-      pause(); cancelFrame(); stopWait();
-      problem.hidden = false;
-      toggle.disabled = seek.disabled = true;
-    }
-    function reconcile(explicit = false) {
-      if (!visible || document.hidden || document.querySelector('dialog[open]') || !wanted ||
-          broken || pending || shown !== selected()) {
-        if (requesting || (shown && !shown.paused)) pause();
-        return;
-      }
-      if (!shown || !shown.paused || requesting) return;
-      const others = [...document.querySelectorAll('video')].filter(active);
-      if (others.length && !explicit) return;
-      if (explicit) others.forEach(v=>v.pause());
-      const id = ++serial;
-      requesting = true;
-      Promise.resolve(shown.play()).then(()=>{
-        if (id !== serial) return;
-        requesting = false; button(); schedule();
-      },reason=>{
-        if (id !== serial) return;
-        requesting = false;
-        if (shown.error || reason?.name==='NotSupportedError') fail();
-        else { wanted = false; button(); }
-      });
-    }
-    // Keep the old picture on screen until the requested view has decoded the same frame.
-    function settle(v) {
-      if (!pending || v !== target || v !== selected() || broken || v.readyState < 1 || v.seeking) return;
-      if (frameAt(v.currentTime) !== held) {
-        v.currentTime = (held + .25) / fps;
-        return;
-      }
-      if (v.readyState < 2) return;
-      shown = v; pending = false;
-      for (const item of videos) item.hidden = item !== v;
-      stopWait();
-      toggle.disabled = seek.disabled = false;
-      position(held); button(); reconcile();
-    }
-    function prepare(v, retry = false) {
-      if (!pending && shown && v !== shown && !shown.requestVideoFrameCallback) position(frameAt(visibleTime(shown)));
-      pause(); cancelFrame();
-      target = v; pending = true; broken = false;
-      problem.hidden = true;
-      clearTimeout(timer);
-      screen.setAttribute('aria-busy','true');
-      if (shown) {
-        wait.hidden = true;
-        timer = setTimeout(()=>{ if (pending) wait.hidden = false; },280);
-      } else wait.hidden = false;
-      if (!v.hasAttribute('src') || v.error || retry) {
-        v.muted = true;
-        v.preload = 'auto';
-        v.src = v.dataset.file;
-        v.load();
-      }
-      settle(v);
-    }
-    function refresh(explicit = false) {
-      let r = screen.getBoundingClientRect();
-      const top = document.querySelector('.site-head')?.getBoundingClientRect().bottom || 0;
-      if (explicit && (r.bottom < top + 80 || r.top > innerHeight - 80)) {
-        screen.scrollIntoView({block:'center',behavior:'instant'});
-        r = screen.getBoundingClientRect();
-      }
-      const visibleHeight = Math.min(r.bottom,innerHeight) - Math.max(r.top,top);
-      visible = r.width > 0 && visibleHeight > .22 * Math.min(innerHeight-top,r.height);
-      if (visible && target !== selected()) prepare(selected());
-      reconcile(explicit);
-    }
-    function pressed() {
-      if (pending) { wanted = !wanted; return; }
-      if (shown && !shown.paused) { wanted = false; pause(); }
-      else { wanted = true; refresh(true); }
-    }
-    toggle.addEventListener('click',pressed);
-    get('.bm-error button').addEventListener('click',()=>{prepare(selected(),true);});
-    seek.addEventListener('input',()=>{
-      wanted = false;
-      position(frameAt(seek.valueAsNumber));
-      prepare(selected());
-    });
-    seek.addEventListener('keydown',e=>{
-      if (e.key===' ') { e.preventDefault(); if (!e.repeat) pressed(); return; }
-      if (!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End'].includes(e.key) || e.altKey || e.metaKey || e.ctrlKey) return;
-      e.preventDefault();
-      const delta = (e.key==='ArrowLeft'||e.key==='ArrowDown' ? -1 : 1)*(e.shiftKey ? fps : 1);
-      const to = e.key==='Home' ? 0 : e.key==='End' ? frames-1 : held+delta;
-      wanted = false;
-      position(Math.min(frames-1,Math.max(0,to)));
-      prepare(selected());
-    });
-    for (const v of videos) {
-      v.addEventListener('click',pressed);
-      for (const type of ['loadedmetadata','loadeddata','seeked','canplay'])
-        v.addEventListener(type,()=>settle(v));
-      v.addEventListener('play',()=>{
-        if (v !== shown || pending) { v.pause(); return; }
-        if (!v.paused) { button(); schedule(); }
-      });
-      v.addEventListener('pause',button);
-      v.addEventListener('error',()=>{ if (v === target && v.error) fail(); });
-    }
-    const observer = new IntersectionObserver(()=>refresh(),{
-      rootMargin:'-52px 0px 0px',threshold:[0,.12,.2,.28,.5,.8,1]
-    });
-    observer.observe(screen);
-    return {refresh,pause,reduce:()=>{wanted=false;pause();}};
-  }
-  const cards = [...root.querySelectorAll('.bm-card')].map(make);
-  const refresh = () => cards.forEach(item=>item.refresh());
-  const pause = () => cards.forEach(item=>item.pause());
-  new MutationObserver(refresh).observe(grid,{attributes:true,attributeFilter:['data-view']});
-  for (const button of document.querySelectorAll('#fig-1 [data-border]'))
-    button.setAttribute('aria-controls','border-motion border-grid');
-  document.addEventListener('play',e=>{ if (active(e.target)) pause(); },true);
-  document.addEventListener('pause',e=>{ if (external(e.target)) requestAnimationFrame(refresh); },true);
-  document.addEventListener('visibilitychange',refresh);
-  window.addEventListener('pageshow',refresh);
-  window.addEventListener('pagehide',pause);
-  const changed = () => { if (reduce.matches) cards.forEach(item=>item.reduce()); };
-  if (reduce.addEventListener) reduce.addEventListener('change',changed);
-  else reduce.addListener(changed);
-  root.dataset.ready = 'true';
-  root.hidden = false;
-  refresh();
-})();
+
 
 ;
 (() => {

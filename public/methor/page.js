@@ -138,7 +138,6 @@
     });
   });
 
-  choices('test',name=>all('[data-result]').forEach(el=>el.hidden=el.dataset.result!==name));
   all('.wipe input').forEach(input=>{
     input.oninput=()=>{
       input.parentElement.style.setProperty('--split',input.value+'%');
@@ -342,9 +341,6 @@
     });
   };
   window.addEventListener('scroll',highlight,{passive:true});
-  // Without JavaScript all three tables and all views remain readable.
-  const initialTest = $('[data-test][aria-pressed=true]').dataset.test;
-  all('[data-result]').forEach(el => el.hidden = el.dataset.result !== initialTest);
   // Views that share a subject also share a position on the page.
 // Hash links to an individual demo still open the corresponding view.
 for (const group of all('[data-views]')) {
@@ -425,20 +421,20 @@ for (const group of all('[data-views]')) {
         const match=/([\d:.]+) --> ([\d:.]+)[^\n]*\n([\s\S]+)/.exec(block);
         if(!match)continue;
         const cue=new VTTCue(seconds(match[1]),seconds(match[2]),match[3]);
-        cue.snapToLines=false;cue.line=0;
+        if(video!==film){cue.snapToLines=false;cue.line=0;}
         track.addCue(cue);
       }
-      track.mode='disabled';
+      track.mode=video===film&&source.default?'showing':'disabled';
     }
   }
-  const vtt={"en": "WEBVTT\n\nSTYLE\n::cue { font-size: 80%; }\n\n1\n00:00:00.000 --> 00:00:02.067 line:0%\nOne camera. Two hands.\n\n2\n00:00:02.067 --> 00:00:07.333 line:0%\nBoth hands move in one shared 3D space at metric scale.\n\n3\n00:00:07.333 --> 00:00:12.000 line:0%\nIf all you can see are fingertips, where is the wrist?\n\n4\n00:00:12.000 --> 00:00:16.000 line:0%\nKeep the hand and camera fixed. Frame all 21 projected joints.\n\n5\n00:00:16.000 --> 00:00:20.000 line:0%\nNow tighten the box around the visible fingers.\n\n6\n00:00:20.000 --> 00:00:24.000 line:0%\nWrist error changes by 210.4 mm for EgoHand and 1.4 mm for MetHoR.\n\n7\n00:00:24.000 --> 00:00:28.000 line:0%\nTwinBox pairs two crops with one 3D hand. At test time, use one crop.\n\n8\n00:00:28.000 --> 00:00:32.000 line:0%\nWhen a hand leaves the frame, a straight line can miss its path.\n\n9\n00:00:32.000 --> 00:00:36.000 line:0%\nCaliFlow refines the motion and fills gaps in world space.\n\n10\n00:00:36.000 --> 00:00:38.833 line:0%\nThe right hand releases the bottle.\n\n11\n00:00:38.833 --> 00:00:43.333 line:0%\nA new view of this instant reveals the gap between the hands.\n\n12\n00:00:43.333 --> 00:00:47.000 line:0%\nBoth methods use ground-truth right-hand tracks on 46 H2O clips.\n\n13\n00:00:47.000 --> 00:00:50.000 line:0%\nWorld-space joint error drops from 37.4 mm to 15.7 mm.\n\n14\n00:00:50.000 --> 00:00:53.000 line:0%\nLowest wrist error on five benchmarks with GT boxes.\n\n15\n00:00:53.000 --> 00:00:56.000 line:0%\nHOT3D hand-presence accuracy reaches 95.2% end to end.\n\n16\n00:00:56.000 --> 00:01:00.000 line:0%\nRead the paper and explore the 3D results on our project page.\n", "zh": "WEBVTT\n\nSTYLE\n::cue { font-size: 80%; }\n\n1\n00:00:00.000 --> 00:00:02.067 line:0%\n一台相机，重建双手运动。\n\n2\n00:00:02.067 --> 00:00:07.333 line:0%\n双手在同一个三维空间中运动，保留真实尺度。\n\n3\n00:00:07.333 --> 00:00:12.000 line:0%\n只看到指尖时，手腕在哪里？\n\n4\n00:00:12.000 --> 00:00:16.000 line:0%\n固定手和相机，先框住全部 21 个关节的投影。\n\n5\n00:00:16.000 --> 00:00:20.000 line:0%\n再收紧裁剪框，只框住看得见的手指。\n\n6\n00:00:20.000 --> 00:00:24.000 line:0%\nEgoHand 腕误差变化 210.4 毫米，MetHoR 仅变化 1.4 毫米。\n\n7\n00:00:24.000 --> 00:00:28.000 line:0%\nTwinBox 用同一个三维目标监督两种裁剪。推理时只需一个框。\n\n8\n00:00:28.000 --> 00:00:32.000 line:0%\n当手移出画面，直线插值可能错过弯曲的轨迹。\n\n9\n00:00:32.000 --> 00:00:36.000 line:0%\nCaliFlow 在世界坐标系中修正动作，补全轨迹。\n\n10\n00:00:36.000 --> 00:00:38.833 line:0%\n右手松开瓶子。\n\n11\n00:00:38.833 --> 00:00:43.333 line:0%\n换个视角看同一瞬间，就能看清双手之间的距离。\n\n12\n00:00:43.333 --> 00:00:47.000 line:0%\n在 46 段 H2O 视频中，两种方法使用相同的右手真值轨迹。\n\n13\n00:00:47.000 --> 00:00:50.000 line:0%\n世界坐标下的关节误差从 37.4 毫米降至 15.7 毫米。\n\n14\n00:00:50.000 --> 00:00:53.000 line:0%\n使用真值框时，五个基准上的腕部误差均为最低。\n\n15\n00:00:53.000 --> 00:00:56.000 line:0%\nHOT3D 端到端评测中，手是否入镜的判断准确率为 95.2%。\n\n16\n00:00:56.000 --> 00:01:00.000 line:0%\n前往项目主页阅读论文，交互查看三维重建结果。\n"};
+  const vtt={"en": "WEBVTT\n\n1\n00:00:21.300 --> 00:00:24.867\nWatch the right hand\nas it reaches past the keyboard.\n\n2\n00:00:25.500 --> 00:00:28.000\nThe camera loses sight of it.\n\n3\n00:00:28.300 --> 00:00:29.867\nWhere does it go?\n\n4\n00:00:30.300 --> 00:00:34.667\nA tight crop can make the hand seem\nfarther away than it really is.\n\n5\n00:00:35.200 --> 00:00:37.167\nOnly the box changed.\n\n6\n00:00:37.567 --> 00:00:39.500\nThe hand never moved.\n\n7\n00:00:40.300 --> 00:00:43.533\nTwinBox trains on two crops\nof the same hand.\n\n8\n00:00:44.200 --> 00:00:47.033\nBoth share one complete 3D target.\n\n9\n00:00:47.500 --> 00:00:50.600\nAt test time, a single crop is enough.\n\n10\n00:00:51.000 --> 00:00:54.000\nCaliFlow uses motion\non both sides of a gap\n\n11\n00:00:54.067 --> 00:00:57.267\nto recover the wrist path in world space.\n\n12\n00:00:58.300 --> 00:01:00.400\nOn unseen H2O videos,\n\n13\n00:01:00.467 --> 00:01:03.967\nboth methods use the same\nground-truth right-hand tracks.\n\n14\n00:01:04.200 --> 00:01:06.733\nMetHoR cuts world-space joint error\n\n15\n00:01:06.800 --> 00:01:09.800\nby fifty-eight percent\ncompared with HaWoR.\n\n16\n00:01:10.500 --> 00:01:13.900\nNow watch the hand\ncome back into view.\n\n17\n00:01:15.500 --> 00:01:19.333\nOne continuous motion,\neven beyond the frame.\n", "zh": "WEBVTT\n\n1\n00:00:21.300 --> 00:00:24.867\n留意右手越过键盘的动作。\n\n2\n00:00:25.500 --> 00:00:28.000\n相机已经看不到这只手。\n\n3\n00:00:28.300 --> 00:00:29.867\n它去了哪里？\n\n4\n00:00:30.300 --> 00:00:34.667\n裁框过紧，模型可能误以为手离相机更远。\n\n5\n00:00:35.200 --> 00:00:37.167\n变化的只有裁框。\n\n6\n00:00:37.567 --> 00:00:39.500\n手的位置并没有变。\n\n7\n00:00:40.300 --> 00:00:43.533\nTwinBox 用同一只手的两种裁剪来训练模型。\n\n8\n00:00:44.200 --> 00:00:47.033\n它们共享同一个完整的三维目标。\n\n9\n00:00:47.500 --> 00:00:50.600\n推理时，只需一次裁剪。\n\n10\n00:00:51.000 --> 00:00:54.000\nCaliFlow 利用缺失区间前后的运动，\n\n11\n00:00:54.067 --> 00:00:57.267\n在世界坐标系中补全手腕轨迹。\n\n12\n00:00:58.300 --> 00:01:00.400\n在训练时未见过的 H2O 视频上，\n\n13\n00:01:00.467 --> 00:01:03.967\n两种方法都使用相同的右手真值轨迹。\n\n14\n00:01:04.200 --> 00:01:06.733\n与 HaWoR 相比，MetHoR 将世界坐标系中的\n\n15\n00:01:06.800 --> 00:01:09.800\n关节位置误差降低了 58%。\n\n16\n00:01:10.500 --> 00:01:13.900\n现在，看看右手是怎样回到画面中的。\n\n17\n00:01:15.500 --> 00:01:19.333\n即使手移出画面，动作依然连贯。\n"};
   const vertical={"en": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHow far apart are these hands?\n\n00:00:02.000 --> 00:00:03.933\nH2O · The right hand lets go.\n\n00:00:03.933 --> 00:00:05.633\nWrist spacing ≈ 43.5 cm.\n\n00:00:05.633 --> 00:00:07.000\nBoth hands reach back.\n\n00:00:07.000 --> 00:00:09.067\nOakInk2 · A toy pear splits.\n\n00:00:09.067 --> 00:00:10.767\nWrist spacing ≈ 16.7 cm.\n\n00:00:10.767 --> 00:00:12.000\nHands move apart.\n\n00:00:12.000 --> 00:00:15.000\nMetHoR · Yiqing Wang et al.\nyeezie6.github.io/methor/\n", "zh": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n这双手相隔多远？\n\n00:00:02.000 --> 00:00:03.933\nH2O · 右手松开瓶子。\n\n00:00:03.933 --> 00:00:05.633\n两腕相距约 43.5 厘米。\n\n00:00:05.633 --> 00:00:07.000\n双手再次靠近瓶子。\n\n00:00:07.000 --> 00:00:09.067\nOakInk2 · 玩具梨分开了。\n\n00:00:09.067 --> 00:00:10.767\n两腕相距约 16.7 厘米。\n\n00:00:10.767 --> 00:00:12.000\n双手逐渐分开。\n\n00:00:12.000 --> 00:00:15.000\nMetHoR · Yiqing Wang 等\nyeezie6.github.io/methor/\n"};
   if(location.protocol==='file:'){
     if('VTTCue' in window)localTracks(film,vtt);
     // A local file link can navigate away from the page even with a download
     // attribute. Use the same VTT bytes as the local player for normal clicks.
     for(const link of document.querySelectorAll('.film-script a[download]')){
-      const parts=/^MetHoR-(15|60)s[.](en|zh)[.]vtt$/.exec(link.download);
+      const parts=/^MetHoR-(15|80)s[.](en|zh)[.]vtt$/.exec(link.download);
       if(!parts)continue;
       const text=(parts[1]==='15'?vertical:vtt)[parts[2]];
       link.addEventListener('click',event=>{
@@ -451,7 +447,7 @@ for (const group of all('[data-views]')) {
         setTimeout(()=>URL.revokeObjectURL(file.href),30000);
       });
     }
-    // Keep the demo, results table and playback position when a browser
+    // Keep the demo and playback position when a browser
     // opens a bundled file instead of downloading another copy.
     document.querySelector('#citation a[download]').textContent='Open .bib';
     const fullFile=document.querySelector('.film-links a[download][href$=".mp4"]');
@@ -463,10 +459,24 @@ for (const group of all('[data-views]')) {
     }
   }
   // Keep the native caption menu, language preference and fullscreen controls.
+  const compactCaptions = window.matchMedia('(max-width:875px)');
   function captionSpace(){
+    const useBand = compactCaptions.matches && !document.fullscreenElement && !film.webkitDisplayingFullscreen;
+    for (const track of film.textTracks) {
+      if (track.mode !== 'showing') continue;
+      for (const cue of track.cues || []) {
+        cue.snapToLines = !useBand;
+        cue.line = useBand ? 0 : 'auto';
+      }
+    }
     film.classList.toggle('captioned',[...film.textTracks].some(t=>t.mode==='showing'));
   }
   film.textTracks.addEventListener('change',captionSpace);
+  for (const source of film.querySelectorAll('track')) source.addEventListener('load',captionSpace);
+  compactCaptions.addEventListener?.('change',captionSpace);
+  document.addEventListener('fullscreenchange',captionSpace);
+  film.addEventListener('webkitendfullscreen',captionSpace);
+  film.addEventListener('webkitbeginfullscreen',captionSpace);
   captionSpace();
   const chapters=[...document.querySelectorAll('.chapters [data-seek]')];
   const failure=document.getElementById('film-error');

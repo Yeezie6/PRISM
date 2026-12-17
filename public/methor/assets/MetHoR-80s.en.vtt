@@ -1,0 +1,77 @@
+WEBVTT
+
+1
+00:00:21.300 --> 00:00:24.867
+Watch the right hand
+as it reaches past the keyboard.
+
+2
+00:00:25.500 --> 00:00:28.000
+The camera loses sight of it.
+
+3
+00:00:28.300 --> 00:00:29.867
+Where does it go?
+
+4
+00:00:30.300 --> 00:00:34.667
+A tight crop can make the hand seem
+farther away than it really is.
+
+5
+00:00:35.200 --> 00:00:37.167
+Only the box changed.
+
+6
+00:00:37.567 --> 00:00:39.500
+The hand never moved.
+
+7
+00:00:40.300 --> 00:00:43.533
+TwinBox trains on two crops
+of the same hand.
+
+8
+00:00:44.200 --> 00:00:47.033
+Both share one complete 3D target.
+
+9
+00:00:47.500 --> 00:00:50.600
+At test time, a single crop is enough.
+
+10
+00:00:51.000 --> 00:00:54.000
+CaliFlow uses motion
+on both sides of a gap
+
+11
+00:00:54.067 --> 00:00:57.267
+to recover the wrist path in world space.
+
+12
+00:00:58.300 --> 00:01:00.400
+On unseen H2O videos,
+
+13
+00:01:00.467 --> 00:01:03.967
+both methods use the same
+ground-truth right-hand tracks.
+
+14
+00:01:04.200 --> 00:01:06.733
+MetHoR cuts world-space joint error
+
+15
+00:01:06.800 --> 00:01:09.800
+by fifty-eight percent
+compared with HaWoR.
+
+16
+00:01:10.500 --> 00:01:13.900
+Now watch the hand
+come back into view.
+
+17
+00:01:15.500 --> 00:01:19.333
+One continuous motion,
+even beyond the frame.
