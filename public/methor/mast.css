@@ -124,3 +124,18 @@
 @media screen and (max-width: 540px) {
   #citation .bibtex .bib-row { display: block; }
 }
+
+@media screen {
+  .hero-resources .model-status { color: #737883; }
+  .hero-resources .hf-link img { flex: none; object-fit: contain; }
+  #citation .bibtex .bib-row > span:first-child { white-space: nowrap; }
+}
+@media screen and (max-width: 460px) {
+  .hero-resources {
+    column-gap: clamp(10px, 3.2vw, 15px);
+    padding-inline: 0;
+    font-size: clamp(11.5px, 3.25vw, 13px);
+  }
+  .hero-resources li, .hero-resources a { gap: 4px; }
+  .hero-resources li :is(svg, img) { max-width: 1.36em; max-height: 1.36em; }
+}
