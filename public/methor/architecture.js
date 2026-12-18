@@ -92,7 +92,7 @@
   }
   function animate(t){
     for(const {path,len,dots,key} of [...flows,...bridges]){
-      const u=t*1.8/(13+len*.11);
+      const u=t*(1.8*2/3)/(13+len*.11);
       dots.forEach((dot,i)=>{
         const k=(u+i/dots.length)%1, pt=path.getPointAtLength(k*len);
         dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);

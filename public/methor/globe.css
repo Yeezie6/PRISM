@@ -1,19 +1,21 @@
 @media screen {
   #fig-1 #border-stills {
-    width:min(100%,900px);margin:clamp(28px,4vw,46px) auto 0;
+    width:100%;margin:clamp(28px,4vw,46px) auto 0;
     padding-top:clamp(18px,3vw,30px);border-top:1px solid #dedee3;
   }
   #border-stills #border-grid {
-    display:grid;grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.85fr);
+    grid-template-areas:"orb detail" "strip strip";
     gap:20px clamp(20px,4vw,48px);align-items:center;
   }
-  #border-stills .gl-orb {position:relative;isolation:isolate;aspect-ratio:1}
+  #border-stills .gl-detail {grid-area:detail;min-width:0}
+  #border-stills .gl-orb {grid-area:orb;min-width:0;position:relative;isolation:isolate;aspect-ratio:1}
   #border-stills .gl-orb:before {
     content:"";position:absolute;inset:96% 10% -2%;z-index:-1;
     background:radial-gradient(ellipse,#11234223,transparent 68%);
   }
   #border-stills canvas {
-    touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;border-radius:50%;
+    display:block;width:100%;height:auto;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;border-radius:50%;
   }
   #border-stills canvas:active {cursor:grabbing}
   #border-stills .gl-spin {
@@ -42,7 +44,7 @@
   #border-stills .gl-modes button {min-height:36px;padding:0 14px;font-weight:550;border-radius:inherit}
   #border-stills .gl-modes button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #0002}
   #border-stills .gl-strip {
-    grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px;
+    grid-area:strip;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px;
   }
   #border-stills .gl-strip button {border-radius:6px;width:100%;max-width:95px}
   #border-stills .gl-strip button:hover {outline:2px solid #a2bcd5;outline-offset:2px}
@@ -54,8 +56,8 @@
     #border-stills .gl-meta {font-size:13px}
   }
   @media (max-width:680px) {
-    #border-stills #border-grid {grid-template-columns:minmax(0,1fr);gap:16px}
-    #border-stills .gl-orb {width:min(82%,285px);margin-inline:auto}
+    #border-stills #border-grid {grid-template-columns:minmax(0,1fr);grid-template-areas:"detail" "strip" "orb";gap:16px}
+    #border-stills .gl-orb {width:min(70%,245px);margin-inline:auto}
     #border-stills .gl-strip {
       display:flex;overflow-x:auto;overscroll-behavior-x:contain;
       padding:5px 5px 9px;scrollbar-width:thin;

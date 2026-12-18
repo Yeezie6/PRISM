@@ -134,7 +134,7 @@
     index = i;
     button.tabIndex = 0;
     button.setAttribute('aria-pressed', 'true');
-    preview.src = images[i].src;
+    if (preview.src !== images[i].src) preview.src = images[i].src;
     preview.alt = button.dataset.title;
     grid.querySelector('.gl-meta strong').textContent = button.dataset.dataset;
     grid.querySelector('.gl-meta span').textContent = button.dataset.title;
