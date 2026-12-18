@@ -38,3 +38,6 @@ Boxes use annotations or full-frame estimates. For 14 frames, we supplied a manu
 The EgoDex clip of ice collection is a qualitative example from the training split. The H2O and OakInk2 video crops use the visible annotated joints.
 EgoDex   https://github.com/apple-aiml-research/ml-egodex
 The Sharpa wordmark belongs to Sharpa Robotics. https://www.sharpa.com/
+
+For DexWLA
+The EgoDex and Open-AoE videos are cropped to the action. All three views show the same instant. The Sharpa Wave view is a kinematic replay of retargeted motion, with pink and blue markers on the robot fingertips.

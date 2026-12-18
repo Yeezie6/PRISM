@@ -61,6 +61,8 @@
   <link rel="stylesheet" href="mast.css?v=cc07159ffb">
   <link rel="stylesheet" href="brand.css?v=c75e083ca6">
   <link rel="stylesheet" href="globe.css?v=251f6808e1">
+  <link rel="stylesheet" href="dexwla.css?v=67d51f6129">
+  <script defer src="dexwla.js?v=c37ca2d935"></script>
   <script defer src="globe.js?v=520eb1d7a1"></script>
 </head>
 <body id="top">
@@ -91,6 +93,7 @@
       <a href="#in-motion">Gallery</a>
       <a href="#illusion">Box Illusion</a>
       <a href="#method">Method</a>
+      <a href="#dexwla">DexWLA</a>
       <a href="#citation">Cite</a>
     </nav>
     <a class="btn solid" href="assets/MetHoR.pdf?v=bed29308" target="_blank" rel="noopener" aria-label="Read the paper (PDF)">Paper <svg class="arrow"><use href="#arrow"/></svg></a>
@@ -1045,6 +1048,56 @@
 </section>
 
 
+  <section id="dexwla" class="wrap story" aria-labelledby="dexwla-title">
+    <div class="section-title">
+      <div>
+        <p class="eyebrow">For DexWLA</p>
+        <h2 id="dexwla-title">From video to <br>robot hands.</h2>
+      </div>
+      <p>Web Ego contains 22,300 hours of first-person video. An early version of MetHoR helped turn selected clips into training data for DexWLA.</p>
+    </div>
+    <figure class="dx-demo" aria-label="One demonstration, from first-person video to retargeted motion">
+      <div class="dx-views">
+        <div class="dx-panel">
+          <h3>Web Ego</h3>
+          <div class="dx-frame">
+            <video muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video>
+            <img loading="lazy" width="2160" height="540" src="assets/dexwla-ice.webp?v=04def770a7" alt="">
+            <canvas width="720" height="540" aria-hidden="true"></canvas>
+          </div>
+          <p class="dx-action" aria-live="polite">The left hand steadies a bowl while the right hand picks up an ice cube.</p>
+        </div>
+        <div class="dx-panel">
+          <h3>MetHoR</h3>
+          <div class="dx-frame">
+            <img loading="lazy" width="2160" height="540" src="assets/dexwla-ice.webp?v=04def770a7" alt="">
+            <canvas width="720" height="540" aria-hidden="true"></canvas>
+          </div>
+          <p>MetHoR separates hand motion from camera motion to track both hands in 3D.</p>
+        </div>
+        <div class="dx-panel">
+          <h3>Sharpa Wave</h3>
+          <div class="dx-frame">
+            <img loading="lazy" width="2160" height="540" src="assets/dexwla-ice.webp?v=04def770a7" alt="">
+            <canvas width="720" height="540" aria-hidden="true"></canvas>
+          </div>
+          <p>We align each palm, then fit the robot’s joint angles to five fingertip targets.</p>
+        </div>
+      </div>
+      <div class="dx-toolbar" hidden>
+        <button type="button" class="dx-toggle" aria-label="Play demonstration">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 20 12 7 20Z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+        </button>
+        <input class="dx-time" type="range" min="0" max="125" value="0" aria-label="Demonstration frame">
+        <div class="switch dx-clips" role="group" aria-label="Source video">
+          <button type="button" aria-pressed="true" data-video="assets/dexwla-ice.mp4?v=d3666671de" data-poster="assets/dexwla-ice.webp?v=04def770a7" data-frames="126">EgoDex</button>
+          <button type="button" aria-pressed="false" data-video="assets/dexwla-aoe.mp4?v=6203e08987" data-poster="assets/dexwla-aoe.webp?v=af80af22ce" data-frames="150" data-action="The left hand holds a bundle of stems while the right hand pulls one free.">Open-AoE</button>
+        </div>
+      </div>
+      <p class="dx-notice" role="status" hidden></p>
+    </figure>
+  </section>
+
   <section id="citation" class="wrap story">
     <div class="cite-header">
       <h2>Citation</h2>
@@ -1062,7 +1115,7 @@
 </span></span><span class="bib-row"><span>  <span class="bib-field">url</span>    = </span><span>{https://yeezie6.github.io/methor/}
 </span></span>}</code></pre>
     <p class="correspondence"><span>Correspondence</span> <a href="mailto:muyao@sjtu.edu.cn">muyao@sjtu.edu.cn</a> <a href="mailto:zhijied@sjtu.edu.cn">zhijied@sjtu.edu.cn</a></p>
-    <a id="credits" class="citation-license" href="assets/licenses.txt?v=77d48af394">Licenses</a>
+    <a id="credits" class="citation-license" href="assets/licenses.txt?v=a3455f4b4c">Licenses</a>
 
   </section>
 </main>
