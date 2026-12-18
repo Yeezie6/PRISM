@@ -1,7 +1,7 @@
 (() => {
   const demo = document.querySelector('#dexwla .dx-demo');
   if (!demo) return;
-  const video = demo.querySelector('video');
+  let video = demo.querySelector('video');
   const views = [...demo.querySelectorAll('canvas')].map(c => c.getContext('2d', { alpha: false }));
   if (views.some(view => !view)) return;
 
@@ -12,6 +12,9 @@
   const action = demo.querySelector('.dx-action');
   const notice = demo.querySelector('.dx-notice');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Keep the next triptych decoded and swap only at a clip boundary.
+  const players = clips.map((_, i) => i ? video.cloneNode(false) : video);
+  const nextClip = () => clips[(clips.indexOf(current) + 1) % clips.length];
   const fps = 30;
   let current = clips[0], visible = false, wanted = !motion.matches;
   let frameHandle = null, pendingFrame = null;
@@ -53,18 +56,30 @@
       frameHandle = null;
     }
   }
+  function prepare(clip) {
+    const player = players[clips.indexOf(clip)];
+    if (!player.hasAttribute('src') || player.error) {
+      player.preload = 'auto';
+      player.src = clip.dataset.video;
+      player.load();
+    }
+    return player;
+  }
   function load() {
-    if (video.getAttribute('src') === current.dataset.video && !video.error) return;
     notice.hidden = true;
-    // Also decode a requested still when autoplay is disabled.
-    video.preload = 'auto';
-    video.src = current.dataset.video;
-    video.load();
+    prepare(current);
+  }
+  function primeNext() {
+    if (!visible || video.paused || document.hidden) return;
+    const next = prepare(nextClip());
+    if (next.readyState && next.currentTime > 0) next.currentTime = 0;
   }
   function sync() {
     if (visible && wanted && !document.hidden) {
       load();
-      video.play().catch(error => {
+      const starting = video;
+      starting.play().catch(error => {
+        if (starting !== video) return;
         if (error.name === 'NotAllowedError') wanted = false;
         playbackState();
       });
@@ -92,34 +107,48 @@
     sync();
   });
   clips[0].dataset.action = action.textContent;
-  for (const clip of clips) {
-    clip.addEventListener('click', () => {
-      if (current === clip) return;
-      current = clip;
-      video.pause();
-      pendingFrame = null;
+  function select(clip) {
+    if (clip === current) return;
+    video.pause();
+    playbackState(); // Cancel the outgoing player's frame callback before swapping.
+    pendingFrame = null;
+    current = clip;
+    const incoming = prepare(clip);
+    video.replaceWith(incoming);
+    video = incoming;
+    if (video.readyState && video.currentTime > 0) video.currentTime = 0;
+    for (const button of clips) button.setAttribute('aria-pressed', String(button === clip));
+    action.textContent = clip.dataset.action;
+    time.max = Number(clip.dataset.frames) - 1;
+    position(0);
+    notice.hidden = true;
+    // Keep the previous canvas until all three views have a new frame.
+    draw();
+    sync();
+  }
+  for (const clip of clips) clip.addEventListener('click', () => select(clip));
+
+  for (const player of players) {
+    player.muted = true;
+    const on = (type, callback) => player.addEventListener(type, () => {
+      if (player === video) callback();
+    });
+    on('playing', () => { playbackState(); primeNext(); });
+    on('pause', playbackState);
+    on('loadedmetadata', seek);
+    on('loadeddata', draw);
+    on('seeked', draw);
+    on('ended', () => {
+      if (player.ended && wanted) select(nextClip());
+    });
+    on('error', () => {
+      for (const img of demo.querySelectorAll('img')) img.src = current.dataset.poster;
       demo.classList.remove('dx-ready');
-      for (const button of clips) button.setAttribute('aria-pressed', String(button === clip));
-      for (const img of demo.querySelectorAll('img')) img.src = clip.dataset.poster;
-      action.textContent = clip.dataset.action;
-      time.max = Number(clip.dataset.frames) - 1;
-      position(0);
-      load();
-      sync();
+      notice.textContent = 'The video could not load. Press play to retry.';
+      notice.hidden = false;
+      playbackState();
     });
   }
-
-  video.muted = true;
-  video.addEventListener('playing', playbackState);
-  video.addEventListener('pause', playbackState);
-  video.addEventListener('loadedmetadata', seek);
-  for (const type of ['loadeddata', 'seeked']) video.addEventListener(type, () => draw());
-  video.addEventListener('error', () => {
-    demo.classList.remove('dx-ready');
-    notice.textContent = 'The video could not load. Press play to retry.';
-    notice.hidden = false;
-    playbackState();
-  });
   motion.addEventListener('change', () => { wanted = !motion.matches; sync(); });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pageshow', sync);
