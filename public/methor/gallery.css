@@ -103,11 +103,13 @@
   }
 }
 
-@media screen and (min-width: 941px) {
+@media screen and (min-width: 740px) {
   .hero-author-break {
     display: inline;
   }
+}
 
+@media screen and (min-width: 941px) {
   #teaser.hero-feature {
     max-width: max(680px, calc((100svh - clamp(280px, 22svh + 110px, 330px)) * 16 / 9));
   }
