@@ -1,0 +1,146 @@
+/* A common playback surface for clips, the 3D comparison and the method demos. */
+@media screen {
+  .film-host:not(:fullscreen) { position: relative; }
+  #top .film-transport {
+    --shade: linear-gradient(transparent, rgb(7 14 27 / .47) 50%, rgb(7 14 27 / .76));
+    --key: 40px;
+    z-index: 6;
+    position: absolute;
+    inset: var(--film-y) auto auto var(--film-x);
+    transform: translateY(-100%);
+    width: var(--film-w);
+    max-width: none;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 25px 14px 7px;
+    background: var(--shade);
+    border: 0;
+    border-radius: 0 0 var(--film-r) var(--film-r);
+    color: white;
+    gap: 3px;
+    align-items: center;
+    flex-flow: row nowrap;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  #top .mp-card figcaption.film-transport { margin: 0; flex-wrap: nowrap; }
+  #top #motion-clips .mc-list, #top #border-motion .bs-scenes { margin-top: 12px; }
+  #top .film-transport[hidden] { display: none; }
+  #top .film-transport.film-idle { opacity: 0; }
+  #top .film-transport:not(.film-idle) :is(button, input, select) { pointer-events: auto; }
+  #top .film-transport.film-idle * { pointer-events: none; }
+  #top .film-transport :is(button,select) { color: white; background: transparent; box-shadow: none; }
+  #top .film-transport :is(output, .mp-clock, strong) {
+    color: white;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin: 0 6px;
+  }
+  #top .film-transport > button, #top .film-transport #full {
+    flex: 0 0 var(--key);
+    width: var(--key);
+    height: var(--key);
+    min-height: 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    color: white;
+  }
+  #top .film-transport button:enabled:is(:hover,:focus-visible) { background-color: #ffffff26; }
+  #top .film-transport :focus-visible { outline: 2px solid white; outline-offset: -2px; }
+  #top .film-transport .switch { background: #12182659; box-shadow: inset 0 0 0 1px #ffffff47; }
+  #top .film-transport .switch button[aria-pressed=true] { color: #17191f; background: white; }
+  #top .film-transport .clip-actions { display: flex; gap: 6px; }
+  #top .film-transport .ov-speed { color: white; }
+  #top .film-transport select { border: 1px solid #ffffff61; border-radius: 22px; max-height: 33px; }
+  #top .film-transport option { color: #1d1d1f; background: white; }
+  #top .film-transport .mc-seek { --done: var(--mc-progress, 0%); }
+  #top .film-transport .bs-position { --done: var(--pct, 0%); }
+  #top .film-transport #timeline { --done: var(--value, 0%); }
+  #top .film-transport #ov-seek { --done: var(--ov-time, 0%); }
+  #top .film-transport .dx-time { --done: var(--played, 0%); }
+  #top .film-transport .ar-time { --done: var(--progress, 0%); }
+  #top .film-transport input[type=range] {
+    --rail: linear-gradient(to right, #66bbff 0 var(--done,0%), #ffffff69 var(--done,0%) 100%);
+    appearance: none;
+    -webkit-appearance: none;
+    order: 0;
+    flex: 1 1 0;
+    min-width: 28px;
+    width: 0;
+    margin: 0 9px;
+    padding: 0;
+    height: var(--key);
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  #top .film-transport input::-webkit-slider-runnable-track { height: 4px; background: var(--rail); border-radius: 4px; }
+  #top .film-transport input::-moz-range-track { height: 4px; background: var(--rail); border-radius: 4px; }
+  #top .film-transport input::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    margin-top: -4px;
+    width: 12px;
+    height: 12px;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px #001b;
+  }
+  #top .film-transport input::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    background: white;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px #001b;
+  }
+  #top .film-mini:not([hidden]), #top .film-options:not([hidden]),
+  #top #player:not([data-preview]) .film-transport:not([hidden]) { display: flex; }
+  #top .film-mini {
+    --key: 36px;
+    inset: auto 0 0;
+    transform: none;
+    width: 100%;
+    height: auto;
+    padding: 15px 8px 4px;
+    border-radius: inherit;
+  }
+  #top .film-options { justify-content: center; gap: 20px; }
+  #top .dx-clips { margin-inline: auto; }
+  #top .film-mini input { margin-right: 7px; }
+  #top .ar-feed .film-mini { width: 66.6667%; border-radius: 0 0 0 14px; }
+  #top #player:fullscreen .film-transport, #top #overlays .ov-player:fullscreen .film-transport { width: var(--film-w); margin: 0; }
+  #top :fullscreen .film-transport { --film-r: 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  @media (max-width: 700px) {
+    #top .film-transport { --key: 36px; padding: 16px 6px 4px; gap: 0; }
+    #top .film-transport input[type=range] { margin-inline: 5px; }
+    #top #player .film-transport #counter, #top .film-transport .mp-clock { display: none; }
+    #top .film-transport .clip-actions { gap: 0; }
+    #top .ar-feed .film-mini { padding: 9px 3px 1px; --key: 32px; }
+    #top .dx-frame .film-mini { padding: 10px 5px 2px; }
+    #top .ar-feed .film-mini input[type=range] { margin-inline: 2px 7px; }
+    #top .film-transport .switch { padding: 2px; }
+    #top .film-transport .switch button { font-size: 12px; min-height: 29px; padding-inline: 9px; }
+    #top .film-transport output { font-size: 12px; margin: 0 3px; }
+    #top .ar-tape.film-options { gap: 0; }
+    #top .film-options .ar-clock { display: none; }
+    #top .film-options .ar-steps { width: 100%; }
+  }
+  @media (max-width: 380px) {
+    #top .film-transport .switch button { padding-inline: 6px; }
+    #top .film-transport .ov-speed { margin: 0 2px; }
+    #top .film-transport.ov-controls output { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #top .film-transport { transition: none; }
+  }
+  @media (forced-colors: active) {
+    #top .film-transport { background: Canvas; color: CanvasText; }
+    #top .film-transport input[type=range] { appearance: auto; }
+  }
+}
+@media print { .film-transport { display: none !important; } }
