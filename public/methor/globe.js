@@ -4,8 +4,8 @@
   const canvas = grid.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const spin = grid.querySelector('.gl-spin');
-  const strip = grid.querySelector('.gl-strip');
-  const buttons = [...strip.children];
+  const examples = JSON.parse(grid.querySelector('.gl-examples').textContent);
+  const count = examples.length;
   const preview = grid.querySelector('.gl-preview img');
   const modes = [...grid.querySelectorAll('[data-gl-mode]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,7 +14,29 @@
   let timer = 0, previous = 0, inside = grid.dataset.view === 'inside';
 
   // Store tiny versions of both halves once. Only the selected frame needs full resolution.
-  const images = buttons.map(b => b.querySelector('img'));
+  const images = examples.map(() => new Image());
+  let loading;
+  function preload() {
+    if (loading) return loading;
+    let next = 0;
+    async function worker() {
+      while (next < count) {
+        const i = next++, image = images[i];
+        image.decoding = 'async';
+        for (let attempt = 0; attempt < 2; attempt++) {
+          image.src = examples[i].src;
+          try {
+            await image.decode();
+            break;
+          } catch {
+            if (!attempt) await new Promise(resolve => setTimeout(resolve, 350));
+          }
+        }
+      }
+    }
+    loading = Promise.all(Array.from({length: 4}, worker));
+    return loading;
+  }
   const tiles = [];
   images.forEach((image, i) => {
     function cache() {
@@ -26,8 +48,7 @@
       tiles[i] = tile;
       if (visible) schedule();
     }
-    if (image.complete) cache();
-    else image.addEventListener('load', cache, {once:true});
+    image.addEventListener('load', cache, {once:true});
   });
 
   // Rings use fewer cells toward the poles. Project their rounded edges onto
@@ -36,11 +57,13 @@
   const step = Math.PI / 11;
   for (let row = -5; row <= 5; row++) {
     const lat = row * step;
-    const n = Math.max(3, Math.round(15 * Math.cos(lat)));
+    // One turn exposes every example across the three broadest rings.
+    const band = Math.ceil(count / 3);
+    const n = Math.abs(row) <= 1 ? band : Math.max(3, Math.round(band * Math.cos(lat)));
     for (let c = -Math.floor(n/2); c < Math.ceil(n/2); c++) {
       cells.push({
         lat, lon: (c + row * .37) * Math.PI * 2 / n, half: Math.PI / n,
-        i: ((c + row * 8) % buttons.length + buttons.length) % buttons.length
+        i: ((c + row * (Math.abs(row) <= 1 ? band : 8)) % count + count) % count
       });
     }
   }
@@ -127,21 +150,12 @@
     schedule();
   }
   function select(i) {
-    i = (i % buttons.length + buttons.length) % buttons.length;
-    const old = buttons[index], button = buttons[i];
-    old.setAttribute('aria-pressed', 'false');
-    old.tabIndex = -1;
-    index = i;
-    button.tabIndex = 0;
-    button.setAttribute('aria-pressed', 'true');
-    if (preview.src !== images[i].src) preview.src = images[i].src;
-    preview.alt = button.dataset.title;
-    grid.querySelector('.gl-meta strong').textContent = button.dataset.dataset;
-    grid.querySelector('.gl-meta span').textContent = button.dataset.title;
-    if (strip.scrollWidth > strip.clientWidth) {
-      const offset = button.getBoundingClientRect().left - strip.getBoundingClientRect().left;
-      strip.scrollLeft += offset - (strip.clientWidth-button.offsetWidth) / 2;
-    }
+    index = (i % count + count) % count;
+    const example = examples[index];
+    if (preview.getAttribute('src') !== example.src) preview.src = example.src;
+    preview.alt = example.title;
+    grid.querySelector('.gl-meta strong').textContent = example.dataset;
+    grid.querySelector('.gl-meta span').textContent = example.title;
   }
   function sync() {
     inside = grid.dataset.view === 'inside';
@@ -155,7 +169,6 @@
     if (grid.dataset.view !== mode) grid.dataset.view = mode;
   }));
   new MutationObserver(sync).observe(grid, {attributes:true, attributeFilter:['data-view']});
-  buttons.forEach((b,i) => b.addEventListener('click', () => select(i)));
   spin.addEventListener('click', () => setPaused(!paused));
   reduced.addEventListener('change', e => setPaused(e.matches));
   function navigate(e) {
@@ -163,24 +176,23 @@
     if (e.target === canvas && [' ','Enter'].includes(e.key)) {
       setPaused(!paused);
     } else {
-      const target = {ArrowLeft:index-1, ArrowRight:index+1, Home:0, End:buttons.length-1}[e.key];
+      const target = {ArrowLeft:index-1, ArrowRight:index+1, Home:0, End:count-1}[e.key];
       if (target === undefined) return;
       select(target);
-      if (e.target !== canvas) buttons[index].focus({preventScroll:true});
     }
     e.preventDefault();
   }
-  strip.addEventListener('keydown', navigate);
   canvas.addEventListener('keydown', navigate);
   canvas.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
+    preload();
     canvas.setPointerCapture(e.pointerId);
     drag = {x:e.clientX,y:e.clientY,angle,id:e.pointerId};
   });
   canvas.addEventListener('pointermove', e => {
     if (!drag || drag.id !== e.pointerId) return;
     const dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 4) drag.moved = true;
+    if (Math.hypot(dx, e.clientY - drag.y) > 6) drag.moved = true;
     if (drag.moved) {
       angle = drag.angle + dx * 145 / canvas.clientWidth;
       schedule();
@@ -206,13 +218,18 @@
     visible = entry.isIntersecting;
     previous = 0;
     if (visible) {
-      images.forEach(image => image.loading = 'eager');
+      preload();
       schedule();
     }
   }, {rootMargin:'160px'}).observe(canvas);
   setPaused(paused);
   sync();
   window.methorGlobe = {
+    async ready() {
+      await preload();
+      if (images.some(image => !image.naturalWidth)) throw new Error('Unable to load all still examples');
+      draw();
+    },
     select, pause:() => setPaused(true), play:() => setPaused(false),
     setAngle(degrees) { angle = degrees; draw(); },
     get angle() { return angle; }, get index() { return index; }, get paused() { return paused; }

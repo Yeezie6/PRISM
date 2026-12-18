@@ -34,7 +34,7 @@ Masked-input comparisons use boxes derived from visible annotations. The mesh in
 
 Still examples based on Figure 1 of MetHoR
 ARCTIC · EPIC-KITCHENS-100 · Egocentric-10K · Eidon Tracker POV · Gen-HumanEgo · H2O · HO-Cap · HOT3D · OakInk2 · Open-AoE · Re:InterHand · SHOW3D · TACO
-Boxes use annotations or full-frame estimates. For 13 frames, we supplied a manual box for the second hand and ran MetHoR on the same masked frame. The HOT3D mug example is from clip 002818. Re:InterHand provides rendered views. The shaded part of each still is hidden from the hand network.
+Boxes use annotations or full-frame estimates. For 14 frames, we supplied a manual box for the second hand and ran MetHoR on the same masked frame. The HOT3D mug example is from clip 002818. Re:InterHand provides rendered views. The shaded part of each still is hidden from the hand network.
 The EgoDex clip of ice collection is a qualitative example from the training split. The H2O and OakInk2 video crops use the visible annotated joints.
 EgoDex   https://github.com/apple-aiml-research/ml-egodex
 The Sharpa wordmark belongs to Sharpa Robotics. https://www.sharpa.com/

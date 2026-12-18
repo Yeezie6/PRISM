@@ -4,8 +4,8 @@
     padding-top:clamp(18px,3vw,30px);border-top:1px solid #dedee3;
   }
   #border-stills #border-grid {
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.85fr);
-    grid-template-areas:"orb detail" "strip strip";
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.65fr);
+    grid-template-areas:"orb detail";
     gap:20px clamp(20px,4vw,48px);align-items:center;
   }
   #border-stills .gl-detail {grid-area:detail;min-width:0}
@@ -17,6 +17,7 @@
   #border-stills canvas {
     display:block;width:100%;height:auto;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;border-radius:50%;
   }
+  #border-stills canvas:focus-visible {outline:3px solid var(--blue,#06c);outline-offset:3px}
   #border-stills canvas:active {cursor:grabbing}
   #border-stills .gl-spin {
     position:absolute;inset:auto auto 0 0;width:44px;height:44px;
@@ -24,7 +25,7 @@
   }
   #border-stills .gl-spin svg {fill:currentColor;stroke:none;width:16px;height:16px}
   .gl-spin[data-paused=true] path:first-child,.gl-spin:not([data-paused=true]) path+path {display:none}
-  #border-stills .gl-preview,#border-stills .gl-strip button {
+  #border-stills .gl-preview {
     position:relative;overflow:hidden;border-radius:14px;background:#f2f2f4;aspect-ratio:10/7;
   }
   #border-stills img {
@@ -43,26 +44,13 @@
   }
   #border-stills .gl-modes button {min-height:36px;padding:0 14px;font-weight:550;border-radius:inherit}
   #border-stills .gl-modes button[aria-pressed=true] {background:white;box-shadow:0 1px 4px #0002}
-  #border-stills .gl-strip {
-    grid-area:strip;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:9px;
-  }
-  #border-stills .gl-strip button {border-radius:6px;width:100%;max-width:95px}
-  #border-stills .gl-strip button:hover {outline:2px solid #a2bcd5;outline-offset:2px}
-  #border-stills .gl-strip button[aria-pressed=true] {outline:2px solid var(--blue,#06c);outline-offset:2px}
-  #border-stills .gl-strip button:focus-visible {outline:3px solid var(--ink);outline-offset:2px}
   @media (max-width:820px) {
-    #border-stills .gl-strip {grid-template-columns:repeat(9,minmax(0,1fr))}
     #border-stills .gl-modes button {padding-inline:11px;font-size:13px}
     #border-stills .gl-meta {font-size:13px}
   }
   @media (max-width:680px) {
-    #border-stills #border-grid {grid-template-columns:minmax(0,1fr);grid-template-areas:"detail" "strip" "orb";gap:16px}
-    #border-stills .gl-orb {width:min(70%,245px);margin-inline:auto}
-    #border-stills .gl-strip {
-      display:flex;overflow-x:auto;overscroll-behavior-x:contain;
-      padding:5px 5px 9px;scrollbar-width:thin;
-    }
-    #border-stills .gl-strip button {flex:0 0 70px}
+    #border-stills #border-grid {grid-template-columns:minmax(0,1fr);grid-template-areas:"detail" "orb";gap:16px}
+    #border-stills .gl-orb {width:min(78%,275px);margin-inline:auto}
   }
 }
 
