@@ -101,3 +101,24 @@
     display: none;
   }
 }
+
+@media screen {
+  .hero-resources a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #3a3d45;
+    text-decoration: none;
+    padding: 5px 0;
+    margin-block: -5px;
+    border-radius: 4px;
+    transition: color 160ms ease;
+  }
+  .hero-resources a:hover, .hero-resources a:focus-visible { color: #06c; }
+  .hero-resources a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .hero-resources .repo-status { width: 11px; height: 12px; margin-left: -3px; opacity: .78; }
+  #citation .bibtex .bib-row { grid-template-columns: 8.8em minmax(0, 1fr); }
+}
+@media screen and (max-width: 540px) {
+  #citation .bibtex .bib-row { display: block; }
+}

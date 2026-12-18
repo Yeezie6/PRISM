@@ -41,3 +41,15 @@ The Sharpa wordmark belongs to Sharpa Robotics. https://www.sharpa.com/
 
 For DexWLA
 The EgoDex and Open-AoE videos are cropped to the action. All three views show the same instant. The Sharpa Wave view is a kinematic replay of retargeted motion, with pink and blue markers on the robot fingertips.
+
+Opening film · Karting at Celje
+
+"karting Celje" (2023) by Alex Media Studio, licensed under CC BY 3.0.
+https://commons.wikimedia.org/wiki/File:Karting_celje_2023.webm
+https://creativecommons.org/licenses/by/3.0/
+
+We cropped and retimed a five-second excerpt and added MetHoR predictions
+for both hands. Hand boxes were marked at intervals and tracked between
+annotations. Camera intrinsics were estimated. We smoothed predictions
+and interpolated intermediate frames for display. This qualitative example
+shows a kart on a real circuit.
