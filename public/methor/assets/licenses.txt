@@ -32,9 +32,9 @@ https://rsms.me/inter/
 Reconstruction clips
 Masked-input comparisons use boxes derived from visible annotations. The mesh inside the border and the full mesh come from one prediction. Examples at real camera edges use the original frames. Empty margins reveal the continuation of the projected mesh.
 
-Still examples from Figure 1 of MetHoR
+Still examples based on Figure 1 of MetHoR
 ARCTIC · EPIC-KITCHENS-100 · Egocentric-10K · Eidon Tracker POV · Gen-HumanEgo · H2O · HO-Cap · HOT3D · OakInk2 · Open-AoE · Re:InterHand · SHOW3D · TACO
-Of these 36 examples, 17 use boxes from annotations and 19 use boxes estimated from full frames. Re:InterHand provides rendered views. The shaded part of each still is hidden from the hand network.
+Boxes use annotations or full-frame estimates. For 13 frames, we supplied a manual box for the second hand and ran MetHoR on the same masked frame. The HOT3D mug example is from clip 002818. Re:InterHand provides rendered views. The shaded part of each still is hidden from the hand network.
 The EgoDex clip of ice collection is a qualitative example from the training split. The H2O and OakInk2 video crops use the visible annotated joints.
 EgoDex   https://github.com/apple-aiml-research/ml-egodex
 The Sharpa wordmark belongs to Sharpa Robotics. https://www.sharpa.com/

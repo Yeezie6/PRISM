@@ -43,10 +43,18 @@
     }
   }
   const flows=[], bridges=[];
+  // Match the film's reference SVG. Responsive paths change the drawing
+  // distance only, never the number of particles or their lap duration.
+  const coreLengths=[26,26,121.4158706665039,83.98583984375,21,93.64454650878906,70,145.93829345703125,23,19,26,102.80689239501953,23];
+  const bridgeLengths=[53.750823974609375,68.7726058959961,171.52862548828125,67.25070190429688,307.23828125];
+  // The stacked layout adds a shared input trunk and merges the outputs.
+  const stackedLengths=[bridgeLengths[2],...bridgeLengths.slice(0,3),bridgeLengths[4]];
+  let connectorLengths=bridgeLengths;
   function flow(path,key,group,list){
+    const reference=(list===flows?coreLengths:connectorLengths)[list.length];
     const len=path.getTotalLength();
-    const dots=Array.from({length:len>125?3:len>60?2:1},()=>svg(group,'circle',{r:3.4,fill:palette[key],stroke:'#fff','stroke-width':.8}));
-    list.push({path,len,dots,key});
+    const dots=Array.from({length:reference>125?3:reference>60?2:1},()=>svg(group,'circle',{r:3.4,fill:palette[key],stroke:'#fff','stroke-width':.8}));
+    list.push({path,len,dots,key,period:(13+reference*.11)/16.2});
   }
   for(const line of root.querySelectorAll('[data-wave]'))flow(line,line.dataset.wave,core,flows);
   function bridge(d,key){
@@ -66,7 +74,8 @@
     wires.setAttribute('viewBox',[0,0,r.width,r.height].join(' '));
     wires.replaceChildren();bridges.length=0;
     const left=c.x+1,right=c.x+c.w-1, y=i=>c.y+c.h*i/452;
-    if(c.y<a.y+a.h){
+    connectorLengths=c.y<a.y+a.h?bridgeLengths:stackedLengths;
+    if(connectorLengths===bridgeLengths){
       function wire(x,start,end,z,key){
         const mid=(x+end)/2;
         bridge('M'+x+' '+start+' C'+mid+' '+start+' '+mid+' '+z+' '+end+' '+z,key);
@@ -88,19 +97,35 @@
       bridge('M'+offset+' '+(y(157)-turn)+' V'+(y(230)-turn)+' Q'+offset+' '+y(230)+' '+left+' '+y(230),'teal');
       bridge('M'+right+' '+y(412)+' Q'+(r.width-offset)+' '+y(412)+' '+(r.width-offset)+' '+(y(412)-17)+' V'+(h+18)+' Q'+(r.width-offset)+' '+h+' '+(b.x+b.w*.45)+' '+h+' V'+(h-9),'gold');
     }
-    animate(frame);
+    animate();
   }
-  function animate(t){
-    for(const {path,len,dots,key} of [...flows,...bridges]){
-      const u=t*(1.8*2/3)/(13+len*.11);
+  // The original slow cut advances 13.5 source frames per real second.
+  // Only an explicit scrub repositions particles. Native loops stay continuous.
+  const referenceFps=13.5;
+  let elapsed=0, started=null;
+  function seconds(){
+    return elapsed+(started===null?0:(performance.now()-started)/1000);
+  }
+  function freeze(){
+    elapsed=seconds();
+    started=null;
+  }
+  function pause(){
+    freeze();
+    video.pause();
+  }
+  function animate(){
+    const time=seconds();
+    for(const {path,len,dots,key,period} of [...flows,...bridges]){
+      const u=time/period;
       dots.forEach((dot,i)=>{
         const k=(u+i/dots.length)%1, pt=path.getPointAtLength(k*len);
         dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
-        dot.setAttribute('opacity',Math.min(1,k*6,(1-k)*6)*(key==='violet' && data.obs[Math.floor(t)]===null ? .42 : 1));
+        dot.setAttribute('opacity',Math.min(1,k*6,(1-k)*6)*(key==='violet' && data.obs[frame]===null ? .42 : 1));
       });
     }
     for(const [el,i,key] of tokens){
-      const phase=i-t/24;
+      const phase=i-time*referenceFps/24;
       const pulse=(1+Math.cos(phase*2*Math.PI))*.5;
       const strong=(key==='gold'&&data.obs[frame]===null)||(key==='green'&&frame<48);
       el.setAttribute('opacity',.34+.46*pulse+(strong ? .18 : 0));
@@ -166,7 +191,7 @@
     $('#ar-unveil rect').setAttribute('width',X(i));
     $('.ar-cursor-in').setAttribute('transform','translate('+(83.6+187.6*i/(count-1))+' 297)');
     $('.ar-cursor-out').setAttribute('transform','translate('+(98.25+154*i/(count-1))+' 428)');
-    if(video.paused)animate(i);
+    if(video.paused)animate();
   }
   // Use one muted transport for the synchronized canvases. It stays independent
   // of the page's sound and video gallery, and never runs in a hidden tab.
@@ -203,15 +228,15 @@
     const i=Math.min(count-1,Math.floor(t+.0001));
     if(!video.seeking&&video.readyState>=2&&pending===null){
       if((!hasFrameCallback || now-lastFrameAt>250) && i!==frame)render(i);
-      animate(t);
     }
+    animate();
     tick=requestAnimationFrame(sample);
   }
   function mayPlay(){
     return inView && requested && !document.hidden && !figure.hidden && !document.querySelector('dialog[open]');
   }
   function sync(){
-    if(!mayPlay()||failed){video.pause();icon();return}
+    if(!mayPlay()||failed){pause();icon();return}
     load();
     if(video.paused&&!waiting){
       waiting=true;
@@ -226,7 +251,7 @@
     video.currentTime=(pending+.25)/fps;
   }
   function seek(i){
-    requested=false;video.pause();icon();load();pending=i;controls.value=i;
+    requested=false;pause();elapsed=i/referenceFps;animate();icon();load();pending=i;controls.value=i;
     root.style.setProperty('--progress',100*i/(count-1)+'%');
     applySeek();
   }
@@ -244,7 +269,13 @@
     if(hasFrameCallback&&!presented)presented=video.requestVideoFrameCallback(onFrame);
     icon();
   });
+  video.addEventListener('playing',()=>{
+    if(!video.paused && mayPlay() && started===null)started=performance.now();
+  });
+  video.addEventListener('waiting',freeze);
   video.addEventListener('pause',()=>{
+    if(!video.paused)return;
+    freeze();
     if(presented)video.cancelVideoFrameCallback(presented);
     presented=0;
     cancelAnimationFrame(tick);
@@ -253,7 +284,7 @@
   });
   video.addEventListener('error',()=>{
     if(!video.error)return;
-    failed=true;requested=false;video.pause();notice.hidden=false;icon();
+    failed=true;requested=false;pause();notice.hidden=false;icon();
   });
   function togglePlayback(){
     if(failed){failed=loaded=false;pending=null;notice.hidden=true}
@@ -270,7 +301,7 @@
   for(const button of buttons)button.onclick=()=>seek(+button.dataset.frame);
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',()=>{if(reduced.matches){requested=false;sync()}});
-  window.addEventListener('pagehide',()=>video.pause());
+  window.addEventListener('pagehide',pause);
   window.addEventListener('pageshow',sync);
   new MutationObserver(sync).observe(figure,{attributes:true,attributeFilter:['hidden']});
   for(const dialog of document.querySelectorAll('dialog'))new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
