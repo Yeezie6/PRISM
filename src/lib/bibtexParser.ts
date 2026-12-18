@@ -118,7 +118,7 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
     return publication;
   }).sort((a: Publication, b: Publication) => {
     // Owner-selected display order, shared by the homepage and publications page.
-    const displayOrder = ['wang2026arthoi', 'beingbeyond2026beingh05', 'xpolicylab2026'];
+    const displayOrder = ['wang2026methormetrichandmotion', 'wang2026arthoi', 'beingbeyond2026beingh05', 'xpolicylab2026'];
     const rank = (id: string) => {
       const index = displayOrder.indexOf(id);
       return index === -1 ? displayOrder.length : index;
