@@ -29,7 +29,12 @@ Videos are cropped excerpts with projected hand meshes. The HOT3D reach uses ann
 Inter · Rasmus Andersson, SIL Open Font License 1.1
 https://rsms.me/inter/
 
+Reconstruction clips
+Masked-input comparisons use boxes derived from visible annotations. The mesh inside the border and the full mesh come from one prediction. Examples at real camera edges use the original frames. Empty margins reveal the continuation of the projected mesh.
+
 Still examples from Figure 1 of MetHoR
-HOT3D · Open-AoE · H2O · OakInk2 · EPIC-KITCHENS-100 · SHOW3D · Eidon Tracker POV · Gen-HumanEgo · HO-Cap · Egocentric-10K · ARCTIC · TACO
-Boxes come from dataset annotations for eight stills and from full-frame estimates for Open-AoE, EPIC-KITCHENS-100, Eidon Tracker POV and Egocentric-10K.
-The paired views show the same prediction clipped to a synthetic border or shown in full. The original frames remain credited to their datasets.
+ARCTIC · EPIC-KITCHENS-100 · Egocentric-10K · Eidon Tracker POV · Gen-HumanEgo · H2O · HO-Cap · HOT3D · OakInk2 · Open-AoE · Re:InterHand · SHOW3D · TACO
+Of these 36 examples, 17 use boxes from annotations and 19 use boxes estimated from full frames. Re:InterHand provides rendered views. The shaded part of each still is hidden from the hand network.
+The EgoDex clip of ice collection is a qualitative example from the training split. The H2O and OakInk2 video crops use the visible annotated joints.
+EgoDex   https://github.com/apple-aiml-research/ml-egodex
+The Sharpa wordmark belongs to Sharpa Robotics. https://www.sharpa.com/

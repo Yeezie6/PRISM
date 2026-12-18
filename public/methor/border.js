@@ -14,13 +14,13 @@
   const failure = frame.querySelector('.bs-failure');
   const play = root.querySelector('.bs-play');
   const position = root.querySelector('.bs-position');
-  const clock = root.querySelector('.bs-clock');
   const expand = root.querySelector('.bs-expand');
   const strip = root.querySelector('.bs-scenes');
   const buttons = [...strip.querySelectorAll('button')];
+  if (!buttons.length) return;
   const title = root.querySelector('.bs-title');
   const dataset = root.querySelector('.bs-dataset');
-  const kind = root.querySelector('.bs-kind');
+  const caption = root.querySelector('.bs-meta');
   const context = root.querySelector('.bs-context');
   const clips = buttons.map(button => ({
     file: button.dataset.file,
@@ -29,19 +29,17 @@
     fps: Number(button.dataset.fps),
     title: button.dataset.title,
     dataset: button.dataset.dataset,
-    kind: button.dataset.kind,
-    description: button.dataset.description
+    context: button.dataset.context
   }));
   const slots = videos.map(video => ({video, scene: -1, offset: 0, primed: false, failed: false}));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saver = !!navigator.connection?.saveData;
-  const grid = figure.querySelector('#border-grid');
-  const stills = figure.querySelector('#border-stills');
   const modes = [...figure.querySelectorAll('[data-border]')];
 
   let wanted = !reduced.matches && !saver;
   let visible = false;
   let dragging = false;
+  let touchSeek = null;
   let current = null;
   let request = null;
   let scene = 0;
@@ -54,7 +52,7 @@
   const upcoming = () => (scene + 1) % clips.length;
   const spare = () => slots.find(slot => slot !== current);
   const allowed = () => !document.hidden && !document.querySelector('dialog[open]') &&
-    (visible || figure.classList.contains('bs-full'));
+    (visible || figure.classList.contains('bs-full')) && (!document.fullscreenElement || native());
   const other = video => video instanceof HTMLVideoElement && !frame.contains(video) &&
     video.isConnected && !video.paused && !video.ended;
 
@@ -65,34 +63,42 @@
 
   function mode(value) {
     root.dataset.view = value === 'inside' ? 'inside' : 'all';
-    if (grid && grid.dataset.view !== root.dataset.view) grid.dataset.view = root.dataset.view;
-    modes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.border === root.dataset.view)));
     label();
   }
 
-  function reveal(button) {
+  function reveal(button, immediate = false) {
+    if (strip.scrollWidth <= strip.clientWidth + 1) return;
     const item = button.getBoundingClientRect();
     const viewport = strip.getBoundingClientRect();
-    const inset = 6;
+    const inset = 4;
     if (item.left < viewport.left + inset || item.right > viewport.right - inset) {
       const left = strip.scrollLeft + item.left - viewport.left + (item.width - viewport.width) / 2;
-      strip.scrollLeft = left;
+      strip.scrollTo({left, behavior: immediate || reduced.matches ? 'instant' : 'smooth'});
     }
   }
 
-  function update(index, nextOffset) {
+  function followCurrent() {
+    if (!strip.matches(':active') && !strip.querySelector(':focus-visible')) reveal(buttons[scene]);
+  }
+
+  function update(index, nextOffset, explicit) {
     scene = index;
     root.dataset.scene = String(index);
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === index));
+      if (i === index) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
     const clip = clips[index];
-    title.textContent = clip.title;
-    dataset.textContent = clip.dataset;
-    kind.textContent = clip.kind;
-    context.textContent = clip.description;
+    caption.setAttribute('aria-live', explicit ? 'polite' : 'off');
+    if (title.textContent !== clip.title) title.textContent = clip.title;
+    if (dataset.textContent !== clip.dataset) dataset.textContent = clip.dataset;
+    if (context.textContent !== clip.context) context.textContent = clip.context;
     position.max = String(clip.frames - 1);
     paintPosition(nextOffset);
     label();
-    reveal(buttons[index]);
+    if (explicit) reveal(buttons[index]);
+    else followCurrent();
   }
 
   function progress() {
@@ -100,7 +106,7 @@
     if (!current || request || dragging || current.video.seeking) return;
     const clip = clips[scene];
     const passed = current.video.currentTime * clip.fps - clip.start;
-    if (passed >= clip.frames - .5 || current.video.ended) {
+    if (passed >= clip.frames || current.video.ended) {
       select(upcoming(), 0);
       return;
     }
@@ -111,20 +117,24 @@
 
   function paintPosition(next) {
     offset = next;
+    renderPosition(touchSeek?.axis === 'x' ? touchSeek.value ?? offset : offset);
+  }
+
+  function renderPosition(frameOffset) {
     const {frames: count, fps} = clips[scene];
-    const elapsed = (offset / fps).toFixed(1);
+    const elapsed = (frameOffset / fps).toFixed(1);
     const duration = (count / fps).toFixed(1);
-    position.value = String(offset);
-    position.style.setProperty('--pct', (100 * offset / Math.max(1, count - 1)) + '%');
+    position.value = String(frameOffset);
+    position.style.setProperty('--pct', (100 * frameOffset / Math.max(1, count - 1)) + '%');
     position.setAttribute('aria-valuetext', elapsed + ' of ' + duration + ' seconds');
-    clock.textContent = elapsed + ' / ' + duration + ' s';
   }
 
   function playbackState() {
     const playing = current && !current.video.paused && !current.video.ended;
     const starting = request && wanted && allowed() && failure.hidden;
     play.classList.toggle('is-on', !!(playing || starting));
-    play.setAttribute('aria-label', playing || starting ? 'Pause clip' : 'Play clip');
+    play.title = playing || starting ? 'Pause clip' : 'Play clip';
+    play.setAttribute('aria-label', play.title);
     if (playing && !dragging && !request && !tick) tick = requestAnimationFrame(progress);
     if ((!playing || dragging || request) && tick) {
       cancelAnimationFrame(tick);
@@ -170,7 +180,7 @@
     slots.forEach(item => item.video.classList.toggle('bs-current', item === slot));
     current = slot;
     poster.hidden = true;
-    update(slot.scene, slot.offset);
+    update(slot.scene, slot.offset, selection.explicit);
     reconcile(selection.explicit);
     warmNext();
   }
@@ -208,6 +218,7 @@
   }
 
   function select(index, nextOffset, explicit = false, force = false) {
+    touchSeek = null;
     disarm();
     current?.video.pause();
     failure.hidden = true;
@@ -235,6 +246,7 @@
       playbackState();
       return;
     }
+    if (explicit) [...document.querySelectorAll('video')].filter(other).forEach(video => video.pause());
     if (request) {
       guard(request.slot);
       settle(request.slot);
@@ -268,6 +280,15 @@
     reconcile(true);
   }
 
+  function choose(index) {
+    visible = true;
+    const target = (index + clips.length) % clips.length;
+    if (!failure.hidden || (!request && !current) || target !== (request?.index ?? scene)) {
+      select(target, 0, true, !failure.hidden);
+    }
+    reveal(buttons[target], true);
+  }
+
   function finishDrag() {
     if (!dragging) return;
     dragging = false;
@@ -278,42 +299,73 @@
   play.addEventListener('click', toggle);
   frame.addEventListener('click', event => { if (!event.target.closest('.bs-failure')) toggle(); });
   frame.querySelector('.bs-retry').addEventListener('click', retry);
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
-    visible = true;
-    select(index, 0, true, !failure.hidden);
-  }));
+  root.querySelector('.bs-prev').addEventListener('click', () => choose((request?.index ?? scene) - 1));
+  root.querySelector('.bs-next').addEventListener('click', () => choose((request?.index ?? scene) + 1));
+  buttons.forEach((button, index) => button.addEventListener('click', () => choose(index)));
+  strip.addEventListener('focusout', () => requestAnimationFrame(followCurrent));
+  if ('ResizeObserver' in window) new ResizeObserver(followCurrent).observe(strip);
   strip.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const index = buttons.indexOf(event.target);
     if (index < 0) return;
     const next = {
       ArrowLeft: (index + buttons.length - 1) % buttons.length,
+      ArrowUp: (index + buttons.length - 1) % buttons.length,
       ArrowRight: (index + 1) % buttons.length,
+      ArrowDown: (index + 1) % buttons.length,
       Home: 0,
       End: buttons.length - 1
     }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     buttons[next].focus({preventScroll: true});
-    reveal(buttons[next]);
     buttons[next].click();
   });
   position.addEventListener('pointerdown', event => {
-    if (event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0) return;
+    if (event.pointerType === 'touch') {
+      touchSeek = {id: event.pointerId, x: event.clientX, y: event.clientY, value: null};
+      return;
+    }
     dragging = true;
     current?.video.pause();
   });
-  position.addEventListener('input', () => {
-    const next = Number(position.value);
+  function seek(next) {
     paintPosition(next);
     if (!current || request) return select(scene, next, true);
     const media = current.video;
     const clip = clips[scene];
     media.currentTime = (clip.start + next) / clip.fps;
     guard(current);
+  }
+  position.addEventListener('input', () => {
+    const next = position.valueAsNumber;
+    if (touchSeek) {
+      touchSeek.value = next;
+      paintPosition(offset);
+    } else seek(next);
   });
-  for (const event of ['pointerup', 'pointercancel']) window.addEventListener(event, finishDrag);
+  window.addEventListener('pointermove', event => {
+    if (!touchSeek || touchSeek.id !== event.pointerId || touchSeek.axis) return;
+    const dx = Math.abs(event.clientX - touchSeek.x);
+    const dy = Math.abs(event.clientY - touchSeek.y);
+    if (Math.max(dx, dy) >= 6) touchSeek.axis = dx > dy ? 'x' : 'y';
+  }, {passive: true});
+  for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, event => {
+    if (touchSeek?.id === event.pointerId) {
+      const gesture = touchSeek;
+      touchSeek = null;
+      if (type === 'pointerup' && gesture.axis !== 'y' && gesture.value !== null) seek(gesture.value);
+      else paintPosition(offset);
+    }
+    finishDrag();
+  });
   position.addEventListener('blur', finishDrag);
+  position.addEventListener('keydown', event => {
+    if (event.key !== ' ') return;
+    event.preventDefault();
+    if (!event.repeat) toggle();
+  });
 
   for (const slot of slots) {
     const video = slot.video;
@@ -323,6 +375,7 @@
       video.addEventListener(event, () => {
         if (slot === current && !request && !video.seeking && video.readyState >= 2) disarm();
         settle(slot);
+        if (slot === current) playbackState();
       });
     }
     for (const event of ['play', 'playing', 'pause']) {
@@ -343,10 +396,7 @@
   }
 
   modes.forEach(button => button.addEventListener('click', () => mode(button.dataset.border)));
-  if (grid) {
-    new MutationObserver(() => mode(grid.dataset.view)).observe(grid, {attributes: true, attributeFilter: ['data-view']});
-    mode(grid.dataset.view);
-  }
+  mode(modes.find(button => button.getAttribute('aria-pressed') === 'true')?.dataset.border);
 
   document.addEventListener('play', event => {
     if (!other(event.target)) return;
@@ -374,7 +424,8 @@
     const on = native() || fallback;
     figure.classList.toggle('bs-full', on);
     expand.classList.toggle('is-on', on);
-    expand.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+    expand.title = on ? 'Exit full screen' : 'Full screen';
+    expand.setAttribute('aria-label', expand.title);
     if (!on) {
       oldInert.forEach(el => el.inert = false);
       oldInert = [];
@@ -416,13 +467,12 @@
   document.addEventListener('webkitfullscreenchange', fullscreenState);
 
   root.hidden = false;
-  if (stills) stills.open = false;
   update(0, 0);
   playbackState();
   if ('IntersectionObserver' in window) {
     const near = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      if (wanted && !current && !request) prepare(slots[0], 0, 0);
+      if (!saver && !current && !request) prepare(slots[0], 0, 0);
       near.disconnect();
     }, {rootMargin: '300px 0px'});
     near.observe(frame);

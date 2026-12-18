@@ -13,7 +13,7 @@
   }
   #border-motion .bs-frame {
     position:relative;isolation:isolate;overflow:hidden;aspect-ratio:13/9;
-    background:#f2f2f4;border-radius:clamp(12px,1.4vw,20px);cursor:pointer;touch-action:manipulation
+    background:var(--bs-paper);border-radius:clamp(10px,1.4vw,18px);cursor:pointer;touch-action:manipulation
   }
   #border-motion .bs-frame :is(video,img),#border-motion .bs-thumb img {
     position:absolute;display:block;max-width:none;width:200%;height:100%;
@@ -28,55 +28,62 @@
     gap:12px;padding:8px;color:white;background:#15171fd9;font-size:14px
   }
   #border-motion .bs-retry {background:white;border-radius:22px;color:#16171c;padding-inline:16px;min-height:44px}
-  #border-motion .bs-controls {display:flex;align-items:center;gap:12px;margin-block:5px 7px;color:var(--bs-ink)}
+  #border-motion .bs-controls {display:flex;align-items:center;padding:3px 0;color:var(--bs-ink)}
   #border-motion .bs-controls button {
-    width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center
+    flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;color:inherit
   }
-  #border-motion .bs-controls button:hover {color:var(--bs-blue);background:var(--bs-paper)}
+  #border-motion .bs-controls button:hover:not(:disabled) {color:var(--bs-blue);background:#0066cc10}
+  #border-motion .bs-controls button:disabled {opacity:.35;cursor:default}
   #border-motion .bs-controls svg {width:19px;height:19px}
-  #border-motion .bs-play svg {fill:currentColor;stroke:none}
+  #border-motion :is(.bs-prev,.bs-next) svg {width:21px;height:21px;stroke-width:2.15}
+  #border-motion .bs-play svg {width:23px;height:23px;fill:currentColor;stroke:none}
   #border-motion .bs-controls button :is(path+path),#border-motion .bs-controls button.is-on path:first-child {display:none}
   #border-motion .bs-controls button.is-on path+path {display:block}
   #border-motion .bs-position {
-    --track:linear-gradient(to right,var(--bs-blue) var(--pct,0%),#d8d8de var(--pct,0%));
-    appearance:none;-webkit-appearance:none;background:transparent;
-    min-width:0;width:0;flex:1 1 auto;margin:0;height:44px;cursor:pointer;accent-color:var(--bs-blue);
-    touch-action:pan-y pinch-zoom
+    --track:linear-gradient(to right,var(--bs-blue) var(--pct,0%),#d6dce4 var(--pct,0%));
+    appearance:none;-webkit-appearance:none;background:none;
+    flex:1 1 auto;min-width:42px;width:0;height:44px;margin:0 clamp(6px,1.1vw,16px);
+    cursor:pointer;accent-color:var(--bs-blue);touch-action:pan-y pinch-zoom;border-radius:6px
   }
-  #border-motion .bs-position::-webkit-slider-runnable-track {background:var(--track);height:4px;border-radius:4px}
-  #border-motion .bs-position::-moz-range-track {background:var(--track);height:4px;border-radius:4px}
+  #border-motion .bs-position::-webkit-slider-runnable-track {background:var(--track);height:4px;border-radius:6px}
+  #border-motion .bs-position::-moz-range-track {background:var(--track);height:4px;border-radius:6px}
   #border-motion .bs-position::-webkit-slider-thumb {
-    appearance:none;background:var(--bs-blue);width:14px;height:14px;border-radius:50%;margin-top:-5px
+    appearance:none;-webkit-appearance:none;margin-top:-6px;width:16px;height:16px;
+    background:var(--bs-blue);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0002
   }
   #border-motion .bs-position::-moz-range-thumb {
-    background:var(--bs-blue);border:0;width:14px;height:14px;border-radius:50%
+    background:var(--bs-blue);width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0002
   }
-  #border-motion .bs-clock {color:var(--bs-muted);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
   #border-motion .bs-scenes {
-    display:flex;gap:8px;width:min(100%,832px);width:var(--bs-size);
+    box-sizing:border-box;display:flex;align-items:center;gap:clamp(8px,.7vw,10px);width:calc(var(--bs-size) + 10px);
     margin-inline:auto;overflow-x:auto;overscroll-behavior-x:contain;
-    padding:5px 5px 8px;scroll-padding-inline:5px;scrollbar-width:thin
+    scroll-padding-inline:5px;scroll-snap-type:x proximity;scrollbar-width:none;
+    padding:5px;min-width:0
   }
+  #border-motion .bs-scenes::-webkit-scrollbar {display:none}
   #border-motion .bs-scenes button {
-    display:flex;flex:0 0 clamp(88px,13vw,116px);flex-direction:column;align-items:stretch;gap:4px;
-    border:2px solid transparent;border-radius:11px;color:var(--bs-muted);padding:3px;
-    background:var(--bs-paper);min-width:0;text-align:left
+    position:relative;display:block;flex:1 0 74px;min-width:0;min-height:44px;
+    aspect-ratio:16/9;padding:0;border-radius:clamp(6px,.65vw,9px);
+    scroll-snap-align:center;outline:2px solid transparent;outline-offset:2px;
+    background:var(--bs-paper)
   }
-  #border-motion .bs-scenes button:hover {border-color:#c0c2c9;color:var(--bs-blue)}
-  #border-motion .bs-scenes button[aria-pressed=true] {border-color:var(--bs-blue);background:#f2f7ff;color:var(--bs-blue)}
-  #border-motion .bs-scenes button:focus-visible {outline-offset:1px}
-  #border-motion .bs-thumb {display:block;position:relative;aspect-ratio:13/8;overflow:hidden;border-radius:6px}
-  #border-motion .bs-thumb-label {
-    padding-inline:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    font-size:12px;font-weight:630;line-height:1.45
+  #border-motion .bs-scenes button[aria-current=true] {outline-color:var(--bs-blue)}
+  #border-motion .bs-scenes button:focus-visible {outline:3px solid var(--bs-ink);outline-offset:2px}
+  #border-motion .bs-scenes button[aria-current=true]:focus-visible::after {
+    content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--bs-blue)
   }
+  #border-motion .bs-thumb {display:block;position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+  #border-motion .bs-thumb img {object-fit:cover;object-position:right center}
   #fig-1 #border-motion #bm-note {
-    margin:9px auto 0;width:var(--bs-size);color:var(--bs-muted);font-size:15px;line-height:1.45
+    margin:10px auto 0;width:var(--bs-size);text-align:center;color:var(--bs-muted)
   }
-  #border-motion .bs-meta {display:flex;align-items:baseline;gap:2px 10px;flex-wrap:wrap}
-  #border-motion .bs-title {color:var(--bs-ink);font-weight:650}
-  #border-motion .bs-meta span {font-size:.9em}
-  #border-motion .bs-context {margin-top:2px}
+  #border-motion .bs-meta {
+    display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;
+    gap:3px 10px;margin:0;font-size:clamp(14px,1.2vw,16px);line-height:1.35
+  }
+  #border-motion .bs-title {color:var(--bs-ink);font-weight:600;letter-spacing:-.018em}
+  #border-motion .bs-dataset {white-space:nowrap}
+  #border-motion .bs-context {margin:3px 0 0;font-size:clamp(13px,1vw,14px);line-height:1.4}
   #fig-1 #border-stills {margin:12px auto 0;width:min(100%,832px)}
   #fig-1 #border-stills summary {
     width:max-content;max-width:100%;margin-inline:auto;padding:10px 6px;
@@ -106,7 +113,7 @@
     padding:10px 16px;overflow:auto;background:#fff;display:flex;flex-direction:column;justify-content:safe center
   }
   #fig-1.bs-full .border-tools {display:flex;justify-content:center;flex:none;margin:0 auto 8px}
-  #fig-1.bs-full :is(.border-key,#bm-note,#border-stills) {display:none}
+  #fig-1.bs-full :is(.border-key,#border-stills) {display:none}
   #fig-1.bs-full #border-motion[data-border-player] {
     --bs-size:min(100%,max(190px,(100dvh - 198px)*13/9));flex:none
   }
@@ -115,15 +122,22 @@
     #fig-1 .border-tools {grid-template-columns:1fr}
     #fig-1 .border-tools .border-key {justify-content:center}
     #fig-1 #border-grid.bs-still-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #border-motion .bs-scenes button {flex-basis:clamp(76px,21vw,98px)}
+    #fig-1 #border-motion #bm-note {margin-top:7px}
+    #border-motion .bs-meta {gap:2px 8px}
+    #border-motion .bs-controls {padding:1px 0}
   }
-  @media (max-width:480px) {
-    #border-motion .bs-controls {gap:7px;margin-block:3px 5px}
-    #border-motion .bs-clock {font-size:12px}
-    #border-motion .bs-scenes {gap:6px}
-    #fig-1 #border-motion #bm-note {font-size:14px}
+  @media (max-width:280px) {
+    #border-motion .bs-controls button {width:36px;flex-basis:36px}
+    #border-motion .bs-position {min-width:32px;margin-inline:3px}
+  }
+  @media (hover:hover) {
+    #border-motion .bs-scenes button:not([aria-current]):hover {outline-color:#b7b7bd}
   }
   @media (forced-colors:active) {
-    #border-motion .bs-scenes button[aria-pressed=true] {outline:2px solid Highlight}
+    #border-motion .bs-scenes button {outline:none}
+    #border-motion .bs-scenes button[aria-current=true] {outline:3px solid Highlight}
+    #border-motion .bs-scenes button:focus-visible {outline:2px dashed CanvasText}
     #border-motion .bs-position {appearance:auto}
   }
 }

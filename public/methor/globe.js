@@ -1,0 +1,220 @@
+(() => {
+  const grid = document.querySelector('#border-stills #border-grid');
+  if (!grid) return;
+  const canvas = grid.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const spin = grid.querySelector('.gl-spin');
+  const strip = grid.querySelector('.gl-strip');
+  const buttons = [...strip.children];
+  const preview = grid.querySelector('.gl-preview img');
+  const modes = [...grid.querySelectorAll('[data-gl-mode]')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const rad = Math.PI / 180;
+  let angle = 0, index = 0, drag, paused = reduced.matches, visible = false;
+  let timer = 0, previous = 0, inside = grid.dataset.view === 'inside';
+
+  // Store tiny versions of both halves once. Only the selected frame needs full resolution.
+  const images = buttons.map(b => b.querySelector('img'));
+  const tiles = [];
+  images.forEach((image, i) => {
+    function cache() {
+      if (!image.naturalWidth) return;
+      const tile = document.createElement('canvas');
+      tile.width = 360;
+      tile.height = 126;
+      tile.getContext('2d').drawImage(image, 0, 0, tile.width, tile.height);
+      tiles[i] = tile;
+      if (visible) schedule();
+    }
+    if (image.complete) cache();
+    else image.addEventListener('load', cache, {once:true});
+  });
+
+  // Rings use fewer cells toward the poles. Project their rounded edges onto
+  // the sphere and draw each image in the tangent plane of its cell.
+  const cells = [];
+  const step = Math.PI / 11;
+  for (let row = -5; row <= 5; row++) {
+    const lat = row * step;
+    const n = Math.max(3, Math.round(15 * Math.cos(lat)));
+    for (let c = -Math.floor(n/2); c < Math.ceil(n/2); c++) {
+      cells.push({
+        lat, lon: (c + row * .37) * Math.PI * 2 / n, half: Math.PI / n,
+        i: ((c + row * 8) % buttons.length + buttons.length) % buttons.length
+      });
+    }
+  }
+  const tilt = -.19, st = Math.sin(tilt), ct = Math.cos(tilt);
+  const radius = canvas.width * .478;
+  function project(a, b) {
+    const x = Math.sin(a) * Math.cos(b);
+    const y = Math.sin(b), z = Math.cos(a) * Math.cos(b);
+    return [radius * x, radius * (ct * y - st * z), st * y + ct * z];
+  }
+  const shade = ctx.createRadialGradient(-60,-80,60,0,0,radius);
+  shade.addColorStop(0, '#ffffff');
+  shade.addColorStop(.75, '#f5f6f8');
+  shade.addColorStop(1, '#d4dbe4');
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(-.11);
+    ctx.beginPath();
+    ctx.arc(0,0,radius,0,2*Math.PI);
+    ctx.fillStyle = shade;
+    ctx.fill();
+    for (const cell of cells) {
+      const a = cell.lon + angle * rad, b = cell.lat;
+      const z = st * Math.sin(b) + ct * Math.cos(a) * Math.cos(b);
+      cell.hit = null;
+      if (z < .045) continue;
+      const dx = cell.half - .013 / Math.cos(b), dy = step * .46;
+      const corners = [project(a-dx,b-dy),project(a+dx,b-dy),project(a+dx,b+dy),project(a-dx,b+dy)];
+      const mids = [project(a,b-dy),project(a+dx,b),project(a,b+dy),project(a-dx,b)];
+      const path = new Path2D();
+      for (let k = 0; k < 4; k++) {
+        const [u,v] = corners[k], p = corners[(k+3)%4], q = corners[(k+1)%4];
+        if (!k) path.moveTo(u*.91+p[0]*.09,v*.91+p[1]*.09);
+        path.quadraticCurveTo(u,v,u*.91+q[0]*.09,v*.91+q[1]*.09);
+        const m = mids[k];
+        path.quadraticCurveTo(2*m[0]-(u+q[0])/2,2*m[1]-(v+q[1])/2,u*.09+q[0]*.91,v*.09+q[1]*.91);
+      }
+      path.closePath();
+      cell.hit = path;
+      ctx.save();
+      ctx.clip(path);
+      ctx.globalAlpha = Math.min(1, z * 2.5);
+      const tile = tiles[cell.i];
+      if (tile) {
+        const [p,q,r,s] = corners;
+        const ux = (q[0]-p[0]+r[0]-s[0]) / 2;
+        const uy = (q[1]-p[1]+r[1]-s[1]) / 2;
+        const vx = (s[0]-p[0]+r[0]-q[0]) / 2;
+        const vy = (s[1]-p[1]+r[1]-q[1]) / 2;
+        const cx = (p[0]+q[0]+r[0]+s[0])/4, cy = (p[1]+q[1]+r[1]+s[1])/4;
+        // Overscan covers the tapered corners of each latitude band.
+        const pad = Math.min(.46,.036 + .07*Math.abs(Math.tan(b)) + .024/z);
+        ctx.transform(ux,uy,vx,vy,cx,cy);
+        ctx.drawImage(tile, inside ? 0 : 180,0,180,126,-.5-pad,-.5-pad,1+2*pad,1+2*pad);
+      } else {
+        ctx.fillStyle = '#e4e7eb';
+        ctx.fill(path);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function schedule() {
+    if (!timer && visible && !document.hidden) timer = requestAnimationFrame(frame);
+  }
+  function frame(now) {
+    timer = 0;
+    if (!visible || document.hidden) return;
+    if (!paused && !drag) {
+      if (previous) angle = (angle + .009 * Math.min(60, now-previous)) % 360;
+      previous = now;
+      schedule();
+    } else previous = 0;
+    draw();
+  }
+  function setPaused(value) {
+    paused = value;
+    previous = 0;
+    spin.dataset.paused = String(value);
+    spin.title = value ? 'Resume rotation' : 'Pause rotation';
+    spin.setAttribute('aria-label', spin.title);
+    schedule();
+  }
+  function select(i) {
+    i = (i % buttons.length + buttons.length) % buttons.length;
+    const old = buttons[index], button = buttons[i];
+    old.setAttribute('aria-pressed', 'false');
+    old.tabIndex = -1;
+    index = i;
+    button.tabIndex = 0;
+    button.setAttribute('aria-pressed', 'true');
+    preview.src = images[i].src;
+    preview.alt = button.dataset.title;
+    grid.querySelector('.gl-meta strong').textContent = button.dataset.dataset;
+    grid.querySelector('.gl-meta span').textContent = button.dataset.title;
+    if (strip.scrollWidth > strip.clientWidth) {
+      const offset = button.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+      strip.scrollLeft += offset - (strip.clientWidth-button.offsetWidth) / 2;
+    }
+  }
+  function sync() {
+    inside = grid.dataset.view === 'inside';
+    modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.glMode === grid.dataset.view)));
+    schedule();
+  }
+  modes.forEach(button => button.addEventListener('click', () => {
+    const mode = button.dataset.glMode;
+    const master = document.querySelector('#fig-1 [data-border="'+mode+'"]');
+    if (master) master.click();
+    if (grid.dataset.view !== mode) grid.dataset.view = mode;
+  }));
+  new MutationObserver(sync).observe(grid, {attributes:true, attributeFilter:['data-view']});
+  buttons.forEach((b,i) => b.addEventListener('click', () => select(i)));
+  spin.addEventListener('click', () => setPaused(!paused));
+  reduced.addEventListener('change', e => setPaused(e.matches));
+  function navigate(e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target === canvas && [' ','Enter'].includes(e.key)) {
+      setPaused(!paused);
+    } else {
+      const target = {ArrowLeft:index-1, ArrowRight:index+1, Home:0, End:buttons.length-1}[e.key];
+      if (target === undefined) return;
+      select(target);
+      if (e.target !== canvas) buttons[index].focus({preventScroll:true});
+    }
+    e.preventDefault();
+  }
+  strip.addEventListener('keydown', navigate);
+  canvas.addEventListener('keydown', navigate);
+  canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = {x:e.clientX,y:e.clientY,angle,id:e.pointerId};
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 4) drag.moved = true;
+    if (drag.moved) {
+      angle = drag.angle + dx * 145 / canvas.clientWidth;
+      schedule();
+    }
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved && Math.abs(e.clientY-drag.y) < 6) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX-rect.left)*canvas.width/rect.width;
+      const y = (e.clientY-rect.top)*canvas.height/rect.height;
+      ctx.save();
+      ctx.translate(canvas.width/2,canvas.height/2);
+      ctx.rotate(-.11);
+      const cell = cells.find(c => c.hit && ctx.isPointInPath(c.hit,x,y));
+      ctx.restore();
+      if (cell) select(cell.i);
+    }
+  });
+  canvas.addEventListener('lostpointercapture', () => { drag = null; previous = 0; schedule(); });
+  document.addEventListener('visibilitychange', () => { previous = 0; schedule(); });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    previous = 0;
+    if (visible) {
+      images.forEach(image => image.loading = 'eager');
+      schedule();
+    }
+  }, {rootMargin:'160px'}).observe(canvas);
+  setPaused(paused);
+  sync();
+  window.methorGlobe = {
+    select, pause:() => setPaused(true), play:() => setPaused(false),
+    setAngle(degrees) { angle = degrees; draw(); },
+    get angle() { return angle; }, get index() { return index; }, get paused() { return paused; }
+  };
+})();
