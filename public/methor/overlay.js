@@ -13,6 +13,35 @@
   const canvas = get('#ov-pair'), ctx = canvas.getContext('2d'), poster = new Image();
   if (!ctx) return;
   const fps = 30;
+  const media = window.methorMedia;
+  const movieURL = i => {
+    const original = 'assets/models-' + scenes[i].dataset.ovScene + '.mp4';
+    return media?.stream(original) ?? original;
+  };
+  // Only the two small Factory comparisons are looped. Cache the alternate
+  // while this one plays so a switch doesn't have to start a network round trip.
+  const cached = new Map();
+  let pending;
+  function prepareNext() {
+    if (!media || media.save || scenes.length !== 2 || video.paused || document.hidden) return;
+    const next = 1 - scene;
+    if (cached.has(next) || pending || !window.fetch) return;
+    const job = new AbortController();
+    pending = job;
+    fetch(movieURL(next),{signal:job.signal, priority:'low'})
+      .then(response => { if (!response.ok) throw new Error(); return response.blob(); })
+      .then(blob => {
+        if (blob.size && !job.signal.aborted) cached.set(next, URL.createObjectURL(blob));
+      })
+      .catch(() => {}) // A normal media request still works if prefetch was declined.
+      .finally(() => { if (pending === job) pending = null; });
+  }
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
+    pending?.abort();
+    for (const src of cached.values()) URL.revokeObjectURL(src);
+    cached.clear();
+  });
   const others = () => [...document.querySelectorAll('video')].filter(v => v !== video && !v.paused && !v.ended);
   const fullscreen = () => document.fullscreenElement === player || video.webkitDisplayingFullscreen;
   let scene = 0, baseline = 0, pendingFrame = null, touchSeek = null, anim = 0, wait = 0;
@@ -78,6 +107,7 @@
     const playing = others();
     if (playing.length && !explicit) return;
     playing.forEach(v => v.pause());
+    if (!explicit && media && !cached.has(scene) && !media.ready(video, refresh, 1.45)) return;
     video.play().catch(e => {
       if (e.name !== 'AbortError' && video.paused) wanted = false;
       controls();
@@ -149,7 +179,10 @@
     seek.disabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const path = 'assets/models-' + button.dataset.ovScene;
-    get('.ov-error a').href = video.src = path + '.mp4';
+    get('.ov-error a').href = path + '.mp4';
+    pending?.abort();
+    pending = null;
+    video.src = cached.get(i) || movieURL(i);
     video.poster = path + '.webp';
     video.load();
     layout();
@@ -210,6 +243,9 @@
   new IntersectionObserver(() => refresh(), {threshold:[0,.25,.4,.75,1], rootMargin:'-58px 0px 0px'}).observe(picture);
   window.addEventListener('scrollend', () => refresh());
   poster.onload = renderPair;
+  if (media) video.src = movieURL(scene);
+  media?.near(picture, () => { if (wanted) video.preload = 'auto'; }, 450);
+  video.addEventListener('playing', prepareNext);
   video.controls = false;
   video.muted = true;
   get('.ov-controls').hidden = get('.ov-scenes').hidden = false;

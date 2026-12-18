@@ -198,6 +198,7 @@
   let requested=!reduced.matches&&!navigator.connection?.saveData, inView=false;
   let loaded=false, pending=null, tick=0, waiting=false, failed=false;
   video.muted=true;video.playsInline=true;video.loop=true;video.preload='none';
+  window.methorMedia?.near(root, () => { if (requested) load(); }, 620);
   video.defaultPlaybackRate=.45;
   function load(){
     if(loaded)return;
@@ -239,6 +240,7 @@
     if(!mayPlay()||failed){pause();icon();return}
     load();
     if(video.paused&&!waiting){
+      if (window.methorMedia && !window.methorMedia.ready(video, sync, .9)) return;
       waiting=true;
       video.play().catch(e=>{
         if(e.name!=='AbortError')requested=false;

@@ -59,3 +59,10 @@
   #border-stills .atlas-caption h3 {font-size:clamp(21px,2vw,27px);line-height:1.2;letter-spacing:-.04em;color:var(--ink,#1d1d1f);margin:0}
   #border-stills .atlas-caption p {margin:0;font-size:14px;line-height:1.4;color:var(--muted,#565963);text-align:left}
 }
+
+@media screen {
+  #border-stills .gl-preview canvas {
+    position:absolute;inset:0;width:100%;height:100%;border-radius:0;pointer-events:none;
+  }
+  #border-stills .gl-preview canvas[hidden] {display:none}
+}

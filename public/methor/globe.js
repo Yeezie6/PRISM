@@ -13,43 +13,66 @@
   let angle = 0, index = 0, drag, paused = reduced.matches, visible = false;
   let timer = 0, previous = 0, inside = grid.dataset.view === 'inside';
 
-  // Store tiny versions of both halves once. Only the selected frame needs full resolution.
-  const images = examples.map(() => new Image());
-  let loading;
-  function preload() {
-    if (loading) return loading;
-    let next = 0;
-    async function worker() {
-      while (next < count) {
-        const i = next++, image = images[i];
-        image.decoding = 'async';
-        for (let attempt = 0; attempt < 2; attempt++) {
-          image.src = examples[i].src;
+  // One paired thumbnail sheet feeds the entire sphere in both display modes.
+  const tiles = [];
+  const detail = document.createElement('canvas');
+  detail.width = 160;
+  detail.height = 112;
+  detail.hidden = true;
+  detail.setAttribute('aria-hidden', 'true');
+  preview.after(detail);
+  const sample = detail.getContext('2d');
+  let rendered = -1, loading;
+  function showSample() {
+    const tile = tiles[index];
+    const exact = preview.complete && preview.naturalWidth && preview.getAttribute('src') === examples[index].src;
+    if (!tile || exact) { detail.hidden = true; return; }
+    sample.drawImage(tile.image, tile.x + (inside ? 0 : tile.w), tile.y, tile.w, tile.h,
+                     0, 0, detail.width, detail.height);
+    detail.hidden = false;
+  }
+  preview.addEventListener('load', showSample);
+  function read(src) {
+    const image = new Image();
+    image.decoding = 'async';
+    return new Promise((resolve,reject) => {
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = src;
+    });
+  }
+  async function loadTiles() {
+    try {
+      const image = await read(canvas.dataset.sheet);
+      const columns = 6, w = image.naturalWidth / (2 * columns);
+      const h = image.naturalHeight / Math.ceil(count / columns);
+      examples.forEach((_,i) => {
+        tiles[i] = {image, x:(i % columns)*2*w, y:Math.floor(i/columns)*h, w, h};
+      });
+    } catch {
+      // A failed sheet must not disable the still gallery. Limit parallel requests.
+      let next = 0;
+      async function worker() {
+        while (next < count) {
+          const i = next++;
           try {
-            await image.decode();
-            break;
-          } catch {
-            if (!attempt) await new Promise(resolve => setTimeout(resolve, 350));
-          }
+            const image = await read(examples[i].src);
+            const small = document.createElement('canvas');
+            small.width = 320;
+            small.height = 112;
+            small.getContext('2d').drawImage(image,0,0,320,112);
+            tiles[i] = {image:small,x:0,y:0,w:160,h:112};
+            schedule();
+          } catch { /* The remaining examples are independent. */ }
         }
       }
+      await Promise.all(Array.from({length:3},worker));
     }
-    loading = Promise.all(Array.from({length: 4}, worker));
-    return loading;
+    showSample();
+    if (visible) schedule();
+    else draw();
   }
-  const tiles = [];
-  images.forEach((image, i) => {
-    function cache() {
-      if (!image.naturalWidth) return;
-      const tile = document.createElement('canvas');
-      tile.width = 360;
-      tile.height = 126;
-      tile.getContext('2d').drawImage(image, 0, 0, tile.width, tile.height);
-      tiles[i] = tile;
-      if (visible) schedule();
-    }
-    image.addEventListener('load', cache, {once:true});
-  });
+  const preload = () => loading || (loading = loadTiles());
 
   // Rings use fewer cells toward the poles. Project their rounded edges onto
   // the sphere and draw each image in the tangent plane of its cell.
@@ -119,7 +142,7 @@
         // Overscan covers the tapered corners of each latitude band.
         const pad = Math.min(.46,.036 + .07*Math.abs(Math.tan(b)) + .024/z);
         ctx.transform(ux,uy,vx,vy,cx,cy);
-        ctx.drawImage(tile, inside ? 0 : 180,0,180,126,-.5-pad,-.5-pad,1+2*pad,1+2*pad);
+        ctx.drawImage(tile.image, tile.x + (inside ? 0 : tile.w), tile.y, tile.w, tile.h,-.5-pad,-.5-pad,1+2*pad,1+2*pad);
       } else {
         ctx.fillStyle = '#e4e7eb';
         ctx.fill(path);
@@ -135,6 +158,9 @@
     timer = 0;
     if (!visible || document.hidden) return;
     if (!paused && !drag) {
+      // Avoid repeatedly rasterising an unchanged sub-pixel rotation on fast screens.
+      if (now - rendered < 30 && previous) { schedule(); return; }
+      rendered = now;
       if (previous) angle = (angle + .009 * Math.min(60, now-previous)) % 360;
       previous = now;
       schedule();
@@ -152,13 +178,18 @@
   function select(i) {
     index = (i % count + count) % count;
     const example = examples[index];
-    if (preview.getAttribute('src') !== example.src) preview.src = example.src;
+    if (preview.getAttribute('src') !== example.src) {
+      preview.loading = 'eager';
+      preview.src = example.src;
+    }
+    showSample();
     preview.alt = example.title;
     grid.querySelector('.gl-meta strong').textContent = example.dataset;
     grid.querySelector('.gl-meta span').textContent = example.title;
   }
   function sync() {
     inside = grid.dataset.view === 'inside';
+    showSample();
     modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.glMode === grid.dataset.view)));
     schedule();
   }
@@ -221,13 +252,14 @@
       preload();
       schedule();
     }
-  }, {rootMargin:'160px'}).observe(canvas);
+  }, {rootMargin:'30px'}).observe(canvas);
+  preload();
   setPaused(paused);
   sync();
   window.methorGlobe = {
     async ready() {
       await preload();
-      if (images.some(image => !image.naturalWidth)) throw new Error('Unable to load all still examples');
+      if (examples.some((_,i) => !tiles[i])) throw new Error('Unable to load all still examples');
       draw();
     },
     select, pause:() => setPaused(true), play:() => setPaused(false),

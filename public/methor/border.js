@@ -22,8 +22,9 @@
   const dataset = root.querySelector('.bs-dataset');
   const caption = root.querySelector('.bs-meta');
   const context = root.querySelector('.bs-context');
+  const media = window.methorMedia;
   const clips = buttons.map(button => ({
-    file: button.dataset.file,
+    file: media?.stream(button.dataset.file) ?? button.dataset.file,
     start: Number(button.dataset.start),
     frames: Number(button.dataset.frames),
     fps: Number(button.dataset.fps),
@@ -172,6 +173,8 @@
   function settle(slot) {
     if (!available(slot) || request?.slot !== slot) return;
     if (wanted && slot.video.readyState < 3) return;
+    if (wanted && !request.explicit && media &&
+        !media.ready(slot.video, () => settle(slot), 2.35)) return;
     const selection = request;
     request = null;
     disarm();
@@ -474,7 +477,7 @@
       if (!entry.isIntersecting) return;
       if (!saver && !current && !request) prepare(slots[0], 0, 0);
       near.disconnect();
-    }, {rootMargin: '300px 0px'});
+    }, {rootMargin: matchMedia('(max-width: 760px)').matches ? '270px 0px' : '680px 0px'});
     near.observe(frame);
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting && entry.intersectionRatio >= .20;

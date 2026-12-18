@@ -13,6 +13,12 @@
   const error = get('.mc-error'), waiting = get('.mc-buffer');
   if (!video || !video.canPlayType('video/mp4') || !links.length || !list || !player ||
       !toggle || !seek || !full || !caption || !detail || !error || !waiting) return;
+  const media = window.methorMedia;
+  const clipURL = link => media?.stream(link.href) ?? link.href;
+  if (media) {
+    video.preload = 'none';
+    video.src = clipURL(links[0]);
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const saveData = !!navigator.connection?.saveData;
   const automatic = () => !reduced.matches && !saveData && 'IntersectionObserver' in window;
@@ -56,7 +62,7 @@
     clip.height = video.height;
     clip.muted = clip.defaultMuted = clip.playsInline = true;
     clip.preload = preload;
-    clip.src = link.href;
+    clip.src = clipURL(link);
     return clip;
   }
   function dispose(clip) {
@@ -85,11 +91,11 @@
       dispose(standby);
       standby = null;
       video.poster = link.dataset.still;
-      video.src = link.href;
+      video.src = clipURL(link);
       return;
     }
     const old = video;
-    if (standby?.src !== link.href || standby.error) {
+    if (standby?.src !== clipURL(link) || standby.error) {
       dispose(standby);
       standby = null;
     }
@@ -215,6 +221,7 @@
       choose(index + 1, false, true);
       return;
     }
+    if (!deliberate && media && !media.ready(video, () => updatePlayback(), following ? 2.45 : 3.75)) return;
     const token = ++serial;
     requested = true;
     delayWait();
@@ -442,10 +449,15 @@
     const observer = new IntersectionObserver(() => {
       inView = measure(); updatePlayback();
     }, {threshold:[0,.15,.3,.4,.5,.75,1], rootMargin:'-52px 0px 0px'});
-    observer.observe(player);
+    // A delayed gallery script may still be choosing its initial tab.
+    if (document.readyState === 'complete') observer.observe(player);
+    else document.addEventListener('DOMContentLoaded', () => observer.observe(player), {once: true});
   } else {
     window.addEventListener('scroll', () => { inView = measure(); updatePlayback(); }, {passive:true});
   }
+  media?.near(player, () => {
+    if (automatic() && root.getBoundingClientRect().width) video.preload = 'auto';
+  }, 460);
   function fullscreen() {
     const on = isFull();
     if (!on) requestAnimationFrame(followCurrent);
@@ -590,7 +602,7 @@
       busy.hidden = false; error.hidden = true;
       handle.disabled = toggle.disabled = seek.disabled = true;
       movie.preload = 'auto';
-      movie.src = movie.dataset.file;
+      movie.src = window.methorMedia?.stream(movie.dataset.file) ?? movie.dataset.file;
       movie.load();
     }
     function reconcile(explicit = false) {
@@ -603,6 +615,7 @@
       if (playing.length && !explicit) return;
       if (explicit) playing.forEach(v=>v.pause());
       if (!movie.paused || requested) return;
+      if (!explicit && window.methorMedia && !window.methorMedia.ready(movie, () => reconcile(), 1.8)) return;
       requested = true;
       const run = ++token;
       Promise.resolve(movie.play()).then(()=>{

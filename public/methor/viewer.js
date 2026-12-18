@@ -1,6 +1,42 @@
 // The two selected examples share the paper's two-hand alignment protocol.
 (() => {
   'use strict';
+  // The mesh decoder and the other models are only needed in the 3D tab.
+  const host = document.getElementById('player');
+  let started = false, mounted = false, firstClip = 'h2o';
+  function mount() {
+    if (mounted) return;
+    mounted = true;
+    document.removeEventListener('click', intent, true);
+    observer?.disconnect();
+    initialize();
+  }
+  function load() {
+    if (started) return;
+    started = true;
+    if (window.motionData) { mount(); return; }
+    const source = document.createElement('script');
+    source.src = 'assets/motion-data.js?v=2';
+    source.onload = source.onerror = mount;
+    document.head.append(source);
+  }
+  function intent(event) {
+    const button = event.target.closest?.('[data-clip], [data-mode="compare"], [data-panel="demo"], [data-tile][aria-controls="compare"]');
+    if (!button) return;
+    const key = button.dataset.clip || button.dataset.tile;
+    if (key === 'oakink2' || key === 'h2o') firstClip = key;
+    load();
+  }
+  const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) load();
+  }, {rootMargin:'240px'});
+  document.addEventListener('click', intent, true);
+  document.addEventListener('DOMContentLoaded', () => {
+    if (started) return;
+    if (observer) observer.observe(host);
+    else load();
+  }, {once:true});
+  function initialize() {
   const $ = selector => document.querySelector(selector);
   const player = $('#player'), screens = player.querySelector('.screens');
   const canvases = [...screens.querySelectorAll('canvas')];
@@ -419,7 +455,7 @@
     if(clip===key)return;
     stopView();
     const initialFrame=clip?0:displayedFrame();
-    if(clip) {
+    if(clip || key !== 'h2o') {
       video.pause();
       cancelSample();
       control();
@@ -603,7 +639,7 @@
     full.title=document.fullscreenElement===player?'Exit full screen':'Full screen';
     full.setAttribute('aria-label', full.title);resize();
   });
-  choose('h2o');
+  choose(firstClip);
   // Only replace the native player after the mesh and its controls have initialized.
   video.controls=false;
   player.removeAttribute('data-preview');
@@ -622,4 +658,5 @@
     if(film.error||film.networkState===HTMLMediaElement.NETWORK_NO_SOURCE)syncPlayback();
   });
   document.addEventListener('visibilitychange',syncPlayback);
+  }
 })();

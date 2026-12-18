@@ -31,6 +31,8 @@
   const tabs = [...root.querySelectorAll('.showcase-modes button[data-mode]')];
   const panels = tabs.map(tab => get('#' + tab.dataset.mode));
   const wall = get('#wall'), video = get('#wall-video'), toggle = get('#wall-toggle');
+  const media = window.methorMedia;
+  let manual = false;
   const small = matchMedia('(max-width: 720px) and (orientation: portrait)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const automatic = () => !reduced.matches && !navigator.connection?.saveData;
@@ -50,11 +52,13 @@
     return box.width > 0 && visible >= .35 * Math.min(box.height, innerHeight - top);
   }
   function sync() {
-    if (!wanted || mode !== 'wall' || document.hidden || video.error ||
+    if (!wanted || document.querySelector('#film-start[data-pending]') || mode !== 'wall' || document.hidden || video.error ||
         !inView() || document.querySelector('dialog[open]') ||
         [...document.querySelectorAll('video')].some(v => v !== video && !v.paused && !v.ended)) {
       if (!video.paused) video.pause();
     } else if (video.paused) {
+      if (!manual && media && !media.ready(video, sync, 2.3)) return;
+      manual = false;
       video.play().catch(error => {
         if (error.name !== 'AbortError') wanted = false;
         control();
@@ -63,13 +67,14 @@
   }
   function source() {
     const file = small.matches ? 'assets/wall-mobile' : 'assets/wall';
-    video.poster = file + '.webp';
-    video.src = file + '.mp4';
+    video.poster = media?.stream(file + '.webp') ?? file + '.webp';
+    video.src = media?.stream(file + '.mp4') ?? file + '.mp4';
     video.muted = true;
     sync();
   }
   toggle.onclick = () => {
     wanted = video.paused || !!video.error;
+    manual = wanted;
     if (video.error) video.load();
     if (wanted) {
       if (!inView()) root.scrollIntoView({block:'start', behavior:'instant'});
@@ -91,7 +96,12 @@
   reduced.addEventListener('change', () => { wanted = automatic(); sync(); });
   small.addEventListener('change', source);
   if (window.IntersectionObserver) {
-    new IntersectionObserver(sync, {threshold: [0, .1, .2, .25, .35, .5, 1], rootMargin: '-58px 0px 0px'}).observe(wall);
+    new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio > .08 && scrollY > 150 && mode === 'wall' &&
+          automatic() && document.getElementById('research-film')?.paused &&
+          !document.querySelector('#film-start[data-pending]')) video.preload = 'auto';
+      sync();
+    }, {threshold: [0, .1, .2, .25, .35, .5, 1], rootMargin: '-58px 0px 0px'}).observe(wall);
   } else window.addEventListener('scroll', sync, {passive:true});
   window.addEventListener('scrollend', sync);
 

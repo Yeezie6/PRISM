@@ -8,6 +8,7 @@
   const controls = demo.querySelector('.dx-toolbar');
   const play = demo.querySelector('.dx-toggle');
   const time = demo.querySelector('.dx-time');
+  const media = window.methorMedia;
   const clips = [...demo.querySelectorAll('.dx-clips button')];
   const action = demo.querySelector('.dx-action');
   const notice = demo.querySelector('.dx-notice');
@@ -16,7 +17,7 @@
   const players = clips.map((_, i) => i ? video.cloneNode(false) : video);
   const nextClip = () => clips[(clips.indexOf(current) + 1) % clips.length];
   const fps = 30;
-  let current = clips[0], visible = false, wanted = !motion.matches;
+  let current = clips[0], visible = false, wanted = !motion.matches && !media?.save;
   let frameHandle = null, pendingFrame = null;
   const nextFrame = video.requestVideoFrameCallback
     ? fn => video.requestVideoFrameCallback(fn)
@@ -60,7 +61,7 @@
     const player = players[clips.indexOf(clip)];
     if (!player.hasAttribute('src') || player.error) {
       player.preload = 'auto';
-      player.src = clip.dataset.video;
+      player.src = media?.stream(clip.dataset.video) ?? clip.dataset.video;
       player.load();
     }
     return player;
@@ -74,9 +75,10 @@
     const next = prepare(nextClip());
     if (next.readyState && next.currentTime > 0) next.currentTime = 0;
   }
-  function sync() {
+  function sync(explicit = false) {
     if (visible && wanted && !document.hidden) {
       load();
+      if (explicit !== true && media && !media.ready(video, sync, 2.3)) return;
       const starting = video;
       starting.play().catch(error => {
         if (starting !== video) return;
@@ -104,7 +106,7 @@
   });
   play.addEventListener('click', () => {
     wanted = video.paused;
-    sync();
+    sync(true);
   });
   clips[0].dataset.action = action.textContent;
   function select(clip) {
@@ -154,6 +156,7 @@
   window.addEventListener('pageshow', sync);
   window.addEventListener('pagehide', () => video.pause());
   controls.hidden = false;
+  media?.near(demo, () => { if (wanted) load(); }, 650);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= .15;
