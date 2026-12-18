@@ -127,7 +127,7 @@
 
 @media screen {
   .hero-resources .model-status { color: #737883; }
-  .hero-resources .hf-link img { flex: none; object-fit: contain; }
+  .hero-resources .hf-link img { width: 21px; height: 20px; flex: none; object-fit: contain; }
   #citation .bibtex .bib-row > span:first-child { white-space: nowrap; }
 }
 @media screen and (max-width: 460px) {

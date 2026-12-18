@@ -61,3 +61,6 @@ for both hands. Hand boxes were marked at intervals and tracked between
 annotations. Camera intrinsics were estimated. We smoothed predictions
 and interpolated intermediate frames for display. This qualitative example
 shows a kart on a real circuit.
+
+Hugging Face logo
+The Hugging Face mark identifies Hugging Face Papers. Source: https://huggingface.co/front/assets/huggingface_logo-noborder.svg
