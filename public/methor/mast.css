@@ -116,7 +116,9 @@
   }
   .hero-resources a:hover, .hero-resources a:focus-visible { color: #06c; }
   .hero-resources a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-  .hero-resources .repo-status { width: 11px; height: 12px; margin-left: -3px; opacity: .78; }
+  .hero-resources .arxiv-link { color: #b31b1b; }
+  .hero-resources .arxiv-link:is(:hover, :focus-visible) { color: #8b1515; }
+  .hero-resources .arxiv-link img { width: 15px; height: 20px; flex: none; object-fit: contain; }
   #citation .bibtex .bib-row { grid-template-columns: 8.8em minmax(0, 1fr); }
 }
 @media screen and (max-width: 540px) {

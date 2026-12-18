@@ -1,7 +1,15 @@
 MetHoR · Data and software licenses
 
-Project page and silent film
+Project page and research film
 https://yeezie6.github.io/methor/
+
+Music in the research film
+“Lose My Mind (feat. Doja Cat) [From F1® The Movie]” by Don Toliver featuring Doja Cat.
+The music is credited separately from the datasets and software below.
+
+Preprint link
+The arXiv logomark links to the paper on arXiv.
+https://info.arxiv.org/brand/logos.html
 
 Adapted clips with hand overlays from H2O, OakInk2 (CC BY-SA 4.0), HOT3D (CC BY-SA 4.0 and BY-NC-SA 4.0), EPIC-KITCHENS-100 (CC BY-NC 4.0), Eidon Tracker POV (CC BY 4.0) and Egocentric-10K (Apache 2.0). Meshes use MANO. DM Sans license.
 
