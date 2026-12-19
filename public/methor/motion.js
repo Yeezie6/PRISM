@@ -1060,7 +1060,7 @@
       loading(true);
       if (!video.hasAttribute('src')) {
         video.preload = 'auto';
-        video.src = 'assets/factory-' + key + '.mp4';
+        video.src = card.dataset.depthSrc;
       } else position();
     }
     function toggle() {

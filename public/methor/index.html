@@ -51,7 +51,7 @@
   <script defer src="assets/depth.js"></script>
   <script defer src="page.js?v=de4a1feeb4"></script>
   <script defer src="viewer.js?v=46df75bc8e"></script>
-  <script defer src="motion.js?v=bfad1007d6"></script>
+  <script defer src="motion.js?v=1ee3bba117"></script>
   <script defer src="overlay.js?v=e9c52606dd"></script>
   <script defer src="architecture.js?v=7a85ba8696"></script>
   <link rel="stylesheet" href="border.css?v=5cf05026d3">
@@ -138,12 +138,12 @@
         <span>Model</span>
       </li>
     </ul>
-    <p class="print-only print-film"><a href="https://yeezie6.github.io/methor/index.html#film">yeezie6.github.io/methor/#film</a> · <a href="assets/MetHoR-film.mp4?v=d050336907">research film</a> · <a href="assets/MetHoR-15s.mp4">15-second vertical cut</a></p>
+    <p class="print-only print-film"><a href="https://yeezie6.github.io/methor/index.html#film">yeezie6.github.io/methor/#film</a> · <a href="assets/MetHoR-film.mp4?v=ac47fa72c6">research film</a> · <a href="assets/MetHoR-15s.mp4">15-second vertical cut</a></p>
     <section id="teaser" class="hero-feature" aria-label="Research film">
       <div id="film">
-        <video id="research-film" preload="none" data-hd="assets/play-hd.mp4?v=2fb421bb9e" data-compact="assets/play-compact.mp4?v=48753b5dde" width="1920" height="1080" playsinline controls poster="assets/teaser-poster.webp?v=1c9df2a0a4" aria-label="MetHoR in motion, a research film about tracking hands beyond the image border, with music by Don Toliver featuring Doja Cat">
-          <source src="assets/MetHoR-film.mp4?v=d050336907" type="video/mp4">
-          <a href="assets/MetHoR-film.mp4?v=d050336907">Open the research film</a>
+        <video id="research-film" preload="none" data-hd="assets/play-hd.mp4?v=0548431794" data-compact="assets/play-compact.mp4?v=a6669dabe5" width="1920" height="1080" playsinline controls poster="assets/teaser-poster.webp?v=1c9df2a0a4" aria-label="MetHoR in motion, a research film about tracking hands beyond the image border, with music by Don Toliver featuring Doja Cat">
+          <source src="assets/MetHoR-film.mp4?v=ac47fa72c6" type="video/mp4">
+          <a href="assets/MetHoR-film.mp4?v=ac47fa72c6">Open the research film</a>
         </video>
         <button id="film-start" type="button" aria-controls="research-film" aria-label="Play film" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24"><use class="start" href="#playIcon"/><use class="cancel" href="#pauseIcon"/></svg>
@@ -152,7 +152,7 @@
         <div id="film-error" hidden>
           <span role="status">The film couldn’t load.</span>
           <button type="button" class="hero-film-retry">Retry</button>
-          <a href="assets/MetHoR-film.mp4?v=d050336907">Open MP4</a>
+          <a href="assets/MetHoR-film.mp4?v=ac47fa72c6">Open MP4</a>
         </div>
         <p id="film-loading" role="status" aria-atomic="true"></p>
       </div>
@@ -545,11 +545,11 @@
 
     <div class="qual" id="fig-a11">
       <h3>How steady is the wrist in depth?</h3>
-      <p>Three 10-second clips selected for continuous tracking and greater depth stability for MetHoR.</p>
-      <div class="depth-explain"><span class="plot-only">Drag a plot to compare methods at one instant. </span>Each plot spans 30 cm. The numbers show the median frame-to-frame step along the viewing ray.</div>
+      <p>MetHoR reconstructs both hands. The white ring marks the wrist shown in the plots.</p>
+      <div class="depth-explain"><span class="plot-only">Drag a plot to compare methods at one instant. </span>Each plot spans 30 cm. Values in mm show the median frame-to-frame change in depth along the viewing ray.</div>
       <div class="depth-grid">
-        <figure class="depth-case" data-moment="228">
-          <a href="assets/parts.webp?v=3" data-figure="parts" class="diagram" aria-label="Enlarge Picking up a part with the left hand highlighted"><img src="assets/parts.webp?v=3" width="576" height="324" loading="lazy" alt="Picking up a part with the left hand highlighted"><span><svg><use href="#expand"/></svg></span></a>
+        <figure class="depth-case" data-moment="228" data-depth-src="assets/wrist-parts.mp4?v=a5f13768de">
+          <a href="assets/wrist-parts.webp?v=13b1787d7d" data-figure="parts" class="diagram" aria-label="Enlarge Picking up a part with both hand meshes and a white ring on the left wrist"><img src="assets/wrist-parts.webp?v=13b1787d7d" width="960" height="540" loading="lazy" alt="Picking up a part with both hand meshes and a white ring on the left wrist"><span><svg><use href="#expand"/></svg></span></a>
           <figcaption><strong>Picking up a part</strong><button type="button" class="frame-return" disabled>Left wrist · 7.6 s</button></figcaption>
           <div class="depth-series">
             <div class="depth-row"><div><strong>MetHoR</strong><span class="reading"></span><b>1.05 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
@@ -560,8 +560,8 @@
           </div>
           <div class="depth-axis"><span>0 s</span><output aria-live="off" id="depth-time-1">7.60 s</output><span>10 s</span></div>
         </figure>
-        <figure class="depth-case" data-moment="240">
-          <a href="assets/fabric.webp?v=3" data-figure="fabric" class="diagram" aria-label="Enlarge Aligning fabric with the right hand highlighted"><img src="assets/fabric.webp?v=3" width="512" height="288" loading="lazy" alt="Aligning fabric with the right hand highlighted"><span><svg><use href="#expand"/></svg></span></a>
+        <figure class="depth-case" data-moment="240" data-depth-src="assets/wrist-fabric.mp4?v=d06ac889d3">
+          <a href="assets/wrist-fabric.webp?v=a4773ca1bd" data-figure="fabric" class="diagram" aria-label="Enlarge Aligning fabric with both hand meshes and a white ring on the right wrist"><img src="assets/wrist-fabric.webp?v=a4773ca1bd" width="960" height="540" loading="lazy" alt="Aligning fabric with both hand meshes and a white ring on the right wrist"><span><svg><use href="#expand"/></svg></span></a>
           <figcaption><strong>Aligning fabric</strong><button type="button" class="frame-return" disabled>Right wrist · 8.0 s</button></figcaption>
           <div class="depth-series">
             <div class="depth-row"><div><strong>MetHoR</strong><span class="reading"></span><b>0.39 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
@@ -572,8 +572,8 @@
           </div>
           <div class="depth-axis"><span>0 s</span><output aria-live="off" id="depth-time-2">8.00 s</output><span>10 s</span></div>
         </figure>
-        <figure class="depth-case" data-moment="195">
-          <a href="assets/strip.webp?v=3" data-figure="strip" class="diagram" aria-label="Enlarge Pinching a strip with the left hand highlighted"><img src="assets/strip.webp?v=3" width="736" height="414" loading="lazy" alt="Pinching a strip with the left hand highlighted"><span><svg><use href="#expand"/></svg></span></a>
+        <figure class="depth-case" data-moment="195" data-depth-src="assets/wrist-strip.mp4?v=5555c0a85c">
+          <a href="assets/wrist-strip.webp?v=ffbc710b6c" data-figure="strip" class="diagram" aria-label="Enlarge Pinching a strip with both hand meshes and a white ring on the left wrist"><img src="assets/wrist-strip.webp?v=ffbc710b6c" width="960" height="540" loading="lazy" alt="Pinching a strip with both hand meshes and a white ring on the left wrist"><span><svg><use href="#expand"/></svg></span></a>
           <figcaption><strong>Pinching a strip</strong><button type="button" class="frame-return" disabled>Left wrist · 6.5 s</button></figcaption>
           <div class="depth-series">
             <div class="depth-row"><div><strong>MetHoR</strong><span class="reading"></span><b>0.45 mm</b></div><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>
@@ -585,7 +585,7 @@
           <div class="depth-axis"><span>0 s</span><output aria-live="off" id="depth-time-3">6.50 s</output><span>10 s</span></div>
         </figure>
       </div>
-      <p class="caption">Wrist steps include real motion. These clips have no 3D ground truth.</p>
+      <p class="caption">We selected three 10-second clips where MetHoR tracks continuously with less depth variation. Frame-to-frame changes include real motion. No 3D ground truth is available.</p>
     </div>
     </section>
   </section>
