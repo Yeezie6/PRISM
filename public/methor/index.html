@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="style.css?v=fb6697ab29">
   <link rel="stylesheet" href="architecture.css?v=8a792f6862">
   <link rel="preload" as="image" href="assets/teaser-poster.webp?v=1c9df2a0a4" fetchpriority="high">
-  <link rel="preload" href="assets/globe-tiles.webp?v=4424c6bc1d" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/globe-tiles.webp?v=e08f5019dc" as="image" fetchpriority="high">
   <script defer src="playback.js?v=b9ed9cbccd"></script>
   <script defer src="assets/depth.js"></script>
   <script defer src="page.js?v=de4a1feeb4"></script>
@@ -63,12 +63,12 @@
   <script defer src="illusion.js?v=50370d5b39"></script>
   <link rel="stylesheet" href="mast.css?v=4530f8e846">
   <link rel="stylesheet" href="brand.css?v=c75e083ca6">
-  <link rel="stylesheet" href="globe.css?v=186ba49864">
+  <link rel="stylesheet" href="globe.css?v=158e0b3294">
   <link rel="stylesheet" href="dexwla.css?v=67d51f6129">
   <script defer src="dexwla.js?v=afa26123ac"></script>
   <link rel="stylesheet" href="transport.css?v=1e93aab5ac">
   <script defer src="transport.js?v=7fad8e1287"></script>
-  <script defer src="globe.js?v=44d9b583a2"></script>
+  <script defer src="globe.js?v=d3facc1880"></script>
 </head>
 <body id="top">
 <a class="skip" href="#in-motion">Skip to the interactive clips</a>
@@ -138,12 +138,12 @@
         <span>Model</span>
       </li>
     </ul>
-    <p class="print-only print-film"><a href="https://yeezie6.github.io/methor/index.html#film">yeezie6.github.io/methor/#film</a> · <a href="assets/MetHoR-film.mp4?v=cc57bf208c">research film</a> · <a href="assets/MetHoR-15s.mp4">15-second vertical cut</a></p>
+    <p class="print-only print-film"><a href="https://yeezie6.github.io/methor/index.html#film">yeezie6.github.io/methor/#film</a> · <a href="assets/MetHoR-film.mp4?v=d050336907">research film</a> · <a href="assets/MetHoR-15s.mp4">15-second vertical cut</a></p>
     <section id="teaser" class="hero-feature" aria-label="Research film">
       <div id="film">
-        <video id="research-film" preload="none" data-hd="assets/play-hd.mp4?v=2c98235456" data-compact="assets/play-compact.mp4?v=c7a4b7abdc" width="1920" height="1080" playsinline controls poster="assets/teaser-poster.webp?v=1c9df2a0a4" aria-label="MetHoR in motion, a research film about tracking hands beyond the image border, with music by Don Toliver featuring Doja Cat">
-          <source src="assets/MetHoR-film.mp4?v=cc57bf208c" type="video/mp4">
-          <a href="assets/MetHoR-film.mp4?v=cc57bf208c">Open the research film</a>
+        <video id="research-film" preload="none" data-hd="assets/play-hd.mp4?v=2fb421bb9e" data-compact="assets/play-compact.mp4?v=48753b5dde" width="1920" height="1080" playsinline controls poster="assets/teaser-poster.webp?v=1c9df2a0a4" aria-label="MetHoR in motion, a research film about tracking hands beyond the image border, with music by Don Toliver featuring Doja Cat">
+          <source src="assets/MetHoR-film.mp4?v=d050336907" type="video/mp4">
+          <a href="assets/MetHoR-film.mp4?v=d050336907">Open the research film</a>
         </video>
         <button id="film-start" type="button" aria-controls="research-film" aria-label="Play film" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24"><use class="start" href="#playIcon"/><use class="cancel" href="#pauseIcon"/></svg>
@@ -152,7 +152,7 @@
         <div id="film-error" hidden>
           <span role="status">The film couldn’t load.</span>
           <button type="button" class="hero-film-retry">Retry</button>
-          <a href="assets/MetHoR-film.mp4?v=cc57bf208c">Open MP4</a>
+          <a href="assets/MetHoR-film.mp4?v=d050336907">Open MP4</a>
         </div>
         <p id="film-loading" role="status" aria-atomic="true"></p>
       </div>
@@ -700,10 +700,10 @@
         </div>
       </div>
       <div id="border-stills" role="group" aria-label="Still examples">
-        <div class="atlas-caption"><h3>Still examples</h3><p>Drag to rotate. Tap a frame to enlarge it. The shaded region is hidden from MetHoR.</p></div>
+        <div class="atlas-caption"><h3>Still examples</h3><p>Drag to rotate. Select a frame to explore the region hidden from MetHoR.</p></div>
         <div id="border-grid" data-view="all">
           <div class="gl-orb">
-            <canvas data-sheet="assets/globe-tiles.webp?v=4424c6bc1d" width="640" height="640" tabindex="0" role="group" aria-label="Drag to rotate or tap a frame. Use arrow keys to browse and Space to pause or resume."></canvas>
+            <canvas data-sheet="assets/globe-tiles.webp?v=e08f5019dc" width="640" height="640" tabindex="0" role="group" aria-label="Drag to rotate or tap a frame. Use arrow keys to browse and Space to pause or resume."></canvas>
             <button type="button" class="gl-spin" aria-label="Pause rotation">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h3v14H5zm7 0h3v14h-3z"/><path d="M5 3L17 10 5 17z"/></svg>
             </button>
@@ -712,49 +712,55 @@
             <div class="gl-preview"><img src="assets/atlas-p609.webp?v=491fda2508" width="1800" height="630" alt="Cooking at a stovetop" loading="lazy"></div>
             <div class="gl-meta">
               <div aria-live="polite" aria-atomic="true"><strong>Open-AoE</strong><span>Cooking at a stovetop</span></div>
-              <div class="gl-modes" role="group" aria-label="Prediction extent">
-                <button type="button" data-gl-mode="inside" aria-pressed="false">Inside</button>
-                <button type="button" data-gl-mode="all" aria-pressed="true">Full</button>
+              <div class="gl-switches">
+                <div class="gl-modes" role="group" aria-label="Mask appearance">
+                  <button type="button" data-gl-mask="black" aria-pressed="true">Black</button>
+                  <button type="button" data-gl-mask="clear" aria-pressed="false">Transparent</button>
+                </div>
+                <div class="gl-modes" role="group" aria-label="Prediction extent">
+                  <button type="button" data-gl-mode="inside" aria-pressed="false">Inside</button>
+                  <button type="button" data-gl-mode="all" aria-pressed="true">Full</button>
+                </div>
               </div>
             </div>
           </div>
           <script type="application/json" class="gl-examples">[
-            {"id":"P609","src":"assets/atlas-p609.webp?v=491fda2508","dataset":"Open-AoE","title":"Cooking at a stovetop"},
-            {"id":"P600","src":"assets/atlas-p600.webp?v=cc243ee3af","dataset":"Open-AoE","title":"Working on floral needlecraft"},
-            {"id":"M447","src":"assets/arc-synthetic-h2o.webp?v=78d7d67a45","dataset":"H2O","title":"Holding a drink carton"},
-            {"id":"V068","src":"assets/arc-synthetic-show3d.webp?v=d59f9cd9cf","dataset":"SHOW3D","title":"Giving a thumbs-up"},
-            {"id":"E400","src":"assets/arc-synthetic-epic-kitchens.webp?v=54713d7702","dataset":"EPIC-KITCHENS-100","title":"Preparing cherry tomatoes"},
-            {"id":"I614","src":"assets/arc-synthetic-eidon.webp?v=bf8b0bb0bd","dataset":"Eidon Tracker POV","title":"Drawing a sketch"},
-            {"id":"R18404","src":"assets/atlas-r18404.webp?v=6d76c12b03","dataset":"Re:InterHand","title":"Raising both palms in a kitchen (rendered input)"},
-            {"id":"Y18614","src":"assets/arc-synthetic-ho-cap.webp?v=c55792b4c3","dataset":"HO-Cap","title":"Grasping a yellow object"},
-            {"id":"K617","src":"assets/arc-synthetic-egocentric-10k.webp?v=08af391f9b","dataset":"Egocentric-10K","title":"Handling a part at a workstation"},
-            {"id":"P604","src":"assets/atlas-p604.webp?v=37a80b982b","dataset":"Open-AoE","title":"Adjusting a small assembly"},
-            {"id":"O602","src":"assets/arc-synthetic-oakink2.webp?v=36e6fb967d","dataset":"OakInk2","title":"An open palm on a work mat"},
-            {"id":"V004","src":"assets/atlas-v004.webp?v=5b68a2f929","dataset":"Gen-HumanEgo","title":"Pinching a small object"},
-            {"id":"A16470","src":"assets/arc-synthetic-arctic.webp?v=66902b1cb3","dataset":"ARCTIC","title":"Reaching for scissors"},
-            {"id":"H000","src":"assets/arc-synthetic-hot3d.webp?v=e26f4d7100","dataset":"HOT3D","title":"Hands over the counter"},
-            {"id":"S44412","src":"assets/atlas-s44412.webp?v=7d956bf2f3","dataset":"SHOW3D","title":"Holding a package in both hands"},
-            {"id":"E816","src":"assets/atlas-e816.webp?v=561f120db0","dataset":"EPIC-KITCHENS-100","title":"Reaching for a sink control"},
-            {"id":"T12601","src":"assets/arc-synthetic-taco.webp?v=b07ade4513","dataset":"TACO","title":"Opening a hand over the worktop"},
-            {"id":"I611","src":"assets/atlas-i611.webp?v=93ab0cbfb8","dataset":"Eidon Tracker POV","title":"Pressing down on orange fabric"},
-            {"id":"P407","src":"assets/arc-synthetic-open-aoe.webp?v=856735cf4a","dataset":"Open-AoE","title":"Handling a circuit board"},
-            {"id":"alt-stable-02","src":"assets/alt-stable-02.webp?v=b010ea651b","dataset":"HOT3D","title":"Holding a mug with both hands"},
-            {"id":"K416","src":"assets/atlas-k416.webp?v=e9eee6dfe6","dataset":"Egocentric-10K","title":"Holding metal fasteners"},
-            {"id":"R412","src":"assets/atlas-r412.webp?v=2c8a8ca9d2","dataset":"Re:InterHand","title":"Opening a hand under a shelf (rendered input)"},
-            {"id":"E14431","src":"assets/atlas-e14431.webp?v=833ae06cff","dataset":"EPIC-KITCHENS-100","title":"Holding a patterned plate"},
-            {"id":"P402","src":"assets/atlas-p402.webp?v=479eb5d265","dataset":"Open-AoE","title":"Sorting paper strips"},
-            {"id":"S419","src":"assets/atlas-s419.webp?v=6c9041c283","dataset":"SHOW3D","title":"Passing a package between hands"},
-            {"id":"P818","src":"assets/atlas-p818.webp?v=6730cb5916","dataset":"Open-AoE","title":"Grasping a red handle"},
-            {"id":"V006","src":"assets/arc-synthetic-gen-humanego.webp?v=bce5b23a69","dataset":"Gen-HumanEgo","title":"Pinching a small part"},
-            {"id":"E814","src":"assets/atlas-e814.webp?v=32c41af768","dataset":"EPIC-KITCHENS-100","title":"Pinching a wooden utensil"},
-            {"id":"V163","src":"assets/atlas-v163.webp?v=4ac8addc5a","dataset":"HOT3D","title":"Curling the index finger and thumb"},
-            {"id":"P412","src":"assets/atlas-p412.webp?v=87939fc601","dataset":"Open-AoE","title":"Resting a hand on a cloth"},
-            {"id":"K422","src":"assets/atlas-k422.webp?v=efc35aa1e8","dataset":"Egocentric-10K","title":"Gripping a machine component"},
-            {"id":"V021","src":"assets/atlas-v021.webp?v=c6978284b4","dataset":"Gen-HumanEgo","title":"Handling a clear plastic part"},
-            {"id":"P434","src":"assets/atlas-p434.webp?v=af81131101","dataset":"Open-AoE","title":"Reaching into a blue crate"},
-            {"id":"E425","src":"assets/atlas-e425.webp?v=004bb973dc","dataset":"EPIC-KITCHENS-100","title":"Grasping a clear container"},
-            {"id":"P410","src":"assets/atlas-p410.webp?v=68db326937","dataset":"Open-AoE","title":"Pressing on patterned fabric"},
-            {"id":"V018","src":"assets/atlas-v018.webp?v=ed91e09c13","dataset":"Gen-HumanEgo","title":"Grasping the edge of a red panel"}
+            {"id":"P609","src":"assets/atlas-p609.webp?v=491fda2508","dataset":"Open-AoE","title":"Cooking at a stovetop","clear":"assets/masks/p609.webp?v=eae97f4d2c"},
+            {"id":"P600","src":"assets/atlas-p600.webp?v=cc243ee3af","dataset":"Open-AoE","title":"Working on floral needlecraft","clear":"assets/masks/p600.webp?v=a1342bc6a9"},
+            {"id":"M447","src":"assets/arc-synthetic-h2o.webp?v=78d7d67a45","dataset":"H2O","title":"Holding a drink carton","clear":"assets/masks/m447.webp?v=5d6bedd27b"},
+            {"id":"V068","src":"assets/arc-synthetic-show3d.webp?v=d59f9cd9cf","dataset":"SHOW3D","title":"Giving a thumbs-up","clear":"assets/masks/v068.webp?v=b0697eb547"},
+            {"id":"E400","src":"assets/arc-synthetic-epic-kitchens.webp?v=54713d7702","dataset":"EPIC-KITCHENS-100","title":"Preparing cherry tomatoes","clear":"assets/masks/e400.webp?v=8a92d4764f"},
+            {"id":"I614","src":"assets/arc-synthetic-eidon.webp?v=bf8b0bb0bd","dataset":"Eidon Tracker POV","title":"Drawing a sketch","clear":"assets/masks/i614.webp?v=a65be1adea"},
+            {"id":"R18404","src":"assets/atlas-r18404.webp?v=6d76c12b03","dataset":"Re:InterHand","title":"Raising both palms in a kitchen (rendered input)","clear":"assets/masks/r18404.webp?v=1168d21f22"},
+            {"id":"Y18614","src":"assets/arc-synthetic-ho-cap.webp?v=c55792b4c3","dataset":"HO-Cap","title":"Grasping a yellow object","clear":"assets/masks/y18614.webp?v=411ff713f9"},
+            {"id":"K617","src":"assets/arc-synthetic-egocentric-10k.webp?v=08af391f9b","dataset":"Egocentric-10K","title":"Handling a part at a workstation","clear":"assets/masks/k617.webp?v=c9baaa8e2c"},
+            {"id":"P604","src":"assets/atlas-p604.webp?v=37a80b982b","dataset":"Open-AoE","title":"Adjusting a small assembly","clear":"assets/masks/p604.webp?v=f45cbecc50"},
+            {"id":"O602","src":"assets/arc-synthetic-oakink2.webp?v=36e6fb967d","dataset":"OakInk2","title":"An open palm on a work mat","clear":"assets/masks/o602.webp?v=ae27570c60"},
+            {"id":"V004","src":"assets/atlas-v004.webp?v=5b68a2f929","dataset":"Gen-HumanEgo","title":"Pinching a small object","clear":"assets/masks/v004.webp?v=3e0166af1c"},
+            {"id":"A16470","src":"assets/arc-synthetic-arctic.webp?v=66902b1cb3","dataset":"ARCTIC","title":"Reaching for scissors","clear":"assets/masks/a16470.webp?v=4009622e19"},
+            {"id":"H000","src":"assets/arc-synthetic-hot3d.webp?v=e26f4d7100","dataset":"HOT3D","title":"Hands over the counter","clear":"assets/masks/h000.webp?v=363c2fa340"},
+            {"id":"S44412","src":"assets/atlas-s44412.webp?v=7d956bf2f3","dataset":"SHOW3D","title":"Holding a package in both hands","clear":"assets/masks/s44412.webp?v=65f8a0ea45"},
+            {"id":"E816","src":"assets/atlas-e816.webp?v=561f120db0","dataset":"EPIC-KITCHENS-100","title":"Reaching for a sink control","clear":"assets/masks/e816.webp?v=8ba85b791d"},
+            {"id":"T12601","src":"assets/arc-synthetic-taco.webp?v=b07ade4513","dataset":"TACO","title":"Opening a hand over the worktop","clear":"assets/masks/t12601.webp?v=04ef273c72"},
+            {"id":"I611","src":"assets/atlas-i611.webp?v=93ab0cbfb8","dataset":"Eidon Tracker POV","title":"Pressing down on orange fabric","clear":"assets/masks/i611.webp?v=453f8ba926"},
+            {"id":"P407","src":"assets/arc-synthetic-open-aoe.webp?v=856735cf4a","dataset":"Open-AoE","title":"Handling a circuit board","clear":"assets/masks/p407.webp?v=fe23f3e5f5"},
+            {"id":"alt-stable-02","src":"assets/masks/alt-stable-02.webp?v=35f00352ad","dataset":"HOT3D","title":"Holding a mug with both hands","clear":"assets/alt-stable-02.webp?v=b010ea651b"},
+            {"id":"K416","src":"assets/atlas-k416.webp?v=e9eee6dfe6","dataset":"Egocentric-10K","title":"Holding metal fasteners","clear":"assets/masks/k416.webp?v=d831c24277"},
+            {"id":"R412","src":"assets/atlas-r412.webp?v=2c8a8ca9d2","dataset":"Re:InterHand","title":"Opening a hand under a shelf (rendered input)","clear":"assets/masks/r412.webp?v=e81c294635"},
+            {"id":"E14431","src":"assets/atlas-e14431.webp?v=833ae06cff","dataset":"EPIC-KITCHENS-100","title":"Holding a patterned plate","clear":"assets/masks/e14431.webp?v=b7fb604d88"},
+            {"id":"P402","src":"assets/atlas-p402.webp?v=479eb5d265","dataset":"Open-AoE","title":"Sorting paper strips","clear":"assets/masks/p402.webp?v=c65a74c315"},
+            {"id":"S419","src":"assets/atlas-s419.webp?v=6c9041c283","dataset":"SHOW3D","title":"Passing a package between hands","clear":"assets/masks/s419.webp?v=715c605547"},
+            {"id":"P818","src":"assets/atlas-p818.webp?v=6730cb5916","dataset":"Open-AoE","title":"Grasping a red handle","clear":"assets/masks/p818.webp?v=b05a50c054"},
+            {"id":"V006","src":"assets/arc-synthetic-gen-humanego.webp?v=bce5b23a69","dataset":"Gen-HumanEgo","title":"Pinching a small part","clear":"assets/masks/v006.webp?v=802f864261"},
+            {"id":"E814","src":"assets/atlas-e814.webp?v=32c41af768","dataset":"EPIC-KITCHENS-100","title":"Pinching a wooden utensil","clear":"assets/masks/e814.webp?v=fbf071be3e"},
+            {"id":"V163","src":"assets/atlas-v163.webp?v=4ac8addc5a","dataset":"HOT3D","title":"Curling the index finger and thumb","clear":"assets/masks/v163.webp?v=497d385fb5"},
+            {"id":"P412","src":"assets/atlas-p412.webp?v=87939fc601","dataset":"Open-AoE","title":"Resting a hand on a cloth","clear":"assets/masks/p412.webp?v=dfde50cc46"},
+            {"id":"K422","src":"assets/atlas-k422.webp?v=efc35aa1e8","dataset":"Egocentric-10K","title":"Gripping a machine component","clear":"assets/masks/k422.webp?v=552ea54d79"},
+            {"id":"V021","src":"assets/atlas-v021.webp?v=c6978284b4","dataset":"Gen-HumanEgo","title":"Handling a clear plastic part","clear":"assets/masks/v021.webp?v=dc58f4c766"},
+            {"id":"P434","src":"assets/atlas-p434.webp?v=af81131101","dataset":"Open-AoE","title":"Reaching into a blue crate","clear":"assets/masks/p434.webp?v=6ed39710f2"},
+            {"id":"E425","src":"assets/atlas-e425.webp?v=004bb973dc","dataset":"EPIC-KITCHENS-100","title":"Grasping a clear container","clear":"assets/masks/e425.webp?v=37025d6983"},
+            {"id":"P410","src":"assets/atlas-p410.webp?v=68db326937","dataset":"Open-AoE","title":"Pressing on patterned fabric","clear":"assets/masks/p410.webp?v=c15552a81f"},
+            {"id":"V018","src":"assets/atlas-v018.webp?v=ed91e09c13","dataset":"Gen-HumanEgo","title":"Grasping the edge of a red panel","clear":"assets/masks/v018.webp?v=d14f9017a4"}
           ]</script>
         </div>
       </div>

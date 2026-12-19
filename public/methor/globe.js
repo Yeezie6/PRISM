@@ -8,12 +8,16 @@
   const count = examples.length;
   const preview = grid.querySelector('.gl-preview img');
   const modes = [...grid.querySelectorAll('[data-gl-mode]')];
+  const masks = [...grid.querySelectorAll('[data-gl-mask]')];
+  let mask = 'black';
+  const source = () => mask === 'black' ? examples[index].src : examples[index].clear;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const rad = Math.PI / 180;
   let angle = 0, index = 0, drag, paused = reduced.matches, visible = false;
   let timer = 0, previous = 0, inside = grid.dataset.view === 'inside';
 
-  // One paired thumbnail sheet feeds the entire sphere in both display modes.
+  // All sphere tiles use the translucent view. Small dark samples occupy the
+  // bottom of the same sheet so loading a detail never flashes the other mask.
   const tiles = [];
   const detail = document.createElement('canvas');
   detail.width = 160;
@@ -24,9 +28,10 @@
   const sample = detail.getContext('2d');
   let rendered = -1, loading;
   function showSample() {
-    const tile = tiles[index];
-    const exact = preview.complete && preview.naturalWidth && preview.getAttribute('src') === examples[index].src;
-    if (!tile || exact) { detail.hidden = true; return; }
+    const tile = mask === 'black' ? tiles[index]?.dark : tiles[index];
+    const exact = preview.complete && preview.naturalWidth && preview.currentSrc === new URL(source(), document.baseURI).href;
+    if (exact) { detail.hidden = true; return; }
+    if (!tile) { detail.hidden = true; return; }
     sample.drawImage(tile.image, tile.x + (inside ? 0 : tile.w), tile.y, tile.w, tile.h,
                      0, 0, detail.width, detail.height);
     detail.hidden = false;
@@ -45,9 +50,11 @@
     try {
       const image = await read(canvas.dataset.sheet);
       const columns = 6, w = image.naturalWidth / (2 * columns);
-      const h = image.naturalHeight / Math.ceil(count / columns);
+      const h = w * .7, split = h * Math.ceil(count / columns);
+      if (image.naturalHeight !== split + Math.ceil(count / (2*columns))*h/2) throw Error('Invalid sheet');
       examples.forEach((_,i) => {
-        tiles[i] = {image, x:(i % columns)*2*w, y:Math.floor(i/columns)*h, w, h};
+        const dark = {image, x:(i % (2*columns))*w, y:split + Math.floor(i/(2*columns))*h/2, w:w/2, h:h/2};
+        tiles[i] = {image, x:(i % columns)*2*w, y:Math.floor(i/columns)*h, w, h, dark};
       });
     } catch {
       // A failed sheet must not disable the still gallery. Limit parallel requests.
@@ -56,7 +63,7 @@
         while (next < count) {
           const i = next++;
           try {
-            const image = await read(examples[i].src);
+            const image = await read(examples[i].clear);
             const small = document.createElement('canvas');
             small.width = 320;
             small.height = 112;
@@ -175,14 +182,24 @@
     spin.setAttribute('aria-label', spin.title);
     schedule();
   }
+  function showDetail() {
+    const src = source();
+    if (preview.getAttribute('src') !== src) {
+      preview.loading = 'eager';
+      preview.src = src;
+    }
+    showSample();
+  }
+  function setMask(value) {
+    mask = value;
+    masks.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.glMask === mask)));
+    showDetail();
+  }
+  masks.forEach(button => button.addEventListener('click', () => setMask(button.dataset.glMask)));
   function select(i) {
     index = (i % count + count) % count;
     const example = examples[index];
-    if (preview.getAttribute('src') !== example.src) {
-      preview.loading = 'eager';
-      preview.src = example.src;
-    }
-    showSample();
+    showDetail();
     preview.alt = example.title;
     grid.querySelector('.gl-meta strong').textContent = example.dataset;
     grid.querySelector('.gl-meta span').textContent = example.title;
@@ -262,7 +279,7 @@
       if (examples.some((_,i) => !tiles[i])) throw new Error('Unable to load all still examples');
       draw();
     },
-    select, pause:() => setPaused(true), play:() => setPaused(false),
+    select, setMask, pause:() => setPaused(true), play:() => setPaused(false),
     setAngle(degrees) { angle = degrees; draw(); },
     get angle() { return angle; }, get index() { return index; }, get paused() { return paused; }
   };
