@@ -22,7 +22,11 @@ export default function Home() {
         <p className="eyebrow" data-reveal data-reveal-delay="1">Robotics · Embodied pretraining · Agentic AI</p>
         <h1 id="hero-title" data-reveal data-reveal-delay="2">{config.author.name}<span className="accent">.</span></h1>
         <p className="hero-statement" data-reveal data-reveal-delay="3">Embodied intelligence.<br /><span>From human and robot data.</span></p>
-        <p className="hero-description" data-reveal data-reveal-delay="4">{config.author.title} at {config.author.institution}.{' '}<br />Building data pipelines for embodied pretraining and dexterous manipulation.</p>
+        <p className="hero-description" data-reveal data-reveal-delay="4">
+          <span>Research Intern on the Sharpa Foundation Model Team.</span>
+          <span>{config.author.title} at {config.author.institution}.</span>
+          <span>Building data pipelines for embodied pretraining and dexterous manipulation.</span>
+        </p>
         <div className="hero-actions" data-reveal data-reveal-delay="5">
           <a className="button primary" href="#research">Explore my research <ArrowDown size={17} /></a>
           {config.social.email && <a className="button secondary" href={`mailto:${config.social.email}`}>Get in touch <Mail size={17} /></a>}

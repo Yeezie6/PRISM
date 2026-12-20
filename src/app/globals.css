@@ -47,6 +47,8 @@ nav { display: flex; gap: .35rem; align-items: center; }
 .hero h1 { font-size: clamp(3.25rem, 6.4vw, 5.9rem); letter-spacing: -.065em; font-weight: 650; line-height: 1.05; margin-left: -.055em; white-space: nowrap; }
 .hero-statement { font-size: clamp(1.5rem, 2.5vw, 2.2rem); letter-spacing: -.035em; font-weight: 550; line-height: 1.3; margin-top: 1.9rem; }
 .hero-statement span { color: var(--muted); }
+.hero-description span { display: block; text-wrap: balance; }
+.hero-description span:last-child { margin-top: .45rem; }
 .hero-description { margin-top: 1.5rem; font-size: .96rem; line-height: 1.8; color: var(--muted); }
 .hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 2rem; }
 .button { border: 1px solid transparent; min-height: 48px; display: inline-flex; justify-content: center; align-items: center; gap: .65rem; padding: .72rem 1.35rem; border-radius: 50px; font-size: .85rem; font-weight: 550; transition: background .18s, transform .18s; }
@@ -187,7 +189,6 @@ nav { display: flex; gap: .35rem; align-items: center; }
   .hero { padding-top: 2.75rem; }
   .hero .eyebrow { font-size: .6rem; }
   .hero h1 { font-size: clamp(2.7rem, 11vw, 4rem); }
-  .hero-description br { display: none; }
   .hero-actions { gap: .55rem; }
   .button { padding-inline: 1.1rem; font-size: .78rem; }
   .section-heading { display: block; }
