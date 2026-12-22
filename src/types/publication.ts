@@ -28,6 +28,8 @@ export interface Publication {
   url?: string;
   code?: string;
   website?: string;
+  credits?: string;
+  demo?: string;
   pdfUrl?: string;
   tags: string[];
   keywords?: string[];

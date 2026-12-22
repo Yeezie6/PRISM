@@ -8,7 +8,7 @@ export default function PublicationsList({ config, publications, embedded = fals
   const [query, setQuery] = useState('');
   const [year, setYear] = useState('all');
   const years = [...new Set(publications.map(pub => pub.year))].sort((a, b) => b - a);
-  const filtered = publications.filter(pub => (year === 'all' || String(pub.year) === year) && `${pub.title} ${pub.authors.map(a => a.name).join(' ')} ${pub.conference || ''} ${pub.journal || ''} ${pub.awards?.join(' ') || ''}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const filtered = publications.filter(pub => (year === 'all' || String(pub.year) === year) && `${pub.title} ${pub.type.replace(/-/g, ' ')} ${pub.authors.map(a => a.name).join(' ')} ${pub.conference || ''} ${pub.journal || ''} ${pub.awards?.join(' ') || ''}`.toLowerCase().includes(query.trim().toLowerCase()));
   const Heading = embedded ? 'h2' : 'h1';
   return <section>
     <div className="page-heading" data-reveal><p className="eyebrow">Ideas into practice</p><Heading>{config.title}<span className="accent">.</span></Heading><p>{config.description}</p></div>

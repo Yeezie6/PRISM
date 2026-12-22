@@ -98,6 +98,8 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
       url: tags.url,
       code: tags.code,
       website: tags.website,
+      credits: tags.credits,
+      demo: tags.demo,
       abstract: cleanBibTeXString(tags.abstract),
       description: cleanBibTeXString(tags.description || tags.note),
       selected,
@@ -105,7 +107,7 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
       awards: awards?.length ? awards : undefined,
 
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'website', 'displayauthor', 'award']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'website', 'credits', 'demo', 'displayauthor', 'award']),
     };
 
     // Clean up undefined fields
@@ -118,7 +120,7 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
     return publication;
   }).sort((a: Publication, b: Publication) => {
     // Owner-selected display order, shared by the homepage and publications page.
-    const displayOrder = ['wang2026methormetrichandmotion', 'wang2026arthoi', 'beingbeyond2026beingh05', 'xpolicylab2026'];
+    const displayOrder = ['wang2026methormetrichandmotion', 'sharpa2026dexwlascalingembodiedfoundation', 'wang2026arthoi', 'beingbeyond2026beingh05', 'xpolicylab2026'];
     const rank = (id: string) => {
       const index = displayOrder.indexOf(id);
       return index === -1 ? displayOrder.length : index;
