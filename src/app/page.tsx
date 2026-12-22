@@ -1,12 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Github, GraduationCap, Mail } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Github, GraduationCap, Mail } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { getConfig } from '@/lib/config';
 import { getMarkdownContent, getBibtexContent, getTomlContent } from '@/lib/content';
 import { parseBibTeX } from '@/lib/bibtexParser';
 import ResearchShowcase from '@/components/home/ResearchShowcase';
-import DexWLA from '@/components/home/DexWLA';
 import CardPage from '@/components/pages/CardPage';
 import { CardPageConfig } from '@/types/page';
 
@@ -26,7 +25,6 @@ export default function Home() {
         <p className="hero-description" data-reveal data-reveal-delay="4">
           <span>PhD at {config.author.institution}</span>
           <span>Intern at Sharpa Foundation Model Team</span>
-          <span><a className="text-link" href="#dexwla">Core data contributor to DexWLA <ArrowDownRight size={16} /></a></span>
         </p>
         <div className="hero-actions" data-reveal data-reveal-delay="5">
           <a className="button primary" href="#research">Explore my research <ArrowDown size={17} /></a>
@@ -52,7 +50,6 @@ export default function Home() {
     </section>
     <section className="section research-section" id="research" aria-labelledby="research-title">
       <div className="section-heading" data-reveal><div><p className="eyebrow">Selected work</p><h2 id="research-title">Research in practice.</h2></div><Link className="text-link" href="/publications/">All publications <ArrowUpRight size={18} /></Link></div>
-      <DexWLA />
       <ResearchShowcase publications={publications} />
     </section>
     {experience && <section className="section" id="experience" aria-labelledby="experience-title"><div className="section-heading" data-reveal><div><p className="eyebrow">Along the way</p><h2 id="experience-title">Research, together.</h2></div><Link className="text-link" href="/teaching/">Experience <ArrowUpRight size={18} /></Link></div><CardPage config={experience} embedded /></section>}

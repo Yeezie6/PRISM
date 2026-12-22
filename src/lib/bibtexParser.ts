@@ -99,7 +99,7 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
       code: tags.code,
       website: tags.website,
       credits: tags.credits,
-      demo: tags.demo,
+      roles: tags.roles?.split(',').map((role: string) => role.trim()).filter(Boolean),
       abstract: cleanBibTeXString(tags.abstract),
       description: cleanBibTeXString(tags.description || tags.note),
       selected,
@@ -107,7 +107,7 @@ export function parseBibTeX(bibtexContent: string): Publication[] {
       awards: awards?.length ? awards : undefined,
 
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'website', 'credits', 'demo', 'displayauthor', 'award']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'preview', 'description', 'keywords', 'code', 'website', 'credits', 'roles', 'displayauthor', 'award']),
     };
 
     // Clean up undefined fields

@@ -29,7 +29,7 @@ export interface Publication {
   code?: string;
   website?: string;
   credits?: string;
-  demo?: string;
+  roles?: string[];
   pdfUrl?: string;
   tags: string[];
   keywords?: string[];

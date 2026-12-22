@@ -26,10 +26,15 @@ export default function PublicationCard({ publication: pub, index = 0, headingLe
       <Heading>{paper ? <a href={paper} target="_blank" rel="noopener noreferrer">{shortTitle}<ArrowUpRight size={22} /></a> : shortTitle}</Heading>
       {subtitle && <p className="paper-subtitle">{subtitle}</p>}
       <p className="authors">{pub.authors.map((author, i) => <span key={`${author.name}-${i}`}>{i > 0 && ', '}<span className={author.isHighlighted ? 'author-highlight whitespace-nowrap' : undefined}>{author.name}</span>{author.isCoAuthor && <sup>*</sup>}{author.isCorresponding && <sup>†</sup>}</span>)}</p>
+      {pub.roles?.length ? <p className="paper-roles">
+        <span>My roles</span>
+        <strong>{pub.roles[0]}</strong>
+        {pub.roles.slice(1).map(role => <span key={role}> · {role}</span>)}
+      </p> : null}
       {pub.description && <p className="paper-description">{pub.description}</p>}
       <div className="paper-links">{[
         [report && pub.arxivId ? `https://arxiv.org/pdf/${pub.arxivId}` : paper, report ? 'Report' : 'Paper'],
-        [pub.credits, 'Contributors'], [pub.demo, 'Demo'], [pub.code, 'Code'], [pub.website, 'Project'],
+        [pub.credits, 'Contributors'], [pub.code, 'Code'], [pub.website, 'Project'],
         [pub.doi ? `https://doi.org/${pub.doi}` : undefined, 'DOI'],
       ].map(([href, label]) => href && <a className="text-link" href={href} key={label} target="_blank" rel="noopener noreferrer">{label} <ArrowUpRight size={15} /></a>)}</div>
       {pub.abstract && <details className="paper-details"><summary>Abstract</summary><p>{pub.abstract}</p></details>}
