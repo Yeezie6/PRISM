@@ -28,7 +28,6 @@ export interface Publication {
   url?: string;
   code?: string;
   website?: string;
-  credits?: string;
   roles?: string[];
   pdfUrl?: string;
   tags: string[];

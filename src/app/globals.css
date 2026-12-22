@@ -99,7 +99,6 @@ nav { display: flex; gap: .35rem; align-items: center; }
 .authors { font-size: .76rem; line-height: 1.75; margin-top: 1rem; color: var(--muted); }
 .author-highlight { color: var(--foreground); font-weight: 650; }
 .paper-roles { margin-top: .85rem; color: var(--muted); font-size: .86rem; line-height: 1.75; }
-.paper-roles > span:first-child { margin-right: .75rem; font-size: .76rem; }
 .paper-roles strong { color: var(--foreground); font-weight: 700; white-space: nowrap; }
 .paper-description { font-size: .85rem; color: var(--muted); margin-top: .75rem; }
 .paper-links { display: flex; flex-wrap: wrap; gap: 1.3rem; margin-top: .8rem; }
@@ -337,7 +336,6 @@ html[data-motion] [data-reveal]:focus-within { opacity: 1; translate: none; tran
   .showcase-picker::before { display: none; }
   .showcase-picker button { flex: 1 0 auto; padding-inline: .2rem; font-size: clamp(.63rem, 2.9vw, .75rem); }
   .showcase-picker button[aria-pressed="true"] { background: var(--surface); }
-  .paper-roles > span:first-child { display: block; }
 }
 .showcase-count { margin-right: .7rem; font-size: .75rem; font-variant-numeric: tabular-nums; }
 .showcase-count span { color: var(--muted); margin-left: .2rem; }
