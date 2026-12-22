@@ -24,8 +24,8 @@ export default function Home() {
         <h1 id="hero-title" data-reveal data-reveal-delay="2">{config.author.name}<span className="accent">.</span></h1>
         <p className="hero-statement" data-reveal data-reveal-delay="3">Embodied intelligence.<br /><span>From human and robot data.</span></p>
         <p className="hero-description" data-reveal data-reveal-delay="4">
-          <span>Research Intern on the Sharpa Foundation Model Team.</span>
-          <span>{config.author.title} at {config.author.institution}.</span>
+          <span>PhD at {config.author.institution}</span>
+          <span>Intern at Sharpa Foundation Model Team</span>
           <span><a className="text-link" href="#dexwla">Core data contributor to DexWLA <ArrowDownRight size={16} /></a></span>
         </p>
         <div className="hero-actions" data-reveal data-reveal-delay="5">
