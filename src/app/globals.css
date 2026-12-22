@@ -219,6 +219,27 @@ nav { display: flex; gap: .35rem; align-items: center; }
   .publication-card, .experience-card { break-inside: avoid; }
 }
 
+/* The first four papers stay visible. Only the remaining papers share a rail. */
+.featured-papers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.featured-papers .publication-card { display: flex; flex-direction: column; height: 100%; }
+.featured-papers .publication-visual { position: relative; padding: 0; }
+.featured-papers .work-number { position: absolute; top: 1.55rem; left: 1.5rem; z-index: 1; pointer-events: none; }
+.featured-papers .visual-caption { display: none; }
+.featured-papers .figure-trigger { padding: 4rem 1.5rem 1.4rem; }
+.featured-papers .figure-zoom { position: absolute; top: .9rem; right: 1.35rem; margin: 0; }
+.featured-papers .paper-image { height: clamp(11rem, 18vw, 15rem); }
+.featured-papers .publication-body { display: flex; flex-direction: column; flex: 1; padding: 1.55rem 1.75rem .8rem; }
+.featured-papers .publication-meta { margin-bottom: .75rem; }
+.featured-papers .paper-links { margin-top: auto; padding-top: .75rem; }
+.featured-papers .paper-details { margin-top: .45rem; }
+.more-papers { margin-top: clamp(3rem, 6vw, 5rem); }
+.more-papers > h2 { font-size: clamp(1.65rem, 2.5vw, 2.15rem); margin-bottom: 1.75rem; }
+@media (max-width: 820px) {
+  .featured-papers { grid-template-columns: minmax(0, 1fr); }
+  .featured-papers .paper-image { height: auto; }
+  .featured-papers .publication-body { padding: 1.4rem 1.35rem .65rem; }
+}
+
 /* Interactive research gallery: native scrolling, no wheel or touch interception. */
 .reading-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 50; pointer-events: none; }
 .reading-progress > div { height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }

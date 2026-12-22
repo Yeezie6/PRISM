@@ -5,6 +5,7 @@ import ReactMarkdown from 'react-markdown';
 import { getConfig } from '@/lib/config';
 import { getMarkdownContent, getBibtexContent, getTomlContent } from '@/lib/content';
 import { parseBibTeX } from '@/lib/bibtexParser';
+import PublicationCard from '@/components/publications/PublicationCard';
 import ResearchShowcase from '@/components/home/ResearchShowcase';
 import CardPage from '@/components/pages/CardPage';
 import { CardPageConfig } from '@/types/page';
@@ -13,7 +14,9 @@ export default function Home() {
   const config = getConfig();
   const about = getTomlContent<{ profile: { research_interests: string[] } }>('about.toml');
   const interests = about?.profile?.research_interests || [];
-  const publications = parseBibTeX(getBibtexContent('publications.bib')).filter(p => p.selected);
+  const publications = parseBibTeX(getBibtexContent('publications.bib'));
+  const featured = publications.slice(0, 4);
+  const additional = publications.slice(featured.length);
   const experience = getTomlContent<CardPageConfig>('teaching.toml');
   const news = getTomlContent<{ news: { date: string; content: string }[] }>('news.toml');
   return <div className="site-shell">
@@ -50,7 +53,19 @@ export default function Home() {
     </section>
     <section className="section research-section" id="research" aria-labelledby="research-title">
       <div className="section-heading" data-reveal><div><p className="eyebrow">Selected work</p><h2 id="research-title">Research in practice.</h2></div><Link className="text-link" href="/publications/">All publications <ArrowUpRight size={18} /></Link></div>
-      <ResearchShowcase publications={publications} />
+      <div className="featured-papers">
+        {featured.map((publication, index) => (
+          <div key={publication.id} data-reveal="card">
+            <PublicationCard publication={publication} index={index} />
+          </div>
+        ))}
+      </div>
+      {additional.length > 0 && (
+        <div className="more-papers">
+          <h2 id="more-publications" data-reveal>More publications.</h2>
+          <ResearchShowcase publications={additional} indexOffset={featured.length} />
+        </div>
+      )}
     </section>
     {experience && <section className="section" id="experience" aria-labelledby="experience-title"><div className="section-heading" data-reveal><div><p className="eyebrow">Along the way</p><h2 id="experience-title">Research, together.</h2></div><Link className="text-link" href="/teaching/">Experience <ArrowUpRight size={18} /></Link></div><CardPage config={experience} embedded /></section>}
     {news?.news?.length ? <section className="section news-section" id="news" aria-labelledby="news-title"><div data-reveal><p className="eyebrow">Recent updates</p><h2 id="news-title">What’s new.</h2></div><ol className="news-list">{news.news.map((item, i) => <li data-reveal key={`${item.date}-${i}`}><time dateTime={item.date}>{new Date(`${item.date}-01T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</time><p>{item.content}</p></li>)}</ol></section> : null}
